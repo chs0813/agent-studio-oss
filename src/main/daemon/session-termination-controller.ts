@@ -39,6 +39,16 @@ export class SessionTerminationController {
     this._isTerminating = false
   }
 
+  /** Dispose while a kill is in flight: SIGKILL best-effort, then drop the terminating claim. */
+  abortTerminationForDispose(): void {
+    try {
+      this.deps.subprocess.forceKill()
+    } catch {
+      /* child may already be gone */
+    }
+    this.clearTerminating()
+  }
+
   /** Claims termination synchronously so attach/re-entry cannot race async
    * teardown preparation. Returns false when another owner already claimed it. */
   beginTermination(): boolean {

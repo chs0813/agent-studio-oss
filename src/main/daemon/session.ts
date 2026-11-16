@@ -4,10 +4,8 @@ import { createSessionOutputPipeline } from './session-output-pipeline'
 import { SessionProducerPause } from './session-producer-pause'
 import { SessionShellReadyBarrier } from './session-shell-ready-barrier'
 import type { TerminalShellRecoveryBarrier } from './terminal-shell-recovery-barrier'
-import {
-  SessionTerminationController,
-  IMMEDIATE_KILL_PHYSICAL_EXIT_TIMEOUT_MS
-} from './session-termination-controller'
+import { SessionTerminationController } from './session-termination-controller'
+import { SessionIdleIoClock } from './session-idle-io-clock'
 import type { SubprocessHandle } from './session-subprocess-handle'
 import type { JobTerminationOutcome } from '../windows/windows-pty-job'
 import type { SessionOptions } from './session-options'
@@ -32,7 +30,7 @@ export class Session {
   private _state: SessionState = 'running'
   private _exitCode: number | null = null
   private _disposed = false
-  private lastIoAtMs = Date.now()
+  private readonly idleIo = new SessionIdleIoClock()
   private subprocess: SubprocessHandle
   private readonly onSessionExit?: (code: number) => void
   private readonly output: SessionOutputPlane
@@ -90,9 +88,7 @@ export class Session {
     this.shellReady.startPromptReadinessProbe()
     this.subprocess.onData((data) => {
       if (!this._disposed) {
-        if (data.length > 0) {
-          this.lastIoAtMs = Date.now()
-        }
+        this.idleIo.noteIo(data)
         this.shellReady.ingestSubprocessData(data)
       }
     })
@@ -128,21 +124,8 @@ export class Session {
     return this.termination.isTerminating
   }
 
-  async isIdleDetachedShell(): Promise<boolean> {
-    const lastIoAtMs = this.lastIoAtMs
-    const eligible = () =>
-      this.isAlive &&
-      !this.isTerminating &&
-      !this.hasAttachedClients &&
-      !this.launchAgent &&
-      !this.terminalHandle &&
-      Date.now() - this.lastIoAtMs >= 30 * 60 * 1000
-    return (
-      eligible() &&
-      (await this.subprocess.confirmShellForeground?.()) === true &&
-      this.lastIoAtMs === lastIoAtMs &&
-      eligible()
-    )
+  isIdleDetachedShell(): Promise<boolean> {
+    return this.idleIo.isIdleDetachedShell(this, () => this.subprocess.confirmShellForeground?.())
   }
 
   /** Claims termination synchronously so attach/re-entry cannot race async
@@ -165,9 +148,7 @@ export class Session {
       return
     }
 
-    if (data.length > 0) {
-      this.lastIoAtMs = Date.now()
-    }
+    this.idleIo.noteIo(data)
 
     // Daemon POSIX PTYs need the local provider's cooked-echo containment (#13137).
     // DA1/CPR stay immediate unless an echo-risk reply is already held (#13892, #15559).
@@ -219,10 +200,8 @@ export class Session {
     this.termination.scheduleForceDisposeFallback()
   }
 
-  async forceKillAndWaitForExit(
-    timeoutMs = IMMEDIATE_KILL_PHYSICAL_EXIT_TIMEOUT_MS
-  ): Promise<void> {
-    await this.termination.forceKillAndWaitForExit(timeoutMs)
+  forceKillAndWaitForExit(timeoutMs?: number): Promise<void> {
+    return this.termination.forceKillAndWaitForExit(timeoutMs)
   }
 
   signal(sig: string): void {
@@ -325,13 +304,8 @@ export class Session {
     const wasTerminating = this.termination.isTerminating && this._state !== 'exited'
     const clientsToNotify = wasTerminating ? this.output.snapshotClients() : []
     if (wasTerminating) {
-      try {
-        this.subprocess.forceKill()
-      } catch {
-        /* child may already be gone */
-      }
+      this.termination.abortTerminationForDispose()
       this._exitCode = -1
-      this.termination.clearTerminating()
     }
 
     this.#teardownSubprocess()

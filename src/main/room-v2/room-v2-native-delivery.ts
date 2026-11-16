@@ -270,13 +270,9 @@ export class RoomV2NativeDelivery {
         active.turn.acknowledge(sent.turnId)
         return { ...executionRef, turnId: sent.turnId }
       } catch (cause) {
-        if (identityChanged) {
+        if (identityChanged || quotaPaused) {
           this.release(request.wakeId)
-          throw new Error('room_quota_identity_changed')
-        }
-        if (quotaPaused) {
-          this.release(request.wakeId)
-          throw new Error('quota_exhausted')
+          throw new Error(identityChanged ? 'room_quota_identity_changed' : 'quota_exhausted')
         }
         if (this.active.has(request.wakeId)) {
           if (crossedSendGate) {

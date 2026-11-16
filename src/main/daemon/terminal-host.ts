@@ -22,7 +22,8 @@ import { createOrAttachTerminalSession } from './terminal-host-session-create'
 import { TerminalAttachCanceledError } from './daemon-errors'
 import { rejectOnAbort } from './terminal-attach-cancellation'
 import { randomUUID } from 'node:crypto'
-import { pruneRetiredPtyIncarnations } from '../../shared/retired-pty-incarnations'
+import { TerminalHostRetiredIncarnations } from './terminal-host-retired-incarnations'
+import { TerminalHostIdleReaper } from './terminal-host-idle-reaping'
 import {
   inspectTerminalHostProcess,
   type TerminalHostProcessInspection
@@ -42,7 +43,6 @@ export type { CreateOrAttachOptions, CreateOrAttachResult } from './terminal-hos
 export type { TerminalHostOptions } from './terminal-host-options'
 
 const DEFAULT_MAX_TOMBSTONES = 1000
-const REMOTE_FOREGROUND_TOMBSTONE_RETENTION_MS = 2_000
 
 export class TerminalHost {
   private sessions = new Map<string, Session>()
@@ -57,15 +57,16 @@ export class TerminalHost {
   private maxTombstones: number
   private creationFenced = false
   private disposePromise: Promise<void> | null = null
-  private reapingIdleSessions = false
   private readonly agentSessionOwners = new ClaimedAgentPtyOwnerRegistry()
   private readonly agentSessionGenerations = new TerminalHostAgentSessionGenerations()
   private readonly authorityGeneration = randomUUID()
   private observationEpoch = 0
-  private readonly retiredIncarnations = new Map<
-    string,
-    { incarnationId: string; code: number; expiresAt: number }
-  >()
+  private readonly retiredIncarnations = new TerminalHostRetiredIncarnations()
+  private readonly idleReaper = new TerminalHostIdleReaper({
+    sessions: this.sessions,
+    hasAgentOwner: (sessionId) => this.agentSessionOwners.listForPty(sessionId).length > 0,
+    kill: (sessionId) => this.kill(sessionId)
+  })
 
   constructor(opts: TerminalHostOptions) {
     this.spawnSubprocess = opts.spawnSubprocess
@@ -125,15 +126,7 @@ export class TerminalHost {
               ? { reportReadinessEvent: this.reportReadinessEvent }
               : {}),
             onSessionExit: (sessionId, generation) => {
-              const session = this.sessions.get(sessionId)
-              if (session) {
-                pruneRetiredPtyIncarnations(this.retiredIncarnations)
-                this.retiredIncarnations.set(sessionId, {
-                  incarnationId: session.incarnationId,
-                  code: session.exitCode ?? 0,
-                  expiresAt: Date.now() + REMOTE_FOREGROUND_TOMBSTONE_RETENTION_MS
-                })
-              }
+              this.retiredIncarnations.retire(sessionId, this.sessions.get(sessionId))
               this.agentSessionOwners.release(sessionId, generation)
               this.agentSessionGenerations.forget(sessionId, generation)
               this.reapSession(sessionId)
@@ -194,24 +187,8 @@ export class TerminalHost {
     return Promise.resolve(killed)
   }
 
-  async reapIdleDetachedSessions(): Promise<void> {
-    if (this.reapingIdleSessions) {
-      return
-    }
-    this.reapingIdleSessions = true
-    try {
-      for (const [sessionId, session] of this.sessions) {
-        if (
-          (await session.isIdleDetachedShell()) &&
-          this.sessions.get(sessionId) === session &&
-          this.agentSessionOwners.listForPty(sessionId).length === 0
-        ) {
-          await this.kill(sessionId)
-        }
-      }
-    } finally {
-      this.reapingIdleSessions = false
-    }
+  reapIdleDetachedSessions(): Promise<void> {
+    return this.idleReaper.reap()
   }
 
   // Why: dispose a dead session's emulator so exited terminals don't pin their scrollback window for the daemon's life.
@@ -256,14 +233,11 @@ export class TerminalHost {
     sessionId: string,
     options?: { expectedIncarnationId?: string; steadyState?: boolean }
   ): Promise<TerminalHostProcessInspection> {
-    pruneRetiredPtyIncarnations(this.retiredIncarnations)
+    const retired = this.retiredIncarnations.current(sessionId)
     const session = this.sessions.get(sessionId)
     if (
       (!session || !session.isAlive) &&
-      !(
-        (this.retiredIncarnations.get(sessionId)?.expiresAt ?? 0) > Date.now() &&
-        options?.expectedIncarnationId === this.retiredIncarnations.get(sessionId)?.incarnationId
-      )
+      !(retired && options?.expectedIncarnationId === retired.incarnationId)
     ) {
       // Preserve the historical synchronous missing-session failure.
       throw new SessionNotFoundError(sessionId)
@@ -275,7 +249,7 @@ export class TerminalHost {
         ? { expectedIncarnationId: options.expectedIncarnationId }
         : {}),
       ...(options?.steadyState === true ? { steadyState: true } : {}),
-      retiredIncarnation: this.retiredIncarnations.get(sessionId),
+      retiredIncarnation: retired,
       authorityGeneration: this.authorityGeneration,
       nextObservationEpoch: () => ++this.observationEpoch
     })
