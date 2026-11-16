@@ -1,0 +1,165 @@
+import { i18n, translate } from './i18n'
+const COPY = {
+  en: {
+    unplaced: 'Unassigned',
+    unplacedHint: 'Agents not in any department. Put each one into a department here.',
+    placeIn: 'Put into department',
+    placeFailed: 'Could not place it. Refresh and try again.',
+    undo: 'Undo',
+    redo: 'Redo',
+    disableAgent: 'Disable Agent',
+    deleteAgent: 'Delete Agent',
+    deleteAgentHelp:
+      'A disabled Agent can be deleted. Its profile, appointments and Room seats are removed.',
+    deleteAgentWarning:
+      'Delete this Agent permanently? It cannot be undone. Room history and its workspace folder stay where they are.',
+    deleteAgentConfirm: 'Delete permanently',
+    deleteAgentCancel: 'Keep',
+    enableAgent: 'Enable Agent',
+    agentEnabled: 'Accepting new tasks',
+    agentDisabled: 'Disabled',
+    agentDisabledSend:
+      'This Agent is disabled. Enable it in the directory before sending a new task.',
+    agentLifecycleHelp: 'Disabling stops new tasks. Accepted work and chat history are retained.',
+    nativeSettings: 'Model and permissions',
+    nativeSettingsHelp:
+      'Open this Agent’s native chat in Studio to configure its mapped model and permission controls.',
+    newNode: 'New node',
+    group: 'Group',
+    department: 'Department',
+    team: 'Team',
+    role: 'Position',
+    edit: 'Edit node',
+    name: 'Name',
+    parent: 'Parent department',
+    unit: 'Department',
+    manager: 'Reports to position',
+    responsibilities: 'Responsibilities',
+    candidates: 'Appoint existing Agents',
+    primary: 'Primary Agent',
+    vacant: 'Vacant',
+    seatCount: '{{count}} seats',
+    seats: 'Seats',
+    openProfile: 'Open this Agent’s profile',
+    lead: 'Lead',
+    makeLead: 'Make lead',
+    removeSeat: 'Remove from post',
+    handover: 'Hand over this post',
+    handoverHelp:
+      'Moves the seat, the primary mark, unfinished tickets and the department Room from one Agent to another.',
+    handoverFrom: 'From',
+    handoverTo: 'To Agent',
+    handoverDone: 'Handed over. Tickets moved: {{count}}.',
+    addExisting: 'Add an existing Agent',
+    noSeats: 'No Agent holds this post yet.',
+    selectNode: 'Select a node to see its seats and details.',
+    childUnits: 'Sub-units',
+    positions: 'Positions',
+    addChild: 'Add below',
+    looseRole: 'This position belongs to no unit yet. Place it in the tree:',
+    none: 'None',
+    save: 'Save',
+    cancel: 'Cancel',
+    remove: 'Delete node',
+    layout: 'Arrange layout',
+    help: 'Select a node, then Tab adds a child and Enter adds a sibling. Double-click to edit. Appointments share directory profiles.',
+    empty: 'Create a group to start, even before any Agents exist.',
+    unavailable: 'Organization editing is unavailable in this host.',
+    failed: 'Save failed. Refresh and review the current version.',
+    newAgent: 'Create and appoint an Agent',
+    candidatesHelp:
+      'Candidates below belong to the group scope. Project appointments remain in the directory.',
+    legacy: 'Project relationships',
+    groupView: 'Group structure',
+    inUse: 'This node has children or appointments. Move them before deleting.',
+    invalid:
+      'The hierarchy or appointment is invalid. Check parent, reporting position and primary Agent.',
+    conflict: 'Another editor saved changes. Refresh before saving again.'
+  },
+  zh: {
+    unplaced: '未分配',
+    unplacedHint: '还没进任何部门的智能体，在这里逐个放进部门。',
+    placeIn: '放进部门',
+    placeFailed: '没能放进部门，请刷新后重试。',
+    undo: '撤销',
+    redo: '重做',
+    disableAgent: '停用智能体',
+    deleteAgent: '删除智能体',
+    deleteAgentHelp: '已停用的智能体可以删除，其档案、岗位任命和群聊席位会一并移除。',
+    deleteAgentWarning:
+      '确定永久删除该智能体？删除后无法恢复。群聊历史记录和它的工作目录会保留在原处。',
+    deleteAgentConfirm: '永久删除',
+    deleteAgentCancel: '保留',
+    enableAgent: '启用智能体',
+    agentEnabled: '接收新任务',
+    agentDisabled: '已停用',
+    agentDisabledSend: '此智能体已停用。请先在通讯录中重新启用，再发送新任务。',
+    agentLifecycleHelp: '停用后停止接收新任务，已接受的任务和会话历史会保留。',
+    nativeSettings: '模型与权限',
+    nativeSettingsHelp: '在 Studio 打开此智能体的原生会话，通过已有模型与权限控件进行设置。',
+    newNode: '新建节点',
+    group: '集团',
+    department: '部门',
+    team: '小队',
+    role: '岗位',
+    edit: '编辑节点',
+    name: '名称',
+    parent: '上级部门',
+    unit: '所属部门',
+    manager: '汇报岗位',
+    responsibilities: '职责',
+    candidates: '任职智能体',
+    primary: '主任职智能体',
+    vacant: '空缺',
+    seatCount: '{{count}} 个席位',
+    seats: '席位',
+    openProfile: '打开该智能体的档案',
+    lead: '主执行',
+    makeLead: '设为主执行',
+    removeSeat: '移出岗位',
+    handover: '岗位移交',
+    handoverHelp:
+      '把这个岗位的席位、主执行标记、未完成工单和部门群，整体从一个智能体移交给另一个。',
+    handoverFrom: '移交人',
+    handoverTo: '接任智能体',
+    handoverDone: '已移交，转移工单 {{count}} 张。',
+    addExisting: '添加已有智能体',
+    noSeats: '这个岗位还没有智能体。',
+    selectNode: '选中节点后在这里查看席位和详情。',
+    childUnits: '下级单位',
+    positions: '岗位',
+    addChild: '添加下级',
+    looseRole: '这个岗位还不属于任何单位，放到组织树中：',
+    none: '无',
+    save: '保存',
+    cancel: '取消',
+    remove: '删除节点',
+    layout: '调整布局',
+    help: '选中节点后按 Tab 添加下级、Enter 添加同级，双击编辑；任职与通讯录共用同一份档案。',
+    empty: '先创建集团，无需已有智能体。',
+    unavailable: '当前执行宿主暂不支持组织编辑。',
+    failed: '保存失败，请刷新并核对当前版本。',
+    newAgent: '创建智能体并任职',
+    candidatesHelp: '下方设置集团范围任职；项目任职保留在通讯录中。',
+    legacy: '项目关系',
+    groupView: '集团组织',
+    inUse: '此节点仍有子节点或任职，请先迁移再删除。',
+    invalid: '层级或任职无效，请检查上级、汇报岗位和主任职智能体。',
+    conflict: '其他编辑者已保存修改，请刷新后再保存。'
+  }
+} as const
+export function structureCopy(key: keyof typeof COPY.en): string {
+  return translate(`agentStudio.structure.${key}`, COPY[i18n.language === 'zh' ? 'zh' : 'en'][key])
+}
+export function structureFailure(cause: unknown): string {
+  const message = cause instanceof Error ? cause.message : ''
+  return structureCopy(
+    message.includes('revision_conflict')
+      ? 'conflict'
+      : message.includes('reference_in_use')
+        ? 'inUse'
+        : message.includes('structure_') || message.includes('invalid_managed_agent')
+          ? 'invalid'
+          : 'failed'
+  )
+}

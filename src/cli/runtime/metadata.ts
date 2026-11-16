@@ -1,0 +1,83 @@
+import { homedir } from 'node:os'
+import { join } from 'node:path'
+import { existsSync, readFileSync } from 'node:fs'
+import {
+  findTransport,
+  getRuntimeMetadataPath,
+  type RuntimeMetadata
+} from '../../shared/runtime-bootstrap'
+import { PRODUCT_IDENTITY } from '../../shared/product-identity'
+import { RuntimeClientError } from './types'
+
+export function readMetadata(userDataPath: string): RuntimeMetadata {
+  const metadataPath = getRuntimeMetadataPath(userDataPath)
+  try {
+    const metadata = JSON.parse(readFileSync(metadataPath, 'utf8')) as RuntimeMetadata | null
+    if (!metadata || !findTransport(metadata, 'unix', 'named-pipe') || !metadata.authToken) {
+      throw new RuntimeClientError(
+        'runtime_unavailable',
+        `Orca runtime metadata is incomplete at ${metadataPath}`
+      )
+    }
+    return metadata
+  } catch (error) {
+    if (error instanceof RuntimeClientError) {
+      throw error
+    }
+    throw new RuntimeClientError(
+      'runtime_unavailable',
+      `Could not read Orca runtime metadata at ${metadataPath}. Start the Orca app first.`
+    )
+  }
+}
+
+export function tryReadMetadata(userDataPath: string): RuntimeMetadata | null {
+  const metadataPath = getRuntimeMetadataPath(userDataPath)
+  try {
+    return JSON.parse(readFileSync(metadataPath, 'utf8')) as RuntimeMetadata | null
+  } catch {
+    return null
+  }
+}
+
+export function getDefaultUserDataPath(
+  platform: NodeJS.Platform = process.platform,
+  homeDir = homedir()
+): string {
+  // Why: in dev mode (and for parallel Orca instances), the Electron app writes
+  // runtime metadata to a separate userData directory (e.g. `orca-dev`) to avoid
+  // clobbering the production app's metadata. The CLI needs to find the same
+  // metadata file, so this env var lets the CLI target a specific instance.
+  if (process.env.ORCA_USER_DATA_PATH) {
+    return process.env.ORCA_USER_DATA_PATH
+  }
+  const base = getUserDataBase(platform, homeDir)
+  const current = join(base, PRODUCT_IDENTITY.userDataDirectoryName)
+  const legacy = join(base, PRODUCT_IDENTITY.legacyUserDataDirectoryName)
+  // Why: packaged Electron names userData after the package (`agent-studio`); only a
+  // profile still running under the pre-rename `orca` directory keeps the legacy path.
+  if (!existsSync(getRuntimeMetadataPath(current)) && existsSync(getRuntimeMetadataPath(legacy))) {
+    return legacy
+  }
+  return current
+}
+
+function getUserDataBase(platform: NodeJS.Platform, homeDir: string): string {
+  if (platform === 'darwin') {
+    return join(homeDir, 'Library', 'Application Support')
+  }
+  if (platform === 'win32') {
+    const appData = process.env.APPDATA
+    if (!appData) {
+      throw new RuntimeClientError(
+        'runtime_unavailable',
+        'APPDATA is not set, so the Orca runtime metadata path cannot be resolved.'
+      )
+    }
+    return appData
+  }
+  // Why: the CLI must find the same metadata file Electron writes in packaged
+  // runs, so this mirrors Electron's default userData base instead of inventing
+  // a CLI-specific config path.
+  return process.env.XDG_CONFIG_HOME || join(homeDir, '.config')
+}

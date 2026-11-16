@@ -1,0 +1,52 @@
+<section id="dashboard-panel" hidden>
+  <h2>内容工作台 · Dashboard</h2>
+  <div id="dashboard-profile" role="status">当前画像未知 · Profile unknown</div>
+  <button id="dashboard-refresh">刷新概览 · Refresh</button>
+  <p id="dashboard-status" role="status"></p>
+  <nav aria-label="工作台快捷入口">
+    <button id="dashboard-production" data-dashboard-tab="production">开始制作 · Create</button>
+    <button data-dashboard-tab="trends">看热点 · Trends</button>
+    <button data-dashboard-tab="breakdown">拆爆款 · Breakdown</button>
+    <button data-dashboard-tab="planning">记选题 / 排日历 · Planning</button>
+    <button id="dashboard-publication" data-dashboard-tab="publication">
+      发布准备 · Publication
+    </button>
+    <button data-dashboard-tab="skills">岗位会话草稿 · Role drafts</button>
+  </nav>
+  <div class="grid">
+    <div>
+      <h3>待做选题</h3>
+      <p id="dashboard-ideas-count">未知</p>
+    </div>
+    <div>
+      <h3>待发排期</h3>
+      <p id="dashboard-schedule-count">未知</p>
+    </div>
+    <div>
+      <h3>内容项目 / 文件</h3>
+      <p id="dashboard-outputs-count">未知</p>
+    </div>
+    <div>
+      <h3>已登录账号</h3>
+      <p id="dashboard-accounts-count">尚未检查</p>
+    </div>
+  </div>
+  <h3>待做选题 · 点击准备岗位草稿</h3>
+  <div id="dashboard-ideas"></div>
+  <h3>近期排期</h3>
+  <div id="dashboard-schedules"></div>
+  <h3>最近产物</h3>
+  <div id="dashboard-outputs"></div>
+  <h3>热点 · 微博 / 抖音</h3>
+  <button id="dashboard-trends-refresh">读取热点 · Load trends</button>
+  <div id="dashboard-trends"><p>点击读取热点，采集时间和来源状态会随结果显示。</p></div>
+  <h3>账号创作数据</h3>
+  <p>
+    按需从现有岗位采集当前平台数据。下方显示最近回读报告的预览和写入时间；平台采集时间、来源与不可核实项以报告正文为准。
+  </p>
+  <label>采集平台<select id="dashboard-platform-choice"></select></label>
+  <button id="dashboard-platform-collect">准备平台数据采集</button>
+  <button id="dashboard-platform-refresh">读取已完成回读报告</button>
+  <div id="dashboard-platform-reports"></div>
+  <button data-dashboard-tab="skills">查看复盘技能 · Review skills</button>
+</section>

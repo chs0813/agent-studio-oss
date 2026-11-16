@@ -1,0 +1,66 @@
+<div id="document-export-panel" hidden>
+  <h3>文稿导出 · Document export</h3>
+  <p>
+    将工作区 Markdown 导出为 HTML、A4 PDF 或长图。保留标题、表格、代码和图片。<br />Export workspace
+    Markdown as HTML, A4 PDF or a long image.
+  </p>
+  <div class="grid">
+    <label
+      >原稿路径 · Markdown path<input
+        id="document-input"
+        maxlength="4000"
+        placeholder="outputs/topic/draft.md"
+    /></label>
+    <label
+      >输出路径 · Output path<input
+        id="document-output"
+        maxlength="4000"
+        placeholder="outputs/topic/document.pdf"
+    /></label>
+    <label
+      >格式 · Format<select id="document-format">
+        <option value="pdf">PDF</option>
+        <option value="html">HTML</option>
+        <option value="png">PNG 长图 · Long image</option>
+      </select></label
+    >
+    <label>标题（可选） · Title (optional)<input id="document-title" maxlength="1000" /></label>
+    <label
+      >长图宽度 · Image width (CSS px)<input
+        id="document-width"
+        type="number"
+        min="320"
+        max="4096"
+        value="800"
+    /></label>
+    <label
+      >文稿宽度 · Page width (CSS px)<input
+        id="document-page-width"
+        type="number"
+        min="320"
+        max="4096"
+        value="760"
+    /></label>
+  </div>
+  <p>
+    路径相对于当前工作区。使用已有图片；长图以双倍像素导出。请为新成品选择未使用的文件名。<br />Paths
+    are relative to this workspace. Long images use twice the CSS width in pixels. Choose an unused
+    output filename.
+  </p>
+  <button id="document-convert">导出 · Export</button>
+  <p id="document-status" role="status" aria-live="polite"></p>
+  <div id="document-result" hidden>
+    <p id="document-file"></p>
+    <p id="document-details"></p>
+    <p>
+      成品已保存在工作区。返回项目后，在文件列表中选择「查看文件」。<br />Return to the project,
+      then choose View File in the workspace file list.
+    </p>
+    <img
+      id="document-preview"
+      alt="文稿长图预览 · Document image preview"
+      hidden
+      style="max-width: 100%; height: auto"
+    />
+  </div>
+</div>

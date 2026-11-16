@@ -1,0 +1,89 @@
+<div id="infographic-export-panel" hidden>
+  <h3>信息图 · Infographic</h3>
+  <p>
+    将工作区数据生成静态信息图或 GIF 动画。静态 HTML 需联网，可导出 SVG。<br />Render static
+    HTML/SVG or animated GIF charts.
+  </p>
+  <div class="grid">
+    <label
+      >模式 · Mode<select id="infographic-mode">
+        <option value="static">静态 HTML / SVG · Static</option>
+        <option value="gif">GIF 动画 · Animated GIF</option>
+      </select></label
+    >
+    <label
+      >输入路径 · Input path<input
+        id="infographic-input"
+        maxlength="4000"
+        placeholder="outline.dsl / data.json"
+    /></label>
+    <label
+      >输出路径 · Output path<input
+        id="infographic-output"
+        maxlength="4000"
+        placeholder="outputs/topic/infographic.html / chart.gif"
+    /></label>
+    <label>标题（可选） · Title<input id="infographic-title" maxlength="1000" /></label>
+    <label
+      >宽度 · Width<input id="infographic-width" type="number" min="200" max="1920" value="1200"
+    /></label>
+    <label
+      >高度（可选） · Height<input
+        id="infographic-height"
+        type="number"
+        min="128"
+        max="1920"
+        placeholder="自动 · Automatic"
+    /></label>
+  </div>
+  <div id="infographic-static-options" class="grid">
+    <label
+      >导出 SVG · Export SVG<select id="infographic-svg">
+        <option value="false">仅 HTML · HTML only</option>
+        <option value="true">HTML 和 SVG · HTML and SVG</option>
+      </select></label
+    >
+  </div>
+  <div id="infographic-gif-options" class="grid" hidden>
+    <label
+      >图表 · Chart<select id="infographic-chart">
+        <option value="bar-race">条形竞赛 · Bar race</option>
+        <option value="count-up">数字增长 · Count up</option>
+        <option value="progress">进度 · Progress</option>
+        <option value="line-grow">折线生长 · Line growth</option>
+      </select></label
+    >
+    <label
+      >进度样式 · Progress style<select id="infographic-style">
+        <option value="ring">环形 · Ring</option>
+        <option value="bar">条形 · Bar</option>
+      </select></label
+    >
+    <label
+      >帧率 · FPS<input id="infographic-fps" type="number" min="1" max="30" value="20"
+    /></label>
+    <label
+      >时长（秒） · Duration<input
+        id="infographic-duration"
+        type="number"
+        min="0.2"
+        max="10"
+        step="0.1"
+        value="4"
+    /></label>
+    <label
+      >竞赛前 N 名 · Top N<input id="infographic-top-n" type="number" min="1" max="100" value="10"
+    /></label>
+  </div>
+  <button id="infographic-render">生成信息图 · Render infographic</button>
+  <p id="infographic-status" role="status" aria-live="polite"></p>
+  <div id="infographic-result" hidden>
+    <p id="infographic-files"></p>
+    <img
+      id="infographic-preview"
+      class="preview"
+      alt="动画图表预览 · Animated chart preview"
+      hidden
+    />
+  </div>
+</div>

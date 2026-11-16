@@ -1,0 +1,58 @@
+<section id="publication-panel" class="stack" hidden>
+  <h2>发布与回读 · Publication</h2>
+  <p>
+    编辑母版、改写平台版本、审核内容并加入日历。账号授权未知；发布工作流核对实际账号和完整稿件，经人工确认后提交并回读结果。任务准备和字段检查不代表已经发布。
+  </p>
+  <button id="publication-refresh">恢复保存的草稿</button>
+  <div
+    id="publication-confirmation"
+    hidden
+    role="group"
+    aria-labelledby="publication-confirmation-text"
+  >
+    <p id="publication-confirmation-text"></p>
+    <button id="publication-confirm">确认</button><button id="publication-cancel">取消</button>
+  </div>
+  <fieldset id="publication-editor" disabled class="stack">
+    <label>标题<input id="publication-title" /></label>
+    <label>母版正文<textarea id="publication-body"></textarea></label>
+    <label>话题标签<input id="publication-tags" placeholder="逗号分隔，如 摄影,知识" /></label>
+    <div id="publication-platforms" class="actions"></div>
+    <div class="actions">
+      <button id="publication-save">保存草稿</button
+      ><button id="publication-clear">清空草稿</button>
+      <button id="publication-adapt">准备一稿多改任务</button
+      ><button id="publication-check">准备发布前审核任务</button>
+      <button id="publication-publish">准备发布工作流</button>
+      <button id="publication-readback">读取平台状态与统计</button>
+    </div>
+    <label
+      >导入旧发布草稿或浏览器快照 JSON<input
+        id="publication-import"
+        type="file"
+        accept=".json,application/json"
+    /></label>
+    <p>
+      可导入原 easel_publish_draft JSON 或迁移页导出的 easel-browser-ui.json（上限16
+      MiB）。完整保存五个原字段，草稿本身上限1 MiB；导入会替换当前草稿，请先保存需要保留的内容。
+    </p>
+    <h3>媒体附件</h3>
+    <p>从工作区 outputs 选择；工作区外文件先通过素材页导入。图片可多选，视频只能一个，不能混选。</p>
+    <button id="publication-media-refresh">浏览媒体</button>
+    <button id="publication-media-up">上一级</button>
+    <p id="publication-media-path">outputs</p>
+    <div id="publication-media-list" class="list"></div>
+    <div id="publication-media-selected" class="list"></div>
+    <img id="publication-media-preview" hidden alt="所选发布图片预览" />
+    <h3>平台版本</h3>
+    <label>排期日期<input id="publication-date" type="date" /></label>
+    <label>时间（可留空）<input id="publication-time" type="time" /></label>
+    <p>保存为日历草稿，不启动自动发布。</p>
+    <div id="publication-versions" class="stack"></div>
+  </fieldset>
+  <p id="publication-task-path"></p>
+  <button id="publication-result-read" disabled>读取实际任务结果</button>
+  <pre id="publication-result"></pre>
+  <button id="publication-result-apply" disabled>应用已查看的平台版本</button>
+  <p id="publication-status" role="status" aria-live="polite"></p>
+</section>

@@ -1,0 +1,255 @@
+<fieldset class="grid" data-image-operations="photo-text" hidden>
+  <legend>照片叠字 · Photo text</legend>
+  <label>文字（可换行） · Text<textarea id="image-photo-text" rows="2"></textarea></label>
+  <label
+    >位置 · Position<select id="image-photo-text-position">
+      <option value="bottom">下方</option>
+      <option value="top">上方</option>
+      <option value="center">中央</option>
+    </select></label
+  >
+  <label
+    >字号 · Size<input
+      id="image-photo-text-size"
+      type="number"
+      min="1"
+      max="16384"
+      placeholder="72"
+  /></label>
+  <label
+    >边距 · Padding<input
+      id="image-photo-text-padding"
+      type="number"
+      min="0"
+      max="16384"
+      placeholder="48"
+  /></label>
+  <label>文字颜色 · Text color<input id="image-photo-text-color" placeholder="#FFFFFF" /></label>
+  <label
+    >文字背景（留空禁用） · Backdrop<input id="image-photo-text-background" value="#000000AA"
+  /></label>
+  <label>裁切比例（留空保留原尺寸） · Fit<input id="image-photo-text-fit" value="3:4" /></label>
+  <label
+    >字体文件（可选） · Font<input id="image-photo-text-font" placeholder="fonts/CJK.otf"
+  /></label>
+  <p>使用中文字体；缺少字体时按需下载。裁切不缩放；文字放不下会拒绝生成。请检查实际裁切与内容。</p>
+</fieldset>
+<fieldset class="grid" data-image-operations="meme" hidden>
+  <label
+    >布局 · Layout<select id="image-meme-layout">
+      <option value="overlay">上下叠字</option>
+      <option value="top-bar">顶部配文条</option>
+      <option value="bottom-bar">底部配文条</option>
+    </select></label
+  >
+  <label>上方文字 · Top<input id="image-meme-top" maxlength="16000" /></label>
+  <label>下方文字 · Bottom<input id="image-meme-bottom" maxlength="16000" /></label>
+  <label>配文条文字 · Caption<textarea id="image-meme-caption" maxlength="16000"></textarea></label>
+  <label
+    >描边粗细（留空自动）· Stroke<input id="image-meme-stroke" type="number" min="0" max="16384"
+  /></label>
+  <label>配文条底色 · Bar color<input id="image-meme-bar-color" value="white" /></label>
+  <label>配文条文字色 · Text color<input id="image-meme-text-color" value="black" /></label>
+  <label>字体路径（可选）· Font<input id="image-meme-font" placeholder="fonts/custom.ttc" /></label>
+  <label
+    ><input id="image-meme-no-upper" type="checkbox" />叠字保留英文大小写 · Preserve case</label
+  >
+  <p>
+    上下叠字填写上方或下方文字；配文条优先使用配文，也可使用上方或下方文字。字号和换行自动适配，输出为不透明图片。
+  </p>
+</fieldset>
+<label data-image-operations="resize"
+  >缩放百分比 · Percent<input
+    id="image-percent"
+    type="number"
+    min="0.01"
+    max="10000"
+    step="any"
+    placeholder="50"
+/></label>
+<label data-image-operations="resize crop pad convert compress watermark collage thumbnail"
+  >输出质量 · Quality<input
+    id="image-quality"
+    type="number"
+    min="1"
+    max="100"
+    placeholder="默认90，压缩默认85"
+/></label>
+<fieldset class="grid" data-image-operations="crop" hidden>
+  <legend>裁剪 · Crop</legend>
+  <label>裁剪框：左、上、右、下<input id="image-crop-box" placeholder="0,0,800,600" /></label>
+  <p>填写裁剪框，或同时填写上方宽度与高度以居中裁剪。范围须在原图内。</p>
+</fieldset>
+<fieldset class="grid" data-image-operations="pad" hidden>
+  <legend>补边 · Pad</legend>
+  <label>目标比例 · Ratio<input id="image-pad-ratio" value="1:1" placeholder="9:16" /></label>
+  <label>背景颜色 · Background<input id="image-pad-background" placeholder="#ffffff" /></label>
+</fieldset>
+<fieldset class="grid" data-image-operations="convert" hidden>
+  <legend>格式转换 · Convert</legend>
+  <label
+    >目标格式 · Format<select id="image-format">
+      <option value="png">PNG</option>
+      <option value="jpg">JPG</option>
+      <option value="webp">WebP</option>
+    </select></label
+  >
+  <p>新文件的扩展名须与目标格式一致。</p>
+</fieldset>
+<fieldset class="grid" data-image-operations="compress" hidden>
+  <legend>压缩 · Compress</legend>
+  <label
+    >目标大小上限 · Target KB<input id="image-max-kb" type="number" min="1" placeholder="200"
+  /></label>
+  <p>输出JPG或WebP；目标大小是尽力压缩，完成后请核对实际文件大小。</p>
+</fieldset>
+<fieldset class="grid" data-image-operations="watermark" hidden>
+  <legend>水印 · Watermark</legend>
+  <label
+    >水印文字 · Text<input id="image-watermark-text" maxlength="4096" placeholder="账号名称"
+  /></label>
+  <label>水印图片 · Image<input id="image-watermark-image" placeholder="images/logo.png" /></label>
+  <label
+    >位置 · Position<select id="image-watermark-position">
+      <option value="bottom-right">右下</option>
+      <option value="bottom-left">左下</option>
+      <option value="top-right">右上</option>
+      <option value="top-left">左上</option>
+      <option value="center">居中</option>
+    </select></label
+  >
+  <label
+    >透明度 · Opacity<input
+      id="image-watermark-opacity"
+      type="number"
+      min="0"
+      max="1"
+      step="0.05"
+      placeholder="0.5"
+  /></label>
+  <label
+    >文字字号 · Font size<input
+      id="image-watermark-size"
+      type="number"
+      min="1"
+      max="16384"
+      placeholder="36"
+  /></label>
+  <label
+    >边距 · Margin<input
+      id="image-watermark-margin"
+      type="number"
+      min="0"
+      max="16384"
+      placeholder="24"
+  /></label>
+  <label>文字颜色 · Color<input id="image-watermark-color" placeholder="#ffffff" /></label>
+  <label
+    >图片缩放倍数 · Scale<input
+      id="image-watermark-scale"
+      type="number"
+      min="0.01"
+      max="100"
+      step="any"
+      placeholder="1"
+  /></label>
+  <label
+    >字体文件（可选）· Font<input id="image-watermark-font" placeholder="fonts/custom.ttf"
+  /></label>
+  <p>填写文字或水印图片；同时填写时优先使用图片。显式字体文件须在当前工作区，留空自动选择字体。</p>
+</fieldset>
+<fieldset class="grid" data-image-operations="round" hidden>
+  <legend>圆角 · Rounded corners</legend>
+  <label
+    >圆角半径 · Radius<input id="image-radius" type="number" min="0" max="16384" placeholder="40"
+  /></label>
+  <label
+    >按短边百分比 · Radius percent<input
+      id="image-radius-percent"
+      type="number"
+      min="0"
+      max="100"
+      step="any"
+      placeholder="10"
+  /></label>
+  <p>输出须为PNG；填写百分比时优先使用百分比。</p>
+</fieldset>
+<fieldset class="grid" data-image-operations="photo-collage" hidden>
+  <legend>照片拼图 · Photo collage</legend>
+  <label
+    >其他照片，每行一个路径 · Additional photos<textarea
+      id="image-photo-inputs"
+      placeholder="images/second.jpg&#10;images/third.jpg"
+    ></textarea>
+  </label>
+  <label
+    >布局 · Layout<select id="image-photo-layout">
+      <option value="2v">上下两张</option>
+      <option value="2h">左右两张</option>
+      <option value="3">上大下小三张</option>
+      <option value="4">四格</option>
+    </select></label
+  >
+  <label
+    >成图宽度 · Width<input
+      id="image-photo-width"
+      type="number"
+      min="1"
+      max="16384"
+      placeholder="900"
+  /></label>
+  <label
+    >成图高度 · Height<input
+      id="image-photo-height"
+      type="number"
+      min="1"
+      max="16384"
+      placeholder="1200"
+  /></label>
+  <label
+    >间距 · Gap<input id="image-photo-gap" type="number" min="0" max="16384" placeholder="12"
+  /></label>
+  <label>背景颜色 · Background<input id="image-photo-background" placeholder="#FFFFFF" /></label>
+  <p>上方原图为第一张；按布局提供共两、三或四张照片。留空沿用 900×1200、间距 12。</p>
+</fieldset>
+<fieldset class="grid" data-image-operations="collage" hidden>
+  <legend>拼图 · Collage</legend>
+  <label
+    >其他图片路径，每行一张 · Additional images<textarea
+      id="image-collage-inputs"
+      placeholder="images/second.png&#10;images/third.png"
+    ></textarea>
+  </label>
+  <label
+    >布局 · Layout<select id="image-collage-mode">
+      <option value="horizontal">横向</option>
+      <option value="vertical">纵向</option>
+      <option value="grid">网格</option>
+    </select></label
+  >
+  <label>网格列×行 · Grid<input id="image-collage-grid" value="2x2" /></label>
+  <label
+    >间距 · Gap<input id="image-collage-gap" type="number" min="0" max="16384" placeholder="8"
+  /></label>
+  <label>背景颜色 · Background<input id="image-collage-background" placeholder="#ffffff" /></label>
+  <label
+    >单元格宽度 · Cell width<input id="image-cell-width" type="number" min="1" max="16384"
+  /></label>
+  <label
+    >单元格高度 · Cell height<input id="image-cell-height" type="number" min="1" max="16384"
+  /></label>
+  <p>上方原图作为第一张图片；网格参数只在网格布局生效，空白单元格尺寸沿用第一张图。</p>
+</fieldset>
+<fieldset class="grid" data-image-operations="thumbnail" hidden>
+  <legend>缩略图 · Thumbnail</legend>
+  <label
+    >最长边像素 · Longest edge<input
+      id="image-thumbnail-size"
+      type="number"
+      min="1"
+      max="16384"
+      placeholder="256"
+  /></label>
+</fieldset>
+<p id="image-validation" role="alert" aria-live="polite"></p>
+<p>所有路径均相对当前工作区；写入须使用新文件名，原图和已有文件不会被覆盖。</p>

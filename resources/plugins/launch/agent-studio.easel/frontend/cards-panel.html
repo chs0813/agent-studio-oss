@@ -1,0 +1,72 @@
+<div id="cards-panel" hidden>
+  <h3>卡片渲染与审计 · Card rendering and audit</h3>
+  <p>
+    先按原设计系统完成 HTML；这里渲染已有设计并检查布局，全部通过才保存。<br />Author HTML with the
+    original design system first. Cards are saved only after every layout audit passes.
+  </p>
+  <div class="row">
+    <label
+      >卡型 · Card type<select id="cards-variant">
+        <option value="quote">金句 / 数据横卡 · Quote / data</option>
+        <option value="xiaohongshu">小红书知识卡 · Xiaohongshu series</option>
+        <option value="comparison">参数对比图 · Comparison</option>
+        <option value="poster">竖版营销海报 · Marketing poster (1080×1920)</option>
+      </select></label
+    >
+    <label
+      >HTML 已采用的风格 · Style used in HTML<select id="cards-style">
+        <option value="swiss">瑞士极简 · Swiss</option>
+        <option value="editorial">杂志编辑 · Editorial</option>
+        <option value="chinese-ink">新中式墨韵 · Chinese ink</option>
+        <option value="cream">奶油温柔 · Cream</option>
+        <option value="dopamine">多巴胺 Y2K · Dopamine</option>
+        <option value="luxe">高奢黑金 · Luxe</option>
+        <option value="journal">手账贴纸 · Journal</option>
+        <option value="terminal">极客终端 · Terminal</option>
+        <option value="botanical">植物清新 · Botanical</option>
+      </select></label
+    >
+  </div>
+  <div class="row">
+    <label
+      >完整 HTML 路径 · HTML path<input
+        id="cards-input"
+        placeholder="outputs/topic/assets/cards.html" /></label
+    ><label
+      >输出目录 · Output directory<input id="cards-output" placeholder="outputs/topic/cards"
+    /></label>
+  </div>
+  <label id="cards-size-row" hidden
+    >对比图平台尺寸 · Comparison size<select id="cards-size">
+      <option value="xiaohongshu">小红书 · 1080×1440</option>
+      <option value="weibo">微博 · 1080×1080</option>
+      <option value="wechat">微信 · 1080×1920</option>
+      <option value="auto">整页内容 · Auto (1080 wide)</option>
+    </select></label
+  >
+  <label
+    >像素倍率 · Pixel scale<select id="cards-scale">
+      <option value="2">2×（原默认）· Original default</option>
+      <option value="1">1×</option>
+    </select></label
+  >
+  <button id="cards-render">渲染并审计 · Render and audit</button>
+  <details>
+    <summary>审计已有 PNG · Audit existing PNGs</summary>
+    <label
+      >每行一个工作区路径 · One workspace path per line<textarea
+        id="cards-audit-input"
+        rows="3"
+      ></textarea></label
+    ><button id="cards-audit">审计卡片 · Audit cards</button>
+  </details>
+  <p id="cards-status" role="status" aria-live="polite"></p>
+  <pre id="cards-report" hidden></pre>
+  <p id="cards-files" hidden></p>
+  <img
+    id="cards-preview"
+    class="preview"
+    alt="已通过审计的卡片预览 · Audited card preview"
+    hidden
+  />
+</div>

@@ -1,0 +1,241 @@
+{
+  "provenance": "Original affected session updates.jsonl lines 3060-3077, promptIndex 19. Event order/types and promptIndex preserved. All conversation, reasoning, tool values, paths and ids replaced or omitted. This is not reconstructed chat_history.",
+  "events": [
+    {
+      "sourceLine": 3060,
+      "method": "session/update",
+      "params": {
+        "sessionId": "fixture-grok-session",
+        "update": {
+          "sessionUpdate": "user_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "<user_query>\nIs the test task running?\n</user_query>"
+          },
+          "_meta": {
+            "modelId": "grok-4.7",
+            "promptIndex": 19
+          }
+        }
+      }
+    },
+    {
+      "sourceLine": 3061,
+      "method": "session/update",
+      "params": {
+        "sessionId": "fixture-grok-session",
+        "update": {
+          "sessionUpdate": "agent_thought_chunk",
+          "content": {
+            "type": "text",
+            "text": "[reasoning removed]"
+          }
+        }
+      }
+    },
+    {
+      "sourceLine": 3062,
+      "method": "session/update",
+      "params": {
+        "sessionId": "fixture-grok-session",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "Checking the task."
+          }
+        }
+      }
+    },
+    {
+      "sourceLine": 3063,
+      "method": "session/update",
+      "params": {
+        "sessionId": "fixture-grok-session",
+        "update": {
+          "sessionUpdate": "tool_call",
+          "toolCallId": "fixture-tool-1",
+          "title": "Inspect test task",
+          "rawInput": {}
+        }
+      }
+    },
+    {
+      "sourceLine": 3064,
+      "method": "_x.ai/session/update",
+      "params": {
+        "sessionId": "fixture-grok-session",
+        "update": {
+          "sessionUpdate": "hook_execution"
+        }
+      }
+    },
+    {
+      "sourceLine": 3065,
+      "method": "session/update",
+      "params": {
+        "sessionId": "fixture-grok-session",
+        "update": {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "fixture-tool-1",
+          "kind": "execute",
+          "title": "Inspect test task",
+          "content": [],
+          "rawInput": {},
+          "locations": []
+        }
+      }
+    },
+    {
+      "sourceLine": 3066,
+      "method": "_x.ai/session/update",
+      "params": {
+        "sessionId": "fixture-grok-session",
+        "update": {
+          "sessionUpdate": "hook_execution"
+        }
+      }
+    },
+    {
+      "sourceLine": 3067,
+      "method": "session/update",
+      "params": {
+        "sessionId": "fixture-grok-session",
+        "update": {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "fixture-tool-1",
+          "status": "completed",
+          "content": [],
+          "rawOutput": {}
+        }
+      }
+    },
+    {
+      "sourceLine": 3068,
+      "method": "session/update",
+      "params": {
+        "sessionId": "fixture-grok-session",
+        "update": {
+          "sessionUpdate": "agent_thought_chunk",
+          "content": {
+            "type": "text",
+            "text": "[reasoning removed]"
+          }
+        }
+      }
+    },
+    {
+      "sourceLine": 3069,
+      "method": "session/update",
+      "params": {
+        "sessionId": "fixture-grok-session",
+        "update": {
+          "sessionUpdate": "tool_call",
+          "toolCallId": "fixture-tool-2",
+          "title": "Inspect test task",
+          "rawInput": {}
+        }
+      }
+    },
+    {
+      "sourceLine": 3070,
+      "method": "_x.ai/session/update",
+      "params": {
+        "sessionId": "fixture-grok-session",
+        "update": {
+          "sessionUpdate": "hook_execution"
+        }
+      }
+    },
+    {
+      "sourceLine": 3071,
+      "method": "session/update",
+      "params": {
+        "sessionId": "fixture-grok-session",
+        "update": {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "fixture-tool-2",
+          "kind": "execute",
+          "title": "Inspect test task",
+          "content": [],
+          "rawInput": {},
+          "locations": []
+        }
+      }
+    },
+    {
+      "sourceLine": 3072,
+      "method": "_x.ai/session/update",
+      "params": {
+        "sessionId": "fixture-grok-session",
+        "update": {
+          "sessionUpdate": "hook_execution"
+        }
+      }
+    },
+    {
+      "sourceLine": 3073,
+      "method": "session/update",
+      "params": {
+        "sessionId": "fixture-grok-session",
+        "update": {
+          "sessionUpdate": "tool_call_update",
+          "toolCallId": "fixture-tool-2",
+          "status": "completed",
+          "content": [],
+          "rawOutput": {}
+        }
+      }
+    },
+    {
+      "sourceLine": 3074,
+      "method": "session/update",
+      "params": {
+        "sessionId": "fixture-grok-session",
+        "update": {
+          "sessionUpdate": "agent_thought_chunk",
+          "content": {
+            "type": "text",
+            "text": "[reasoning removed]"
+          }
+        }
+      }
+    },
+    {
+      "sourceLine": 3075,
+      "method": "session/update",
+      "params": {
+        "sessionId": "fixture-grok-session",
+        "update": {
+          "sessionUpdate": "agent_message_chunk",
+          "content": {
+            "type": "text",
+            "text": "The test task is running."
+          }
+        }
+      }
+    },
+    {
+      "sourceLine": 3076,
+      "method": "_x.ai/session/update",
+      "params": {
+        "sessionId": "fixture-grok-session",
+        "update": {
+          "sessionUpdate": "hook_execution"
+        }
+      }
+    },
+    {
+      "sourceLine": 3077,
+      "method": "_x.ai/session/update",
+      "params": {
+        "sessionId": "fixture-grok-session",
+        "update": {
+          "sessionUpdate": "turn_completed",
+          "prompt_id": "fixture-prompt-19",
+          "stop_reason": "end_turn"
+        }
+      }
+    }
+  ]
+}

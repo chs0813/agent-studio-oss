@@ -1,0 +1,4 @@
+# Original parser; reuse the existing execution-host media/browser environment.
+pdfplumber>=0.11,<1
+# This tested version retains the original script's deprecated fitz API. Reverify before upgrading.
+PyMuPDF==1.28.2

@@ -1,0 +1,2984 @@
+{
+  "text-polisher": [
+    {
+      "filename": "references/checklist.md",
+      "sha256": "db143b969b45b0933fe6eb772992890d1472d036a6c887fc98665e4fb48da43c"
+    },
+    {
+      "filename": "references/content-refresh.md",
+      "sha256": "f616f60bcc55cae4770bd25a191476651d3fc7a4a3cfa0901330e846634b4adc"
+    },
+    {
+      "filename": "references/phrases-to-remove.md",
+      "sha256": "4ca1b7e97123b5c67eff3dc97e5e977332e0b24021265c1553888a93ec33fa93"
+    },
+    {
+      "filename": "references/plain-english-alternatives.md",
+      "sha256": "df4f820d4c63ae8a517c64a243c101658352cd07d002355bf3c97de0a00f3775"
+    },
+    {
+      "filename": "references/structures-to-avoid.md",
+      "sha256": "13fa980180e760e7c190a609d63ea75a1dfbdb989cf250999c65d89a67d08d22"
+    },
+    {
+      "filename": "references/zh-ai-markers.md",
+      "sha256": "be5df850e460e934e3714d3899fb4a03dca6c433861de47bd91d4deb1e5435c7"
+    }
+  ],
+  "post-formatter": [
+    {
+      "filename": "references/formatting.md",
+      "sha256": "3796fb16a169226a2cf55a9fc32ee48e90cfe47a93f3db72e167e59387ed1aa6"
+    },
+    {
+      "filename": "references/frameworks.md",
+      "sha256": "f7e599d0a3223ec6443971e85e93936cfc554d047a2f1ff3a8c0a16fa40a5cf9"
+    },
+    {
+      "filename": "skills/shared/references/copy-frameworks.md",
+      "sha256": "4c91441b07110e74eba1e1fd58ee04747459288dc6fbc2855a98866407c709e8"
+    }
+  ],
+  "text-condenser": [],
+  "doc-convert": [],
+  "mindmap": [],
+  "infographic": [
+    {
+      "filename": "scripts/gif_chart.py",
+      "sha256": "07ed04c386d37300941195fba691dd8434565088483de1e0c9e6933dd84d7d31"
+    },
+    {
+      "filename": "references/antv-templates.md",
+      "sha256": "4c5f357451dbda573ea9c46c0c27c29f271a61248438920bc82aaa3931cfa55e"
+    },
+    {
+      "filename": "references/gif-charts.md",
+      "sha256": "2e50b267b6c11658becac9fe3cd126368906441331dab57924f7bff77b51b8b3"
+    }
+  ],
+  "data-report": [
+    {
+      "filename": "scripts/report.py",
+      "sha256": "693cde2e23f072fc4d24a6e4802fee028f2f8724119bae2f33259a1bf98d0490"
+    },
+    {
+      "filename": "skills/shared/scripts/render_card.py",
+      "sha256": "fcc5d0d7a877bded9e056a8faea2ce487d35231de07f6b0407d22eec81eb83ac"
+    }
+  ],
+  "image-enhance": [
+    {
+      "filename": "skills/shared/scripts/img_enhance.py",
+      "sha256": "d213978083cd988297e4be961fdf73f2644be6e44ab3f9ad2cb37079867d6502"
+    }
+  ],
+  "card-design": [
+    {
+      "filename": "skills/card-design/EASEL-META.md",
+      "sha256": "6935e57d6f70300f7acc4298cbd6682af77cf34127fe41f8b2206645530021f4"
+    },
+    {
+      "filename": "skills/card-design/SKILL.md",
+      "sha256": "23b95d450ee41659432d11edb9e99204dc0bfaafeaa1232cb76a6c1bc56c3dec"
+    },
+    {
+      "filename": "skills/card-design/references/anti-ai-slop.md",
+      "sha256": "1f7812a50a87d3cf440b76d894e66eae48da6de7c6543a174a3fe5db1e1d60ba"
+    },
+    {
+      "filename": "skills/card-design/references/card-recipes.md",
+      "sha256": "d999552eca32f12fe7d9093bcbf94fa6a261d7b3923fcb79d783cb3708015747"
+    },
+    {
+      "filename": "skills/card-design/references/layout-laws.md",
+      "sha256": "3e17ce36fa072c4d67df9f784eecf2f65064f34f414f50cf4c7bb2a96ac6cec9"
+    },
+    {
+      "filename": "skills/card-design/references/palettes.md",
+      "sha256": "9669cb74ab5d3cb7e769dde67329bf0b6fec7505d0fb4082c7863564feb350a6"
+    },
+    {
+      "filename": "skills/card-design/references/styles.md",
+      "sha256": "54f5c037f4d008fe8eea95bd99bf78c0ea5b7cf33510f515a2e3385647c6469c"
+    },
+    {
+      "filename": "skills/card-design/references/typography.md",
+      "sha256": "b6bfa2650ee4bda18e70d43be5f1935785099b8f18721eefb7ed17717f25ba1b"
+    },
+    {
+      "filename": "skills/card-design/scripts/card_audit.py",
+      "sha256": "7c80025120cfce0e41e1645717d0e56a961f858981aaf6f982332b231b524ccb"
+    },
+    {
+      "filename": "skills/shared/scripts/render_card.py",
+      "sha256": "fcc5d0d7a877bded9e056a8faea2ce487d35231de07f6b0407d22eec81eb83ac"
+    }
+  ],
+  "card-quote": [
+    {
+      "filename": "skills/card-design/EASEL-META.md",
+      "sha256": "6935e57d6f70300f7acc4298cbd6682af77cf34127fe41f8b2206645530021f4"
+    },
+    {
+      "filename": "skills/card-design/SKILL.md",
+      "sha256": "23b95d450ee41659432d11edb9e99204dc0bfaafeaa1232cb76a6c1bc56c3dec"
+    },
+    {
+      "filename": "skills/card-design/references/anti-ai-slop.md",
+      "sha256": "1f7812a50a87d3cf440b76d894e66eae48da6de7c6543a174a3fe5db1e1d60ba"
+    },
+    {
+      "filename": "skills/card-design/references/card-recipes.md",
+      "sha256": "d999552eca32f12fe7d9093bcbf94fa6a261d7b3923fcb79d783cb3708015747"
+    },
+    {
+      "filename": "skills/card-design/references/layout-laws.md",
+      "sha256": "3e17ce36fa072c4d67df9f784eecf2f65064f34f414f50cf4c7bb2a96ac6cec9"
+    },
+    {
+      "filename": "skills/card-design/references/palettes.md",
+      "sha256": "9669cb74ab5d3cb7e769dde67329bf0b6fec7505d0fb4082c7863564feb350a6"
+    },
+    {
+      "filename": "skills/card-design/references/styles.md",
+      "sha256": "54f5c037f4d008fe8eea95bd99bf78c0ea5b7cf33510f515a2e3385647c6469c"
+    },
+    {
+      "filename": "skills/card-design/references/typography.md",
+      "sha256": "b6bfa2650ee4bda18e70d43be5f1935785099b8f18721eefb7ed17717f25ba1b"
+    },
+    {
+      "filename": "skills/card-design/scripts/card_audit.py",
+      "sha256": "7c80025120cfce0e41e1645717d0e56a961f858981aaf6f982332b231b524ccb"
+    },
+    {
+      "filename": "skills/shared/scripts/render_card.py",
+      "sha256": "fcc5d0d7a877bded9e056a8faea2ce487d35231de07f6b0407d22eec81eb83ac"
+    },
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "bf2cbaaacc3cd2152ac0cabb6a4471f2569421bdbbc17f159a601cfa577be8be"
+    },
+    {
+      "filename": "example.html",
+      "sha256": "19f2d04e745ec2c8a131b9f47b7ccaf0c8979925a07a87fe5c9ffe4ce183f86a"
+    },
+    {
+      "filename": "example.md",
+      "sha256": "b0050e4b74eb94849db705418e630c41f5d259d1ca03002677cff94644ed9b10"
+    }
+  ],
+  "card-xiaohongshu": [
+    {
+      "filename": "skills/card-design/EASEL-META.md",
+      "sha256": "6935e57d6f70300f7acc4298cbd6682af77cf34127fe41f8b2206645530021f4"
+    },
+    {
+      "filename": "skills/card-design/SKILL.md",
+      "sha256": "23b95d450ee41659432d11edb9e99204dc0bfaafeaa1232cb76a6c1bc56c3dec"
+    },
+    {
+      "filename": "skills/card-design/references/anti-ai-slop.md",
+      "sha256": "1f7812a50a87d3cf440b76d894e66eae48da6de7c6543a174a3fe5db1e1d60ba"
+    },
+    {
+      "filename": "skills/card-design/references/card-recipes.md",
+      "sha256": "d999552eca32f12fe7d9093bcbf94fa6a261d7b3923fcb79d783cb3708015747"
+    },
+    {
+      "filename": "skills/card-design/references/layout-laws.md",
+      "sha256": "3e17ce36fa072c4d67df9f784eecf2f65064f34f414f50cf4c7bb2a96ac6cec9"
+    },
+    {
+      "filename": "skills/card-design/references/palettes.md",
+      "sha256": "9669cb74ab5d3cb7e769dde67329bf0b6fec7505d0fb4082c7863564feb350a6"
+    },
+    {
+      "filename": "skills/card-design/references/styles.md",
+      "sha256": "54f5c037f4d008fe8eea95bd99bf78c0ea5b7cf33510f515a2e3385647c6469c"
+    },
+    {
+      "filename": "skills/card-design/references/typography.md",
+      "sha256": "b6bfa2650ee4bda18e70d43be5f1935785099b8f18721eefb7ed17717f25ba1b"
+    },
+    {
+      "filename": "skills/card-design/scripts/card_audit.py",
+      "sha256": "7c80025120cfce0e41e1645717d0e56a961f858981aaf6f982332b231b524ccb"
+    },
+    {
+      "filename": "skills/shared/scripts/render_card.py",
+      "sha256": "fcc5d0d7a877bded9e056a8faea2ce487d35231de07f6b0407d22eec81eb83ac"
+    },
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "6e93969e1bb348053781a94f2f66db8cd7a512555c8d5f9300c9e4894714eeb5"
+    },
+    {
+      "filename": "example.md",
+      "sha256": "cdb8a511a5f45f1804834fd9ad799513b7ff5442eea1af62a6a2fbf445381a70"
+    }
+  ],
+  "poster-hero": [
+    {
+      "filename": "skills/card-design/EASEL-META.md",
+      "sha256": "6935e57d6f70300f7acc4298cbd6682af77cf34127fe41f8b2206645530021f4"
+    },
+    {
+      "filename": "skills/card-design/SKILL.md",
+      "sha256": "23b95d450ee41659432d11edb9e99204dc0bfaafeaa1232cb76a6c1bc56c3dec"
+    },
+    {
+      "filename": "skills/card-design/references/anti-ai-slop.md",
+      "sha256": "1f7812a50a87d3cf440b76d894e66eae48da6de7c6543a174a3fe5db1e1d60ba"
+    },
+    {
+      "filename": "skills/card-design/references/card-recipes.md",
+      "sha256": "d999552eca32f12fe7d9093bcbf94fa6a261d7b3923fcb79d783cb3708015747"
+    },
+    {
+      "filename": "skills/card-design/references/layout-laws.md",
+      "sha256": "3e17ce36fa072c4d67df9f784eecf2f65064f34f414f50cf4c7bb2a96ac6cec9"
+    },
+    {
+      "filename": "skills/card-design/references/palettes.md",
+      "sha256": "9669cb74ab5d3cb7e769dde67329bf0b6fec7505d0fb4082c7863564feb350a6"
+    },
+    {
+      "filename": "skills/card-design/references/styles.md",
+      "sha256": "54f5c037f4d008fe8eea95bd99bf78c0ea5b7cf33510f515a2e3385647c6469c"
+    },
+    {
+      "filename": "skills/card-design/references/typography.md",
+      "sha256": "b6bfa2650ee4bda18e70d43be5f1935785099b8f18721eefb7ed17717f25ba1b"
+    },
+    {
+      "filename": "skills/card-design/scripts/card_audit.py",
+      "sha256": "7c80025120cfce0e41e1645717d0e56a961f858981aaf6f982332b231b524ccb"
+    },
+    {
+      "filename": "skills/shared/scripts/render_card.py",
+      "sha256": "fcc5d0d7a877bded9e056a8faea2ce487d35231de07f6b0407d22eec81eb83ac"
+    },
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "e87029ad918501ae325c8daa0d4a52633219239c73cddbfad95efb961edebfeb"
+    }
+  ],
+  "comparison-card": [
+    {
+      "filename": "skills/card-design/EASEL-META.md",
+      "sha256": "6935e57d6f70300f7acc4298cbd6682af77cf34127fe41f8b2206645530021f4"
+    },
+    {
+      "filename": "skills/card-design/SKILL.md",
+      "sha256": "23b95d450ee41659432d11edb9e99204dc0bfaafeaa1232cb76a6c1bc56c3dec"
+    },
+    {
+      "filename": "skills/card-design/references/anti-ai-slop.md",
+      "sha256": "1f7812a50a87d3cf440b76d894e66eae48da6de7c6543a174a3fe5db1e1d60ba"
+    },
+    {
+      "filename": "skills/card-design/references/card-recipes.md",
+      "sha256": "d999552eca32f12fe7d9093bcbf94fa6a261d7b3923fcb79d783cb3708015747"
+    },
+    {
+      "filename": "skills/card-design/references/layout-laws.md",
+      "sha256": "3e17ce36fa072c4d67df9f784eecf2f65064f34f414f50cf4c7bb2a96ac6cec9"
+    },
+    {
+      "filename": "skills/card-design/references/palettes.md",
+      "sha256": "9669cb74ab5d3cb7e769dde67329bf0b6fec7505d0fb4082c7863564feb350a6"
+    },
+    {
+      "filename": "skills/card-design/references/styles.md",
+      "sha256": "54f5c037f4d008fe8eea95bd99bf78c0ea5b7cf33510f515a2e3385647c6469c"
+    },
+    {
+      "filename": "skills/card-design/references/typography.md",
+      "sha256": "b6bfa2650ee4bda18e70d43be5f1935785099b8f18721eefb7ed17717f25ba1b"
+    },
+    {
+      "filename": "skills/card-design/scripts/card_audit.py",
+      "sha256": "7c80025120cfce0e41e1645717d0e56a961f858981aaf6f982332b231b524ccb"
+    },
+    {
+      "filename": "skills/shared/scripts/render_card.py",
+      "sha256": "fcc5d0d7a877bded9e056a8faea2ce487d35231de07f6b0407d22eec81eb83ac"
+    },
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "3d27039eaaa24a10230898f311c89e4673295089f500242acf337ef7885f429f"
+    },
+    {
+      "filename": "references/comparison-template.html",
+      "sha256": "a9c5820b3c78c7cd979eab6e79c57c76f5ec5fd959178eb39a3609a86430d49d"
+    }
+  ],
+  "copywriting": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "c3ef9933d2cb53da7549aa3464f2464d3e6f985503575e0a50e1e2597ea1d037"
+    },
+    {
+      "filename": "references/copy-frameworks.md",
+      "sha256": "2ba2958487abbb9fe146b626212574ffb67d3df7997e6a1ad3e31073b91f9218"
+    },
+    {
+      "filename": "references/natural-transitions.md",
+      "sha256": "ee17c2960c06011d163183c4c6682608b20a2b4ef299573797af386c9260768a"
+    },
+    {
+      "filename": "references/writing-style-rules.md",
+      "sha256": "24d132b2eca3257ce9ece07ea10cf270bd1e4d9feb763020ae7af57dd3c5813b"
+    },
+    {
+      "filename": "skills/shared/references/copy-frameworks.md",
+      "sha256": "4c91441b07110e74eba1e1fd58ee04747459288dc6fbc2855a98866407c709e8"
+    },
+    {
+      "filename": "skills/shared/references/hook-title-formulas.md",
+      "sha256": "2ab48324ec63cfc5bab2b6b658bdc8855552bcd21a1d73d5b82c9f6ef45c74af"
+    },
+    {
+      "filename": "skills/text-polisher/references/phrases-to-remove.md",
+      "sha256": "4ca1b7e97123b5c67eff3dc97e5e977332e0b24021265c1553888a93ec33fa93"
+    },
+    {
+      "filename": "skills/text-polisher/references/structures-to-avoid.md",
+      "sha256": "13fa980180e760e7c190a609d63ea75a1dfbdb989cf250999c65d89a67d08d22"
+    },
+    {
+      "filename": "skills/text-polisher/references/zh-ai-markers.md",
+      "sha256": "be5df850e460e934e3714d3899fb4a03dca6c433861de47bd91d4deb1e5435c7"
+    }
+  ],
+  "social-content": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "9294584b4d7340c26fefd3f3a3ae1c4f777452e0b07f6bd5ce06160bf9b786bc"
+    },
+    {
+      "filename": "references/platform-specs.md",
+      "sha256": "f9ab5e99acfdca30126e316298f1196130c618d2a1829ce88fb0fac0b43ad5f6"
+    },
+    {
+      "filename": "references/content-formats.md",
+      "sha256": "aa428c0998882db906128b431a94cb9c68ae6da215a50fb451a0e49eac0886e7"
+    },
+    {
+      "filename": "references/hashtag-strategy.md",
+      "sha256": "96883c9b87fbc0eae62932938420ea7c6f2a8de38e93bd0a1a8f096ae8c1866f"
+    },
+    {
+      "filename": "skills/shared/references/hook-title-formulas.md",
+      "sha256": "2ab48324ec63cfc5bab2b6b658bdc8855552bcd21a1d73d5b82c9f6ef45c74af"
+    },
+    {
+      "filename": "skills/text-polisher/references/phrases-to-remove.md",
+      "sha256": "4ca1b7e97123b5c67eff3dc97e5e977332e0b24021265c1553888a93ec33fa93"
+    },
+    {
+      "filename": "skills/text-polisher/references/structures-to-avoid.md",
+      "sha256": "13fa980180e760e7c190a609d63ea75a1dfbdb989cf250999c65d89a67d08d22"
+    },
+    {
+      "filename": "skills/text-polisher/references/zh-ai-markers.md",
+      "sha256": "be5df850e460e934e3714d3899fb4a03dca6c433861de47bd91d4deb1e5435c7"
+    }
+  ],
+  "audio-editing": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "750174158a964369a204daf1ef1955ebdf86872d7d362ec9fde052a8a0deb26e"
+    },
+    {
+      "filename": "skills/shared/scripts/audio_ops.py",
+      "sha256": "3f9ed899fb42fe8829ac46ff40499d977e54b949b06421d545ec353bc1c185ea"
+    }
+  ],
+  "audio-mix": [
+    {
+      "filename": "skills/shared/scripts/audio_mix.py",
+      "sha256": "67460e322b647aac90caecfcd33a8b2e1cb99fd9eda1a6286ea00f765419b365"
+    }
+  ],
+  "video-editing": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "42ae544ade643d41055462f99a2de2dc6f7f2c922bc712d91dc53e1d2f2b5a81"
+    },
+    {
+      "filename": "skills/shared/scripts/video_ops.py",
+      "sha256": "fce6b6b769560ff8e3890671a5f7ea8a162397c9cc9a404547b7b88858361376"
+    }
+  ],
+  "tts-voiceover": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "f460a08f078bc77b17398e2d0ff6e31bc6f392736dc01f21b5e59f34636fc559"
+    },
+    {
+      "filename": "skills/shared/scripts/tts.py",
+      "sha256": "8f55b95a3b1f125960766f0dc9cbcf07d46c67856a2fb02bfd6245e218e88cbd"
+    },
+    {
+      "filename": "skills/shared/scripts/voice_clone.py",
+      "sha256": "02f90564f12ea9509949326ed3faa247d665e0ca16233f945ab454df03f397f3"
+    },
+    {
+      "filename": "skills/shared/scripts/model_registry.py",
+      "sha256": "5f56a35018ed81f4b167a3bfbe952a1aca29a65dcff269ab11675d8f9fe38cc9"
+    },
+    {
+      "filename": "skills/shared/scripts/audio_ops.py",
+      "sha256": "3f9ed899fb42fe8829ac46ff40499d977e54b949b06421d545ec353bc1c185ea"
+    },
+    {
+      "filename": "skills/shared/scripts/video_ops.py",
+      "sha256": "fce6b6b769560ff8e3890671a5f7ea8a162397c9cc9a404547b7b88858361376"
+    }
+  ],
+  "audio-visualizer": [
+    {
+      "filename": "skills/shared/scripts/audio_viz.py",
+      "sha256": "2f804deb0e0c32a448f65055321f9ca1ea6841a3cf3851045ce29827a59fb6d1"
+    }
+  ],
+  "audio-denoise": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "e2a30654fb069bb3ccef5b786735fe191ed7a3bbf12caa8b7003bcf6f99d0336"
+    },
+    {
+      "filename": "skills/shared/scripts/audio_ops.py",
+      "sha256": "3f9ed899fb42fe8829ac46ff40499d977e54b949b06421d545ec353bc1c185ea"
+    }
+  ],
+  "ai-music": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "c3504e928029e2467c24b76c0998ab7e76bdc02b5fddec3345075f8cfa649b52"
+    },
+    {
+      "filename": "skills/shared/scripts/ai_music.py",
+      "sha256": "3b72ba99049dfaed3d6937b2e4430d4ff99ecb14a3b7dcc584c271d933caf36b"
+    },
+    {
+      "filename": "skills/shared/scripts/audio_ops.py",
+      "sha256": "3f9ed899fb42fe8829ac46ff40499d977e54b949b06421d545ec353bc1c185ea"
+    },
+    {
+      "filename": "skills/shared/scripts/video_ops.py",
+      "sha256": "fce6b6b769560ff8e3890671a5f7ea8a162397c9cc9a404547b7b88858361376"
+    },
+    {
+      "filename": "skills/shared/scripts/model_registry.py",
+      "sha256": "5f56a35018ed81f4b167a3bfbe952a1aca29a65dcff269ab11675d8f9fe38cc9"
+    }
+  ],
+  "beat-sync-video": [
+    {
+      "filename": "skills/shared/scripts/beatsync.py",
+      "sha256": "c67509e4c43d2d1dfb1db7c35c05a138a0f4c2a61cbfc4e7a2b1d5f52459749b"
+    }
+  ],
+  "slideshow-video": [
+    {
+      "filename": "skills/shared/scripts/slideshow.py",
+      "sha256": "9cd0703150b9b13ac74db45bad6b08b03c996cd50b2d8233aa69dc54666efe07"
+    }
+  ],
+  "green-screen": [
+    {
+      "filename": "skills/shared/scripts/chromakey.py",
+      "sha256": "6239c40c7f500fe9589129e1e7564136682d6aff61b1dfb93f78075a3109313f"
+    }
+  ],
+  "video-intro-outro": [
+    {
+      "filename": "skills/shared/scripts/intro_outro.py",
+      "sha256": "b7ccd1428915480b04bbb57875020721dd95d12cbb8b84b2d06948c8c7eb6427"
+    }
+  ],
+  "video-reframe": [
+    {
+      "filename": "skills/shared/scripts/reframe.py",
+      "sha256": "4808ca8bf674c76928d8c9e1566e61e921fae807d4b5b824ec21b9129663232d"
+    }
+  ],
+  "video-highlights": [
+    {
+      "filename": "skills/shared/scripts/highlight_cut.py",
+      "sha256": "280373d10b84db1afe2abd0ddfb6e716fc9da357f499c126b0359b5a0389853b"
+    },
+    {
+      "filename": "skills/shared/scripts/reframe.py",
+      "sha256": "4808ca8bf674c76928d8c9e1566e61e921fae807d4b5b824ec21b9129663232d"
+    }
+  ],
+  "auto-subtitle": [
+    {
+      "filename": "skills/shared/scripts/asr.py",
+      "sha256": "f9dddbeae9a148baf5abd8c3e5a0e8bb920f05581b6eee66d77d00b5c0522d2f"
+    },
+    {
+      "filename": "skills/shared/scripts/video_ops.py",
+      "sha256": "fce6b6b769560ff8e3890671a5f7ea8a162397c9cc9a404547b7b88858361376"
+    }
+  ],
+  "subtitle-translate": [
+    {
+      "filename": "skills/shared/scripts/subtitle_ops.py",
+      "sha256": "d190eabc5b21aec49d96584bd42126259b0fb92fc3c491fd32d3364ad98e8203"
+    }
+  ],
+  "video-chapters": [
+    {
+      "filename": "skills/shared/scripts/asr.py",
+      "sha256": "f9dddbeae9a148baf5abd8c3e5a0e8bb920f05581b6eee66d77d00b5c0522d2f"
+    }
+  ],
+  "multi-voice-dubbing": [
+    {
+      "filename": "skills/shared/scripts/multivoice.py",
+      "sha256": "8133c3293106e54f5041bc6534e08fe82a0ff2cb70628c9c818fc7c5a35c430e"
+    },
+    {
+      "filename": "skills/shared/scripts/tts.py",
+      "sha256": "8f55b95a3b1f125960766f0dc9cbcf07d46c67856a2fb02bfd6245e218e88cbd"
+    },
+    {
+      "filename": "skills/shared/scripts/voice_clone.py",
+      "sha256": "02f90564f12ea9509949326ed3faa247d665e0ca16233f945ab454df03f397f3"
+    },
+    {
+      "filename": "skills/shared/scripts/model_registry.py",
+      "sha256": "5f56a35018ed81f4b167a3bfbe952a1aca29a65dcff269ab11675d8f9fe38cc9"
+    },
+    {
+      "filename": "skills/shared/references/voice-casting.md",
+      "sha256": "f979aad869f674587adad96905a4d4031aa2bfc322ea527db4e70c77b4b3ac42"
+    }
+  ],
+  "voice-clone": [
+    {
+      "filename": "skills/shared/scripts/voice_clone.py",
+      "sha256": "02f90564f12ea9509949326ed3faa247d665e0ca16233f945ab454df03f397f3"
+    },
+    {
+      "filename": "skills/shared/scripts/model_registry.py",
+      "sha256": "5f56a35018ed81f4b167a3bfbe952a1aca29a65dcff269ab11675d8f9fe38cc9"
+    }
+  ],
+  "video-script": [
+    {
+      "filename": "references/retention-scripting-guide.md",
+      "sha256": "94c1d001abe8818f9749d6be5b2050744c0eec15cdb4c3c428a221d6c1d4b558"
+    }
+  ],
+  "auto-short-video": [
+    {
+      "filename": "skills/video-script/SKILL.md",
+      "sha256": "3b06a2078a62ff2b2e329d540afbe914390b6e9b042afbc0b3336baecfcc71d7"
+    },
+    {
+      "filename": "skills/video-script/references/retention-scripting-guide.md",
+      "sha256": "94c1d001abe8818f9749d6be5b2050744c0eec15cdb4c3c428a221d6c1d4b558"
+    },
+    {
+      "filename": "skills/ai-image-gen/SKILL.md",
+      "sha256": "14d9118638de23ddd3609f53b50670f591161b281fffac2a90a30af4175b3e95"
+    },
+    {
+      "filename": "skills/ai-video-gen/SKILL.md",
+      "sha256": "479867c010cc73af8305a934eb97f851721c1006f9cde3423d8b5234eb86659e"
+    },
+    {
+      "filename": "skills/tts-voiceover/SKILL.md",
+      "sha256": "730cd38949d21b08a7b26e5a1b4500215278e6967856a1ddf872c8b63298fbba"
+    },
+    {
+      "filename": "skills/tts-voiceover/EASEL-META.md",
+      "sha256": "f460a08f078bc77b17398e2d0ff6e31bc6f392736dc01f21b5e59f34636fc559"
+    },
+    {
+      "filename": "skills/auto-subtitle/SKILL.md",
+      "sha256": "e718686f62effe30740d500f587fd950eea11ecaedb025288e54dce55d1c348f"
+    },
+    {
+      "filename": "skills/ai-music/SKILL.md",
+      "sha256": "d1b8e5aa0658f3f165771a949e99c1b2e03de7d4ab2db81c5ea7f328935fc77c"
+    },
+    {
+      "filename": "skills/ai-music/EASEL-META.md",
+      "sha256": "c3504e928029e2467c24b76c0998ab7e76bdc02b5fddec3345075f8cfa649b52"
+    },
+    {
+      "filename": "skills/card-quote/SKILL.md",
+      "sha256": "0d251a308c285a611c8f0cae567d4b0a40ed7a8e2337570351703df176e76cde"
+    },
+    {
+      "filename": "skills/card-design/EASEL-META.md",
+      "sha256": "6935e57d6f70300f7acc4298cbd6682af77cf34127fe41f8b2206645530021f4"
+    },
+    {
+      "filename": "skills/card-design/SKILL.md",
+      "sha256": "23b95d450ee41659432d11edb9e99204dc0bfaafeaa1232cb76a6c1bc56c3dec"
+    },
+    {
+      "filename": "skills/card-design/references/anti-ai-slop.md",
+      "sha256": "1f7812a50a87d3cf440b76d894e66eae48da6de7c6543a174a3fe5db1e1d60ba"
+    },
+    {
+      "filename": "skills/card-design/references/card-recipes.md",
+      "sha256": "d999552eca32f12fe7d9093bcbf94fa6a261d7b3923fcb79d783cb3708015747"
+    },
+    {
+      "filename": "skills/card-design/references/layout-laws.md",
+      "sha256": "3e17ce36fa072c4d67df9f784eecf2f65064f34f414f50cf4c7bb2a96ac6cec9"
+    },
+    {
+      "filename": "skills/card-design/references/palettes.md",
+      "sha256": "9669cb74ab5d3cb7e769dde67329bf0b6fec7505d0fb4082c7863564feb350a6"
+    },
+    {
+      "filename": "skills/card-design/references/styles.md",
+      "sha256": "54f5c037f4d008fe8eea95bd99bf78c0ea5b7cf33510f515a2e3385647c6469c"
+    },
+    {
+      "filename": "skills/card-design/references/typography.md",
+      "sha256": "b6bfa2650ee4bda18e70d43be5f1935785099b8f18721eefb7ed17717f25ba1b"
+    },
+    {
+      "filename": "skills/card-quote/EASEL-META.md",
+      "sha256": "bf2cbaaacc3cd2152ac0cabb6a4471f2569421bdbbc17f159a601cfa577be8be"
+    },
+    {
+      "filename": "skills/card-quote/example.md",
+      "sha256": "b0050e4b74eb94849db705418e630c41f5d259d1ca03002677cff94644ed9b10"
+    },
+    {
+      "filename": "skills/card-xiaohongshu/SKILL.md",
+      "sha256": "845086143ef7099742947010e4e0feb3740ef1140d95b23d45f7189e7f323898"
+    },
+    {
+      "filename": "skills/card-xiaohongshu/EASEL-META.md",
+      "sha256": "6e93969e1bb348053781a94f2f66db8cd7a512555c8d5f9300c9e4894714eeb5"
+    },
+    {
+      "filename": "skills/card-xiaohongshu/example.md",
+      "sha256": "cdb8a511a5f45f1804834fd9ad799513b7ff5442eea1af62a6a2fbf445381a70"
+    },
+    {
+      "filename": "skills/poster-hero/SKILL.md",
+      "sha256": "2607fbbccbb06a9df8b48666c7192bcc09cff9866ac0e7346b79e7f3c6e6ffa0"
+    },
+    {
+      "filename": "skills/poster-hero/EASEL-META.md",
+      "sha256": "e87029ad918501ae325c8daa0d4a52633219239c73cddbfad95efb961edebfeb"
+    },
+    {
+      "filename": "skills/video-strategy/references/ai-video-prompting.md",
+      "sha256": "210eaecc05367aacbaf35660ed7352809e31fb326123d0cfd6ab03c09681d13e"
+    }
+  ],
+  "ai-video-gen": [
+    {
+      "filename": "skills/video-strategy/references/ai-video-prompting.md",
+      "sha256": "210eaecc05367aacbaf35660ed7352809e31fb326123d0cfd6ab03c09681d13e"
+    }
+  ],
+  "ai-image-gen": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "b71b59dda1bcb4b90e1e2cdbfa973c94f475f9dd5ca254deebb6bf6c855ca6b9"
+    }
+  ],
+  "video-strategy": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "a119a230e9465ef2a4be77e96eb66464c07393a04d9618f7caef99e7bdeb6493"
+    },
+    {
+      "filename": "references/ai-video-prompting.md",
+      "sha256": "210eaecc05367aacbaf35660ed7352809e31fb326123d0cfd6ab03c09681d13e"
+    },
+    {
+      "filename": "references/edit-anatomy.md",
+      "sha256": "ad802a1565dd56f920650c27f90e6ab979353253828ec19ce9d906d4ccf18e53"
+    }
+  ],
+  "skill-publish-checklist": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "3bff34b9fa9c1957e41dfdbabe027bf09dcb1d1f83e2240f8ab4545b16673adb"
+    }
+  ],
+  "skill-quality-gate": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "4f7baed04fb64a85dd74870296d39fb4c91c2d0e0fd6aaa33ff329d32f562a57"
+    },
+    {
+      "filename": "references/general-rules.md",
+      "sha256": "817f97d44ab4892892961ffece856739ea9d78a45904a625634df9e3d3bd888f"
+    },
+    {
+      "filename": "references/platform-bilibili.md",
+      "sha256": "3f3e5db1dd86d998732d0add15ff7915be4747e9cc806ceb122d7aaf57010727"
+    },
+    {
+      "filename": "references/platform-douyin.md",
+      "sha256": "9c914b728911a7a6749ec7a90f1d50a1c6403527aee0c0ea4abfea272514f96f"
+    },
+    {
+      "filename": "references/platform-xiaohongshu.md",
+      "sha256": "f70953b0a9e3bb37bfb46cd0d66e867b8e3c18b7a7ddd9fbab8d372b79c29f46"
+    },
+    {
+      "filename": "references/review-dimensions.md",
+      "sha256": "17c7df2b14f84d9b1329ba575508c18d6cfa428e38aa65629486de09fa1294f9"
+    },
+    {
+      "filename": "references/review-levels.md",
+      "sha256": "f09b53c41d82da319b7b3e26f818ff4bf7a4d06777d49cb036acce24f83ab803"
+    },
+    {
+      "filename": "references/rework-rules.md",
+      "sha256": "df92d27b82124c20426bf7df143e93f826dfcb7910d83634ce4753794dacc1c9"
+    }
+  ],
+  "skill-risk-scanner": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "1517bd0348366a764c0ae2a97f022d932c8ed8a19911b0f24576aa8aea4aa6f0"
+    },
+    {
+      "filename": "references/copyright-guide.md",
+      "sha256": "63b109709d7b9133147996663b1383524dfd243eb5fbfc29ba0b3bba57a50573"
+    },
+    {
+      "filename": "references/washing-patterns.md",
+      "sha256": "486d2c228f9323371d98c9fd9deb96b9497eab5776a17af2a9e34adf13792113"
+    }
+  ],
+  "batch-process": [
+    {
+      "filename": "skills/shared/scripts/batch_process.py",
+      "sha256": "002a89cb18497ef2e9c12702ecf0e48df295d069e898a76f6f93626fe4e2f403"
+    }
+  ],
+  "xhs-note-creator": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "b5d22c6fa21bf9d45e69da380c8eb837db3b9111e476a11219f68799dad54361"
+    },
+    {
+      "filename": "references/image-sourcing.md",
+      "sha256": "57d1c4712e57e0d2ca879899a58776d6c94a9097739a9fe153efc0cd49f1272a"
+    },
+    {
+      "filename": "references/material-intake.md",
+      "sha256": "fa2f45a826a4d88ad5356bc8bd76c2909929b79ec9a45bebc68cb372b7eb7560"
+    },
+    {
+      "filename": "references/meta-schema.md",
+      "sha256": "b4997f9f24baa1326ed2898f7b3a897417c9f2fc027b4ea2a688957818a153d4"
+    },
+    {
+      "filename": "references/output-spec.md",
+      "sha256": "e144968528d988c1073048ba6add3651c30549cf35a84a081634f56c415eecdf"
+    },
+    {
+      "filename": "references/reference-search.md",
+      "sha256": "9c86b4ab0d4675443b15d52e478fe266968c80b8bfb29193c314cac958ff2146"
+    },
+    {
+      "filename": "references/xiaohongshu-viral-methodology.md",
+      "sha256": "efe368b3a3b4cf8406cf18b57e39aa29cb71f034c3ab7ce91c4565b02b4145a0"
+    },
+    {
+      "filename": "scripts/analyze_material.py",
+      "sha256": "7f39adebda74396a716d5a41e205b7a707877238e8339a7d3ecf41bd85f5e9ec"
+    },
+    {
+      "filename": "scripts/collage_3x4.py",
+      "sha256": "7b2b3e91f7c0b272d97864ca08e26b2c1ef867ee59ed3fd859be03f23094e6d8"
+    },
+    {
+      "filename": "scripts/crop_watermark.py",
+      "sha256": "d520cf7fc28938fe89349ceb15a9b0ee97bbb529d9f081d3f62742252ca5bd46"
+    },
+    {
+      "filename": "scripts/normalize_slug.py",
+      "sha256": "49bcd0e28f57d4c6a4d3d2c95c895b9ec76a0ec9ca54b096bd23af9dd97d20ff"
+    },
+    {
+      "filename": "scripts/text_on_image.py",
+      "sha256": "a4c561520a3e5dea880a932d21728dee16ff374e0eebd28b66e1011732972157"
+    },
+    {
+      "filename": "scripts/validate_meta.py",
+      "sha256": "b9fc8d92401e9d9b7f23181470b8eb9838abb2ba22ba8aabbb26985c76868542"
+    },
+    {
+      "filename": "skills/card-design/EASEL-META.md",
+      "sha256": "6935e57d6f70300f7acc4298cbd6682af77cf34127fe41f8b2206645530021f4"
+    },
+    {
+      "filename": "skills/card-design/SKILL.md",
+      "sha256": "23b95d450ee41659432d11edb9e99204dc0bfaafeaa1232cb76a6c1bc56c3dec"
+    },
+    {
+      "filename": "skills/card-design/references/anti-ai-slop.md",
+      "sha256": "1f7812a50a87d3cf440b76d894e66eae48da6de7c6543a174a3fe5db1e1d60ba"
+    },
+    {
+      "filename": "skills/card-design/references/card-recipes.md",
+      "sha256": "d999552eca32f12fe7d9093bcbf94fa6a261d7b3923fcb79d783cb3708015747"
+    },
+    {
+      "filename": "skills/card-design/references/layout-laws.md",
+      "sha256": "3e17ce36fa072c4d67df9f784eecf2f65064f34f414f50cf4c7bb2a96ac6cec9"
+    },
+    {
+      "filename": "skills/card-design/references/palettes.md",
+      "sha256": "9669cb74ab5d3cb7e769dde67329bf0b6fec7505d0fb4082c7863564feb350a6"
+    },
+    {
+      "filename": "skills/card-design/references/styles.md",
+      "sha256": "54f5c037f4d008fe8eea95bd99bf78c0ea5b7cf33510f515a2e3385647c6469c"
+    },
+    {
+      "filename": "skills/card-design/references/typography.md",
+      "sha256": "b6bfa2650ee4bda18e70d43be5f1935785099b8f18721eefb7ed17717f25ba1b"
+    },
+    {
+      "filename": "skills/card-design/scripts/card_audit.py",
+      "sha256": "7c80025120cfce0e41e1645717d0e56a961f858981aaf6f982332b231b524ccb"
+    },
+    {
+      "filename": "skills/shared/scripts/render_card.py",
+      "sha256": "fcc5d0d7a877bded9e056a8faea2ce487d35231de07f6b0407d22eec81eb83ac"
+    },
+    {
+      "filename": "skills/card-xiaohongshu/EASEL-META.md",
+      "sha256": "6e93969e1bb348053781a94f2f66db8cd7a512555c8d5f9300c9e4894714eeb5"
+    },
+    {
+      "filename": "skills/card-xiaohongshu/example.md",
+      "sha256": "cdb8a511a5f45f1804834fd9ad799513b7ff5442eea1af62a6a2fbf445381a70"
+    },
+    {
+      "filename": "skills/text-polisher/SKILL.md",
+      "sha256": "6576f47f0176d6d5f86fe176138bd7b36f956b84d3799174d35abeae15b72fcb"
+    },
+    {
+      "filename": "skills/text-polisher/references/zh-ai-markers.md",
+      "sha256": "be5df850e460e934e3714d3899fb4a03dca6c433861de47bd91d4deb1e5435c7"
+    },
+    {
+      "filename": "skills/text-polisher/references/phrases-to-remove.md",
+      "sha256": "4ca1b7e97123b5c67eff3dc97e5e977332e0b24021265c1553888a93ec33fa93"
+    },
+    {
+      "filename": "skills/text-polisher/references/structures-to-avoid.md",
+      "sha256": "13fa980180e760e7c190a609d63ea75a1dfbdb989cf250999c65d89a67d08d22"
+    },
+    {
+      "filename": "skills/shared/references/hook-title-formulas.md",
+      "sha256": "2ab48324ec63cfc5bab2b6b658bdc8855552bcd21a1d73d5b82c9f6ef45c74af"
+    }
+  ],
+  "skill-account-diagnosis": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "203b2717e9d2ff08627f3a1de5ba0067ecadb1da294783b3d69942881f791bcc"
+    },
+    {
+      "filename": "references/diagnosis-framework.md",
+      "sha256": "fd5f70de39541dab3790c014f700fb313abc1e32873d4cc33340b0fe283d9d41"
+    }
+  ],
+  "skill-audience-profiler": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "0416abdf4ba87365b914061df2e5471c302eb399f4ce2a7d9ba23aa394756624"
+    },
+    {
+      "filename": "references/profiling-frameworks.md",
+      "sha256": "ab2dfa4fe590db6e8bf0bcc519fb730fa39670e8729c723fc25c4930b5e7f523"
+    }
+  ],
+  "skill-campaign-planner": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "52a67f1f76c12e28a232089aaabb32a7f490af6fd9cdc0d1acc8c4c90f5011ed"
+    },
+    {
+      "filename": "references/campaign-frameworks.md",
+      "sha256": "71225861bb784dfc0bf5a9d6458b77c3f16e1e5a8727f8ef2b8c631ac68e368d"
+    }
+  ],
+  "skill-carousel-planner": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "97f07c6bb6afe3197a0be852771ef34712fa0bc1bd514b33ceb3302ea7ded1aa"
+    },
+    {
+      "filename": "references/format-specs.md",
+      "sha256": "3b6888e98f7c0ee3b5ca6985ca0f5411a129a036fa09e39bd4113ff0ae0a4c09"
+    },
+    {
+      "filename": "references/hook-library.md",
+      "sha256": "ab351f8f0f5d43861856192ea5fff1a175891eb95ae44873afdfbb90519e3551"
+    },
+    {
+      "filename": "references/scoring-system.md",
+      "sha256": "ace93a356f7ec6805ab9f98e7be28583394ddbce09f88867e255ffc190132802"
+    }
+  ],
+  "skill-collab-proposal": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "0b30caa48df0b1664bb79fad8c42d5191c9d3571dae3fb0e487447a8e2414e56"
+    },
+    {
+      "filename": "references/kol-pricing-guide.md",
+      "sha256": "db4fc32059c20108bd89afd558d53296c4bcd9f4c33534e6c1007b405ccb4590"
+    },
+    {
+      "filename": "references/proposal-templates.md",
+      "sha256": "67a958b73a100e5a6813fbdd71d73e22e3d00b40f76a41e8e8016ad2784c2e71"
+    }
+  ],
+  "skill-community-ops": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "d2fc1ef6d4e7f29ac99d9d064ccfbe142fcd78e3302efdf343914ca3bfc2b3e2"
+    },
+    {
+      "filename": "references/crisis-grading.md",
+      "sha256": "d390ade68ca7ce77c499a4f2015eac8e5cb0cf3c02271d6f1f83b33a01c60c55"
+    },
+    {
+      "filename": "references/platform-comment-ecology.md",
+      "sha256": "5bb21a8901d597ee6042a0334d7614ace05def6f873b9ecc9ec0c286c61a52db"
+    },
+    {
+      "filename": "references/reply-playbook.md",
+      "sha256": "a07db83d794bbbc710eb7cbe9727aaae1038c2b128ad41cbe2ca3ba1455621e0"
+    },
+    {
+      "filename": "references/topic-mining.md",
+      "sha256": "9bd3645878a50cc80f165c8610b29cb126c0becdbf55d74d6c3557c0b0155dbc"
+    }
+  ],
+  "skill-competitor-analysis": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "b17e9935219027f25d55492c5dd4371611faf5a9003f587d03659a35f14e711c"
+    },
+    {
+      "filename": "references/analysis-templates.md",
+      "sha256": "dddbf9ee82f9c7ff7779835ed9b918a2ab568a7fed68890318c0846eab52856c"
+    },
+    {
+      "filename": "references/data-collection.md",
+      "sha256": "290640fdc80164336191bbb7d29577159229ceae563f1bf74df4c7238370e6f8"
+    },
+    {
+      "filename": "references/viral-patterns.md",
+      "sha256": "316900b418eeee2128a5eb5a61b458996dedbf3c7157f01995bb3e155af5a2b8"
+    },
+    {
+      "filename": "skills/shared/hotlist-apis.md",
+      "sha256": "468cc3292c4dc0d2365f1945d58cb355fcef82dd5b607be01be3c96ee6006b7f"
+    }
+  ],
+  "skill-content-calendar": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "a10a610b546ceefc94de26cfa19cdae20fd0d1298895f57135e6108e8ca8b0fd"
+    },
+    {
+      "filename": "references/content-mix-guide.md",
+      "sha256": "7783a5e34498cf715e5188db3ae656c0a7ea9ffdc7defcaa81ea88a16097d76c"
+    },
+    {
+      "filename": "skills/shared/pillar-and-cadence.md",
+      "sha256": "64cc5bd57275607582a6ac611e8ef10145cc3c07e136ddc7964142bfe7855977"
+    },
+    {
+      "filename": "skills/shared/hotlist-apis.md",
+      "sha256": "468cc3292c4dc0d2365f1945d58cb355fcef82dd5b607be01be3c96ee6006b7f"
+    }
+  ],
+  "skill-content-gap-analysis": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "dfd51773d2651e894d951f39457c0eacd3df11bd6dad99a727cb929bcca351b3"
+    },
+    {
+      "filename": "references/demand-signals.md",
+      "sha256": "40100c70fe6d5ab3e2777283852e96741335afde385741e26393ff536831ac67"
+    },
+    {
+      "filename": "references/scoring-model.md",
+      "sha256": "f5a56c95b9c1829e71db47ad77fa885779868e517e2c0b11c2531bec5a643b8f"
+    },
+    {
+      "filename": "skills/shared/hotlist-apis.md",
+      "sha256": "468cc3292c4dc0d2365f1945d58cb355fcef82dd5b607be01be3c96ee6006b7f"
+    }
+  ],
+  "skill-content-matrix": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "aec55927c4c1e24602343e2befdfda1db50631bac30a041e8fef2ceb8921fee3"
+    },
+    {
+      "filename": "references/content-formats.md",
+      "sha256": "856221de7f5954e53c60e75ffa846755011503f37537350a38ebe513df27c35f"
+    },
+    {
+      "filename": "skills/shared/scoring-dimensions.md",
+      "sha256": "cd795151aa837b754e634a6df94030a7d1b02ed96047679a77e363923b0ac94a"
+    }
+  ],
+  "skill-content-repurposing": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "5de3dae6c9ae1c2b8774aeab7e6e6c9b5f8bf389d88c3df75f4687a9bb2245ec"
+    },
+    {
+      "filename": "references/conversion-recipes.md",
+      "sha256": "246fb126f3977b5e8fd5ea3f5e03ea46c7c90567efd307fc2204953df7b461e6"
+    },
+    {
+      "filename": "references/platform-specs.md",
+      "sha256": "ac98eea5a18b63573b2afbb346fd2db1667c7b0d74616c68e06b6e611843bf11"
+    }
+  ],
+  "skill-content-strategy": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "4463f6b338ed68db93482e425b510510dbdc26de856a674056aff061d69c8da0"
+    },
+    {
+      "filename": "references/strategy-frameworks.md",
+      "sha256": "2a73c6e74ea453b4c3ff503ba0fdca8a015c5e27bf7a6444bdbf2f1bb3d5d6f9"
+    },
+    {
+      "filename": "skills/shared/pillar-and-cadence.md",
+      "sha256": "64cc5bd57275607582a6ac611e8ef10145cc3c07e136ddc7964142bfe7855977"
+    }
+  ],
+  "skill-cross-platform-diff": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "94ff163f80972dc71c0394f759cfb3e1b7cb158ce7ab52768b21d325a6573f16"
+    },
+    {
+      "filename": "references/platform-traits.md",
+      "sha256": "69b8ac005bed561486a4f5ebf0ded2fadfdeefbd74485c55a4aa790d8a591a53"
+    }
+  ],
+  "skill-hook-generator": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "127e3be88709e0e8ce0c2dd69250de96868f2c0e8e4cece4fd2c63b5af2351c5"
+    },
+    {
+      "filename": "references/hook-formulas.md",
+      "sha256": "e224b92477bc8426f9673c901c51388aad2b3e025a48617630c8901a98ca2cba"
+    }
+  ],
+  "skill-positioning-analysis": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "15a06c0c169ef6a6dcaf223e3fb717a4e1e7c2b187c7e3d7ad876aa21d4a7fd8"
+    },
+    {
+      "filename": "references/positioning-frameworks.md",
+      "sha256": "ac01cd12c6eac36054151f5c92a348fde55a8a0af35a54414e90a44533bdd5b9"
+    }
+  ],
+  "skill-seo-quality": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "44d5f86344a0baafb2fc3488959075648ccaa80f45ac95e28f948c6df56cf12a"
+    },
+    {
+      "filename": "references/platform-search.md",
+      "sha256": "f0f47d27fd2165e4555bf08b8c5ae9752f8fa545d160087741193e4fa6780437"
+    },
+    {
+      "filename": "references/web-blog-seo.md",
+      "sha256": "2944a4838818936e8abd751809c9cc0ceffdc590dad003463cc3777b1338270b"
+    }
+  ],
+  "skill-strategy-advisor": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "c37413e67b169b57b7c63bf3d18ec2fd5c0828c431747697fe8cc700cadfdcea"
+    },
+    {
+      "filename": "references/platform-benchmarks.md",
+      "sha256": "9c13945761786c1fb14eb318992236636059fea35e9f9f9d63b24a1d5083156b"
+    }
+  ],
+  "skill-topic-evaluator": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "085910f198cd39525852e04026e897f8f377f56dab3fdeef167800d5beab92c3"
+    },
+    {
+      "filename": "skills/shared/scoring-dimensions.md",
+      "sha256": "cd795151aa837b754e634a6df94030a7d1b02ed96047679a77e363923b0ac94a"
+    }
+  ],
+  "skill-persona-check": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "8c7cabefe03b3a78b0e201ec83646e9bb0bdcfff4181286e7c3eeaf33ecf1579"
+    }
+  ],
+  "skill-article-outline": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "984907b4a362a4479e664614495d3cb90b6ef6f842d9ad853bba3a73f00cd3c1"
+    }
+  ],
+  "roi-calculator": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "25fce1d6550ca7f766093d877c5fadaabbf4e5a8dd2168d2cd93f583b18969b8"
+    },
+    {
+      "filename": "references/benchmarks.md",
+      "sha256": "75f1d748d149486c7e1b41b25629982bae0dfe9028e930b538981b238058138a"
+    }
+  ],
+  "skill-post-scorer": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "3574fee074ac876ed38093aba8de9ba219a019588454ab5e116cd1a00869b1d8"
+    },
+    {
+      "filename": "references/fallback-benchmarks.md",
+      "sha256": "18d82709a5281d3db58407206ccfa6ae2c184755867e8f0d6d64f8e8385afda0"
+    },
+    {
+      "filename": "references/scoring-criteria.md",
+      "sha256": "4734ad7466ccbdc3a75f2158133b94afbca719b957581abea4755e39bbb59f4f"
+    }
+  ],
+  "skill-content-postmortem": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "c01e8fcde595dc91ae51eccae02337e75df930d9f4474a46fc669696add0eeda"
+    },
+    {
+      "filename": "references/postmortem-dimensions.md",
+      "sha256": "e3414b55adc7018cad391092b90bf3dc8b50c27e1f2b1551770d723f40349cc7"
+    }
+  ],
+  "skill-comment-insights": [],
+  "skill-social-performance-review": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "7389436a7d94698a48c5e1efd585052c71b1c5ec04c91b391101beb5ad1bb8e1"
+    },
+    {
+      "filename": "references/analysis-framework.md",
+      "sha256": "aa49e1cc1147e092653fbb36018b9c120372ada489dfc2bf64c4dbbbf47750cd"
+    },
+    {
+      "filename": "references/benchmarks.md",
+      "sha256": "b9012605d026ceb6a882307a82658746acf19e2d95be9defec853f9d6c688306"
+    },
+    {
+      "filename": "references/report-template.md",
+      "sha256": "86a9ab47cc37bc0e4bb06f28f756f408f2c0e247d48dbaab5d9fc8b9600d4aec"
+    }
+  ],
+  "skill-data-tracker": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "5a52b46ae10ddf9b12f2b6a902137460c06981c1362a88258942adb3b9ae44ee"
+    }
+  ],
+  "skill-publish-analytics": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "f5957e7787387fa724d69c4759349213126b6d5e9477ba3c85ac6c95420728bd"
+    },
+    {
+      "filename": "references/follower-log-schema.md",
+      "sha256": "fb9ea77b09d25d0d208ec8fd7b96fe1608a5645b113387101f9580529b4b2bd6"
+    }
+  ],
+  "style-transfer": [
+    {
+      "filename": "references/style-rules.md",
+      "sha256": "985a1362fda66649bf2cac37d0cad7e081aa1941d32f1998bf1ef1f9d57050dd"
+    }
+  ],
+  "template-library": [],
+  "asset-manager": [],
+  "skill-profile-builder": [
+    {
+      "filename": "skills/shared/profile-templates/README.md",
+      "sha256": "f3a39afe68111a0f311ac5232df6e7dc418dc9e973298163fd46510aaf2f909a"
+    },
+    {
+      "filename": "skills/shared/profile-templates/audience.md",
+      "sha256": "abdf18686b51935f751a1147265005673d7245420f47cd34858316def90765da"
+    },
+    {
+      "filename": "skills/shared/profile-templates/identity.md",
+      "sha256": "0305695ae563feadf579b6d4f374d987a9d71c62d13648474114878fbe35bf04"
+    },
+    {
+      "filename": "skills/shared/profile-templates/memory.md",
+      "sha256": "3b74fc96303f970b785755e698e33aec8b43b7a5016637f9edc7207980fdbc83"
+    },
+    {
+      "filename": "skills/shared/profile-templates/platforms.md",
+      "sha256": "6fd2c502ec4be9f0c6a9ceea43951422e7da782945c2a1d0393bea722a881bf6"
+    },
+    {
+      "filename": "skills/shared/profile-templates/preferences.md",
+      "sha256": "e4f5259fc847c2723ae58f065a9011da0420fa89ea4bc1963b0e6e413fb17e44"
+    },
+    {
+      "filename": "skills/shared/profile-templates/style.md",
+      "sha256": "dddd6b12a9029824382ef73a12565ebf47e7301d31a649d7a514e950c81fdd75"
+    },
+    {
+      "filename": "references/onboarding-questions.md",
+      "sha256": "c7820c4d4866543a39977ef9ab1f102a37dc9e97cdab13640fc5063a67d72a24"
+    },
+    {
+      "filename": "references/social-link-analysis.md",
+      "sha256": "ac408b6c682f3e87b96a97a66a0776a502ce397dd8829d1430fb7921778877b3"
+    }
+  ],
+  "skill-profile-manager": [
+    {
+      "filename": "skills/shared/profile-templates/README.md",
+      "sha256": "f3a39afe68111a0f311ac5232df6e7dc418dc9e973298163fd46510aaf2f909a"
+    },
+    {
+      "filename": "skills/shared/profile-templates/audience.md",
+      "sha256": "abdf18686b51935f751a1147265005673d7245420f47cd34858316def90765da"
+    },
+    {
+      "filename": "skills/shared/profile-templates/identity.md",
+      "sha256": "0305695ae563feadf579b6d4f374d987a9d71c62d13648474114878fbe35bf04"
+    },
+    {
+      "filename": "skills/shared/profile-templates/memory.md",
+      "sha256": "3b74fc96303f970b785755e698e33aec8b43b7a5016637f9edc7207980fdbc83"
+    },
+    {
+      "filename": "skills/shared/profile-templates/platforms.md",
+      "sha256": "6fd2c502ec4be9f0c6a9ceea43951422e7da782945c2a1d0393bea722a881bf6"
+    },
+    {
+      "filename": "skills/shared/profile-templates/preferences.md",
+      "sha256": "e4f5259fc847c2723ae58f065a9011da0420fa89ea4bc1963b0e6e413fb17e44"
+    },
+    {
+      "filename": "skills/shared/profile-templates/style.md",
+      "sha256": "dddd6b12a9029824382ef73a12565ebf47e7301d31a649d7a514e950c81fdd75"
+    }
+  ],
+  "skill-brand-onboarding": [
+    {
+      "filename": "skills/shared/profile-templates/README.md",
+      "sha256": "f3a39afe68111a0f311ac5232df6e7dc418dc9e973298163fd46510aaf2f909a"
+    },
+    {
+      "filename": "skills/shared/profile-templates/audience.md",
+      "sha256": "abdf18686b51935f751a1147265005673d7245420f47cd34858316def90765da"
+    },
+    {
+      "filename": "skills/shared/profile-templates/identity.md",
+      "sha256": "0305695ae563feadf579b6d4f374d987a9d71c62d13648474114878fbe35bf04"
+    },
+    {
+      "filename": "skills/shared/profile-templates/memory.md",
+      "sha256": "3b74fc96303f970b785755e698e33aec8b43b7a5016637f9edc7207980fdbc83"
+    },
+    {
+      "filename": "skills/shared/profile-templates/platforms.md",
+      "sha256": "6fd2c502ec4be9f0c6a9ceea43951422e7da782945c2a1d0393bea722a881bf6"
+    },
+    {
+      "filename": "skills/shared/profile-templates/preferences.md",
+      "sha256": "e4f5259fc847c2723ae58f065a9011da0420fa89ea4bc1963b0e6e413fb17e44"
+    },
+    {
+      "filename": "skills/shared/profile-templates/style.md",
+      "sha256": "dddd6b12a9029824382ef73a12565ebf47e7301d31a649d7a514e950c81fdd75"
+    },
+    {
+      "filename": "references/profile-templates.md",
+      "sha256": "075034fe617fb584a909540ce9320c1f29b048cead5be743f2460be7644294cb"
+    }
+  ],
+  "skill-event-calendar": [
+    {
+      "sha256": "d4e2b059b4eb735b20b6a2f88656c4b3657632f8a20e6fd4a77b9c5a7267cff1",
+      "filename": "scripts/lunar.py"
+    },
+    {
+      "sha256": "f18e4310417e5e05e0fe51ee107b80a3b033fb1c4b8fd6bad6e3536e3bf29b3b",
+      "filename": "references/events-china.md"
+    }
+  ],
+  "skill-content-calendar-log": [
+    {
+      "sha256": "d4e2b059b4eb735b20b6a2f88656c4b3657632f8a20e6fd4a77b9c5a7267cff1",
+      "filename": "skills/skill-event-calendar/scripts/lunar.py"
+    }
+  ],
+  "skill-publish-log": [
+    {
+      "sha256": "a0b44936d3c69db92c369d963fb30d7b1f45cd357f45a6a50e829faf7143efb6",
+      "filename": "scripts/log.py"
+    },
+    {
+      "sha256": "2bc184bfa59ff40aaf9f5e704915662f43714c27330ad0157a2b9626fee9abda",
+      "filename": "skills/shared/scripts/social_stats.py"
+    }
+  ],
+  "skill-rss-aggregator": [
+    {
+      "filename": "vendor/rss_digest.py",
+      "sha256": "9639b6a454678c9297ffe292f9ef741cfb5ffde06f18498133372a1b20af4555"
+    }
+  ],
+  "skill-news-intelligence": [
+    {
+      "filename": "vendor/news/fetch_news.py",
+      "sha256": "3543d4b0fb173a12a5257cb3792d9eed1b99ab830c10c5219e796b0fd9bc9782"
+    },
+    {
+      "filename": "vendor/news/daily_briefing.py",
+      "sha256": "bca2263c2fc951da80d8f434619886bda7726298f337271d890374fe920ef88c"
+    },
+    {
+      "filename": "vendor/news/rss_parser.py",
+      "sha256": "f46487864bcf7c98c4598db61b127faf8b7c5f9fb269b345190ba365d0fc20ef"
+    }
+  ],
+  "skill-trending-topics": [
+    {
+      "filename": "skills/shared/hotlist-apis.md",
+      "sha256": "468cc3292c4dc0d2365f1945d58cb355fcef82dd5b607be01be3c96ee6006b7f"
+    }
+  ],
+  "skill-trend-rider": [],
+  "skill-ugc-discovery": [],
+  "skill-algorithm-updates": [
+    {
+      "filename": "references/algorithm-vocabulary.md",
+      "sha256": "dbf8f271f703c991bba1bf8e778af9ffb5df0438feb54db7d892b8537f137999"
+    },
+    {
+      "filename": "references/platform-sources.md",
+      "sha256": "19ea552aff8cefcfd6f23c0939fd51958a54d14e2823ee5f61062466589c58df"
+    }
+  ],
+  "image-editing": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "e3239c8225d1a46ec06e4efcce883c1dce1b8cfd89880903459c2a806060bd83"
+    },
+    {
+      "filename": "references/platform-sizes.md",
+      "sha256": "5a7fd7106a84a5de2b337ee41bb7e6616cf447fad09a3f9d9eace45ba3185f3b"
+    },
+    {
+      "filename": "modules/image_ops.py",
+      "sha256": "9594561d9d6d2b4140b79ed27bbf0fa33a6d80cb79dbbe81ebbb0f252c4d4c12"
+    }
+  ],
+  "chart-visualization": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "7fe90d18d727575817234bc06741464793d8488436e9046ca4646cb6543978bb"
+    }
+  ],
+  "novel-writer": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "13655fb644ab4a69d66e9f2363895985e4453b329c42451186e6025e1c75029d"
+    },
+    {
+      "filename": "references/web-novel-methodology.md",
+      "sha256": "4e60b6b5a1dc886a68e1af9e9e3ec27fd2f9295719e26ddaf55b55c0ec4c427f"
+    },
+    {
+      "filename": "references/platform-specs.md",
+      "sha256": "1c8e906dddbd00ab2213bcb654f101c79e9d9f57d24f5c6c50b1815d2fef4682"
+    },
+    {
+      "filename": "references/consistency-rules.md",
+      "sha256": "68156d648cb99598ae3ef007a3b25240bfa050a1ba6ec90a7785ff832bb9790c"
+    },
+    {
+      "filename": "references/scene-card-schema.md",
+      "sha256": "5bf1ce38d76757c740324cafa300d89c884ac8a56cf1ef03e6a6c90a35415a44"
+    },
+    {
+      "filename": "scripts/novel_ops.py",
+      "sha256": "72a8a9dd139a25b8680d86d51c50cfd63b2df63258d6a6a3e828a820358bc39e"
+    },
+    {
+      "filename": "vendor/wordcount.py",
+      "sha256": "67a5be020d330dd32479907cad8de14b728fd9418b557fd64c5638799c92da0d"
+    }
+  ],
+  "meme-generator": [
+    {
+      "filename": "skills/shared/scripts/meme_ops.py",
+      "sha256": "356773a95dd8d8255ba256bdc0408acbec5c691612a46dc1b17735bbd3143e4b"
+    }
+  ],
+  "skill-voice-builder": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "d8f36e03669953fec99e18d2d5d3848d9d07c0696be2543d94493f87298bb191"
+    },
+    {
+      "filename": "references/interview-questions.md",
+      "sha256": "4d20217197b143f64928299f99ea3e20483544aea44bba07de0d58f0e8150ea9"
+    },
+    {
+      "filename": "references/sample-content.md",
+      "sha256": "0fb36c9f9ede592e80f6aa03814c8f613bc047cb9432f56b7354d4a4ffdf9ebb"
+    },
+    {
+      "filename": "references/voice-analysis-dimensions.md",
+      "sha256": "1085dd946e9c38d37358fa5265dd808c8c87d9573f626314a3e629c906a6e863"
+    }
+  ],
+  "video-to-article": [
+    {
+      "filename": "skills/shared/scripts/asr.py",
+      "sha256": "f9dddbeae9a148baf5abd8c3e5a0e8bb920f05581b6eee66d77d00b5c0522d2f"
+    },
+    {
+      "filename": "skills/shared/scripts/video_ops.py",
+      "sha256": "fce6b6b769560ff8e3890671a5f7ea8a162397c9cc9a404547b7b88858361376"
+    }
+  ],
+  "paper-explainer": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "56e2f3e39dbbaab0cd74a3ae1eaa7bba4a6f51b3d3461b069ea2ab428ad3eced"
+    },
+    {
+      "filename": "references/explain-methodology.md",
+      "sha256": "3d2f75b0b4c85cb772af64d63ae68996e7c5af5d5b591dab1ea6681078d18400"
+    },
+    {
+      "filename": "references/paper-distill-schema.md",
+      "sha256": "cabb616b84549b7148a6b1f135584805e3752c03d12040f83a7bdc82bf185e77"
+    },
+    {
+      "filename": "references/platform-adapt.md",
+      "sha256": "03a2a5cf16f983f0833f2942966a1a87d0fc85bb05c93cf27ff73d4ea67a8e06"
+    },
+    {
+      "filename": "references/slide-design.md",
+      "sha256": "47b97fcb9edbbc88f062901ffaa448b06a39f3444007ae45de50a9115908c5c8"
+    },
+    {
+      "filename": "references/slide-plan.example.json",
+      "sha256": "8188aa809e6362e60088a39fb020bfab47bae7089c8a6e90b0768d79bd10f409"
+    },
+    {
+      "filename": "references/slide-plan.style-transfer.example.json",
+      "sha256": "223b3c78219b43ced6d61db5a4aa818e723b724f2c03bb8a52a4b18d52789fb6"
+    },
+    {
+      "filename": "references/video-storyboard.md",
+      "sha256": "43dd2d133c67294b7c020705795fddbb20cb4b3665719115422e12c33ef32648"
+    },
+    {
+      "filename": "scripts/paper_ingest.py",
+      "sha256": "a995c2cfa82115271a75f33d08fbf3f5ead4368e05955c5ff938eca4518a7841"
+    },
+    {
+      "filename": "scripts/render_slides.py",
+      "sha256": "656c56c9032527c2680d19476b6047339a3314035fd92f4475edc4f413752b83"
+    },
+    {
+      "filename": "skills/card-design/EASEL-META.md",
+      "sha256": "6935e57d6f70300f7acc4298cbd6682af77cf34127fe41f8b2206645530021f4"
+    },
+    {
+      "filename": "skills/card-design/SKILL.md",
+      "sha256": "23b95d450ee41659432d11edb9e99204dc0bfaafeaa1232cb76a6c1bc56c3dec"
+    },
+    {
+      "filename": "skills/card-design/references/anti-ai-slop.md",
+      "sha256": "1f7812a50a87d3cf440b76d894e66eae48da6de7c6543a174a3fe5db1e1d60ba"
+    },
+    {
+      "filename": "skills/card-design/references/card-recipes.md",
+      "sha256": "d999552eca32f12fe7d9093bcbf94fa6a261d7b3923fcb79d783cb3708015747"
+    },
+    {
+      "filename": "skills/card-design/references/layout-laws.md",
+      "sha256": "3e17ce36fa072c4d67df9f784eecf2f65064f34f414f50cf4c7bb2a96ac6cec9"
+    },
+    {
+      "filename": "skills/card-design/references/palettes.md",
+      "sha256": "9669cb74ab5d3cb7e769dde67329bf0b6fec7505d0fb4082c7863564feb350a6"
+    },
+    {
+      "filename": "skills/card-design/references/styles.md",
+      "sha256": "54f5c037f4d008fe8eea95bd99bf78c0ea5b7cf33510f515a2e3385647c6469c"
+    },
+    {
+      "filename": "skills/card-design/references/typography.md",
+      "sha256": "b6bfa2650ee4bda18e70d43be5f1935785099b8f18721eefb7ed17717f25ba1b"
+    },
+    {
+      "filename": "skills/card-design/scripts/card_audit.py",
+      "sha256": "7c80025120cfce0e41e1645717d0e56a961f858981aaf6f982332b231b524ccb"
+    },
+    {
+      "filename": "skills/shared/scripts/render_card.py",
+      "sha256": "fcc5d0d7a877bded9e056a8faea2ce487d35231de07f6b0407d22eec81eb83ac"
+    },
+    {
+      "filename": "modules/paper_slide_font.py",
+      "sha256": "72dcfc1180e5e13f0927af197c2cc54dc4d0275660ccf03c679317b3a0f32ba4"
+    },
+    {
+      "filename": "modules/paper_ingest_host.py",
+      "sha256": "e40898e682bc6fa0eb2cdd113d8bb64a89ff73811bc951d7dd8425dda3ebee44"
+    }
+  ],
+  "gzh-design": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "1062e097cfbb213d8f7ee8727cdaaa649b6f90cfa1c192c5868eadb1c8864493"
+    },
+    {
+      "filename": "assets/preview-template.html",
+      "sha256": "7e910a178e30076cc936885572f7ffa3b8401a7311e6cdf8ffe0372465557ec5"
+    },
+    {
+      "filename": "assets/sample-article.md",
+      "sha256": "773c642ca26fba3b7e40afaeee561c514d49caee7e6bc086e88a586e329128d3"
+    },
+    {
+      "filename": "assets/theme-previews/theme-mono-blue-editorial.html",
+      "sha256": "a5a121f5fe04265a1dc0cf7e9ba563f7f080c7e6359252e32ccb341e79e123b2"
+    },
+    {
+      "filename": "references/common-components.md",
+      "sha256": "6daf8125af6d11ad955df4090f58f6f0c2518b8d745c28093429ab1b8d5b322c"
+    },
+    {
+      "filename": "references/eval-cases.md",
+      "sha256": "626067b3e746fa6b97073ffc7ea7143ccfaa0ec620ecb9fc3894b05830151337"
+    },
+    {
+      "filename": "references/format-normalize.md",
+      "sha256": "b9ac42e90970155c4654ee765ad6ac483562c34e80cf962be117e8c6ab7bf421"
+    },
+    {
+      "filename": "references/theme-generator.md",
+      "sha256": "a42f0d9e5aab15346ce7c12d160c6fd903d8ac1ff2f501a01b86b10b5befb39a"
+    },
+    {
+      "filename": "references/theme-graphite-minimal.md",
+      "sha256": "8c0a7a99961d9a9cba62d5fe9da29309c515540b1eeed88584da2e3dbf15de96"
+    },
+    {
+      "filename": "references/theme-index.md",
+      "sha256": "b865d0abd50c346d11b643f749ef2b4292d907913a6c7ad899b74c59e2e2c0e8"
+    },
+    {
+      "filename": "references/theme-moyu-green.md",
+      "sha256": "88c3661d8b42d83126793ee693b20e1946d38a23da568accedd8a4aea83186f8"
+    },
+    {
+      "filename": "references/theme-moyu-ticket.md",
+      "sha256": "1272ca6739d26110d56e6909eed46f498b0132daa3b35354f908986776866da4"
+    },
+    {
+      "filename": "references/theme-olive-journal.md",
+      "sha256": "aa7effb32d595b0768a05734c541f1059703860cec00ac699fa4d2bde43b0ee3"
+    },
+    {
+      "filename": "references/theme-red-white.md",
+      "sha256": "109107819c450de517d6ddc91bb00335fd249f0b8befddb54fded1cdf9c19837"
+    },
+    {
+      "filename": "references/theme-zen-whitespace.md",
+      "sha256": "e186e9ba6843871d7ff9921a8d3d03531cf6284eb16bdc86fbf06d777de98929"
+    },
+    {
+      "filename": "scripts/component_lint.py",
+      "sha256": "75acb18c8620b61d452d629c09d939c9bdca4aee24e05f4f291e06998bc4fdd8"
+    },
+    {
+      "filename": "scripts/extract_docx.py",
+      "sha256": "6e8911372006913770eb6279c1a9e3dd3d204bc79d64e68872ccbf65aecb0707"
+    },
+    {
+      "filename": "scripts/validate_gzh_html.py",
+      "sha256": "de21aa3decac10c6ef89040bdc4e19930dbed33d6ccf7bc963b744c53da01185"
+    },
+    {
+      "filename": "scripts/wrap_preview.py",
+      "sha256": "3f3c4d48a7fd2e6781d5d831d9221122ac2df0983d4d2a6665dd903e72cc95c1"
+    }
+  ],
+  "ecom-details-image": [
+    {
+      "filename": ".env.example",
+      "sha256": "4f256f109a09727d22da9d07ab1d882e6271acd4f61f61a788990752a8f06f4f"
+    },
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "f8bbe1ccaeca96d5e1f94ea8a630ca4b3c31db6176845b16bd35d50fa1e1be04"
+    },
+    {
+      "filename": "references/campaign-style-lock.md",
+      "sha256": "9a3edf2b32a0179e3c838939873b047ad51c07ab0d3392f6a3265d0e28debae4"
+    },
+    {
+      "filename": "references/image-gen-rules.md",
+      "sha256": "3fbf423977519abb59dedbd8a150e11a869fcd74bb7f101eb8decefa3f6e0429"
+    },
+    {
+      "filename": "references/pdp-sequences.md",
+      "sha256": "2addc541d8d4256032d475e23852f1d0743d0eebdabc7ef7e7696c0bf0c33a5b"
+    },
+    {
+      "filename": "references/templates/01-hero-image.json",
+      "sha256": "8cb2d3a042f23ea95b4eae0bbc9ab8631754c35d5c4e0c038c137c46f30f3b62"
+    },
+    {
+      "filename": "references/templates/02-lifestyle-scene.json",
+      "sha256": "d2772aaa8729ff9a4d9e72f508e38c6c0b53b30ef279b5ba33aacd0046e9c33f"
+    },
+    {
+      "filename": "references/templates/03-flat-lay.json",
+      "sha256": "08ad2ea0a3d02047f960ba4c871621a230e51813f08172e0d7968910ffe5c01c"
+    },
+    {
+      "filename": "references/templates/04-detail-macro.json",
+      "sha256": "0ae3b9f2a7b2daa38d29aae618c51538f2d8fe583c316eba458c0d64ca033653"
+    },
+    {
+      "filename": "references/templates/05-poster-banner.json",
+      "sha256": "610d0dafd3e13e02b3099db0fe0f97965c5099ca646c6b656f583d66695b375c"
+    },
+    {
+      "filename": "references/templates/06-social-media.json",
+      "sha256": "873b64c0c8cea8a6a939a1b0c54379788505b397a4193d6754fb123e72dca894"
+    },
+    {
+      "filename": "references/templates/07-ugc-style.json",
+      "sha256": "61e378a82034a5d6559a72279af6336bfb9ef112bb831b0f051d55e0ded0f774"
+    },
+    {
+      "filename": "references/templates/08-model-showcase.json",
+      "sha256": "810d376c3a7dbdf7fd919f16c104481bc34fd0d7a61cc1994da167cdeeef936e"
+    },
+    {
+      "filename": "references/templates/09-before-after.json",
+      "sha256": "bd72c4b2c63bab5b093ee63c950c18c19839ad83e3f777acd73b4c2142ce8f4e"
+    },
+    {
+      "filename": "references/templates/10-packaging.json",
+      "sha256": "662b2eec9d01839e72806ae11669fa070862b61b838cfdb436a5935469fda66a"
+    },
+    {
+      "filename": "references/templates/11-infographic.json",
+      "sha256": "9f8f6d2e871fd1d6ff8b5a5bfdb6c5203d5c6cbb069c4e317dc98aae19c149bd"
+    },
+    {
+      "filename": "references/templates/12-creative-concept.json",
+      "sha256": "536239f6a82b777030ed18a6459f03d75feb8ef559166ddf8f4acbb7436d8ff3"
+    },
+    {
+      "filename": "references/templates/13-size-spec.json",
+      "sha256": "7b71d88b389dbb769b837125d83a07078096e2d13574bd428d7adbe16a34a420"
+    },
+    {
+      "filename": "references/templates/14-multi-product.json",
+      "sha256": "e737a2e74f8581b8577a7f7a4111a9d378ce7f2a7197ad51ca1f12fdabb05b2d"
+    },
+    {
+      "filename": "references/templates/15-livestream.json",
+      "sha256": "daf659fba18d0e2f6b7e1e4177e2d925097c6b20b7834567aba5b636f9044e6f"
+    },
+    {
+      "filename": "references/templates/16-try-on-virtual.json",
+      "sha256": "dfc83281104dd60f02771665a96ce03e01ab239095b9437111b8b5ee6eae05f3"
+    },
+    {
+      "filename": "references/templates/17-exploded-view.json",
+      "sha256": "8935d5c04a538873d54287dd92e21c628a525580386e3aad2cbff6a1385ee6dc"
+    },
+    {
+      "filename": "references/templates/18-ghost-mannequin.json",
+      "sha256": "e73d32e63537d97d51ab540088989a8ead3c82ed5748a5dae080e66bb0188ce6"
+    },
+    {
+      "filename": "references/templates/19-multi-angle-grid.json",
+      "sha256": "14f9012adfa4b0a0c3441f0f2d6b227396e050af2ffa91c0eac27508bb9ff50b"
+    },
+    {
+      "filename": "references/templates/20-magazine-editorial.json",
+      "sha256": "00e50c51ae259c90ec5f872738fd413455e45a0eb68ae4e60532a7e60fc5c47e"
+    },
+    {
+      "filename": "references/templates/21-seasonal-campaign.json",
+      "sha256": "eef6ee7796fa5ecf8c520b2db253b31b4d3f51a91d557ab00ae4b28c788280a8"
+    },
+    {
+      "filename": "references/templates/22-luxury-atmospherics.json",
+      "sha256": "dc8e435dc4c21be89a0e4e8f26fce3853d07700a26521afadb5166de4f6da72e"
+    },
+    {
+      "filename": "references/templates/23-device-mockup.json",
+      "sha256": "7929557fa53c02fb8b975a65da0cab4b76081d0ddf4c6fb7f9d7869be6ec51c9"
+    },
+    {
+      "filename": "references/templates/24-storefront.json",
+      "sha256": "bb95fc8d391d850b719ba990d206ba4b34b7eace46e1e84d4c8bc311d118d6dd"
+    },
+    {
+      "filename": "references/templates/25-sports-campaign.json",
+      "sha256": "80dfda893bde1439d94a30776e712dc98e3821ba19f1e1271c057e6ba20be253"
+    },
+    {
+      "filename": "references/templates.md",
+      "sha256": "9c2312602a39929696c4c6e9785bf70e80d7c3f899d94fe85dab1248f909cd9e"
+    },
+    {
+      "filename": "scripts/generate_image.py",
+      "sha256": "8c2e8b0abce66b45bd473fac60635649486ef80a63f137d5249b168e5a6daf5b"
+    },
+    {
+      "filename": "skills/card-design/SKILL.md",
+      "sha256": "23b95d450ee41659432d11edb9e99204dc0bfaafeaa1232cb76a6c1bc56c3dec"
+    },
+    {
+      "filename": "skills/ai-image-gen/SKILL.md",
+      "sha256": "14d9118638de23ddd3609f53b50670f591161b281fffac2a90a30af4175b3e95"
+    }
+  ],
+  "remove-bg": [
+    {
+      "filename": "skills/shared/scripts/remove_bg.py",
+      "sha256": "a9cccdfbd97fb1f83cdefbb3cf5ed4caffa8f0d4779cb280363800120825c717"
+    }
+  ],
+  "clipify": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "74302e0ff7ad0a5351e0b52e849b6b3dff8a4ee74f46590e6724c2b50d049d37"
+    },
+    {
+      "filename": "assets/preview.png",
+      "sha256": "4ea408e14d7284bcbc63f6700d5033a359a745809eaa0444d90ef9187d741fc9"
+    },
+    {
+      "filename": "scripts/analyze.py",
+      "sha256": "ab7cb93c75f6acc76d16366388631b45e026681fec4a47203e4059cfec80839d"
+    },
+    {
+      "filename": "scripts/audio_align.py",
+      "sha256": "993bda6388817963391e0220b8b3159be418bb58ff5be76b5cafaed588c1b1ef"
+    },
+    {
+      "filename": "scripts/build_ass.py",
+      "sha256": "c3b3f0e28313c605af9f2298df4c775994d4f6df0dfb114e255a8aee98bd9cf2"
+    },
+    {
+      "filename": "scripts/build_pan.py",
+      "sha256": "9aa0b1649b26907dbd2359c72c1abb363df2787bee9c72a909db02727269bb0a"
+    }
+  ],
+  "short-drama": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "da26796481a3aa3f8c5dc8c2fc9baa3fcf3908f074cb13c2072204df7c40fef7"
+    },
+    {
+      "filename": "references/causal-beats.md",
+      "sha256": "2e03c19bc08b8beef7a0c273d415a33074a7bd6ae7633f25a3d45b1f814b5431"
+    },
+    {
+      "filename": "references/character-consistency.md",
+      "sha256": "7d21bab868394fcae940d927eda202d0a0e19037995e95334bb71d127e5f4d79"
+    },
+    {
+      "filename": "references/dialogue-craft.md",
+      "sha256": "7ea2f0d72902c942189968a0d3edf93a0cd4e6afd5b72686ac98e299dea21e1f"
+    },
+    {
+      "filename": "references/drama-review-rubric.md",
+      "sha256": "92114f405b34b25854cecc47f0a30558f6f3d96b1329905d1b70b7db6efb6ecf"
+    },
+    {
+      "filename": "references/four-act-drama.md",
+      "sha256": "42d2f0b0fbbba10b41d99853e2540b0a31fa20f145b44cf524cf7e7b7313c12d"
+    },
+    {
+      "filename": "references/genre-hooks-handbook.md",
+      "sha256": "5b6fdac3cd695f2bde7b27a983bcf3da245cc51193f3138731bee8deadbe6f21"
+    },
+    {
+      "filename": "references/native-audio-workflow.md",
+      "sha256": "ff4fd55268d6c5b77694260018f24fc0adb603b5f770da4cfa48ca4bf5c53ee1"
+    },
+    {
+      "filename": "references/satisfaction-and-villain.md",
+      "sha256": "da2d8443eb3fc1e9152ccf79a87c15fa0d2b3076b2d4f605cb65022dbaf1e0e7"
+    },
+    {
+      "filename": "references/series-bible-schema.md",
+      "sha256": "9aa80bb6fae86893f8f79ef6f155d061f968cbf7bffe447be4c26e9ca6f02ceb"
+    },
+    {
+      "filename": "references/shot-prompt-format.md",
+      "sha256": "ddb727d0f4c0f64970e2a36191b38eaed54df7ac7c8fe675af183fa1a236e587"
+    },
+    {
+      "filename": "references/story-engine.md",
+      "sha256": "dd388e247bbf16dd4384ba3f6764439d0580c06323616e4777baa8fe89ab5e5c"
+    },
+    {
+      "filename": "references/vertical-pacing.md",
+      "sha256": "8f6977f5ab253a2891c18e7178d2758afe870491433c05fb4a2bfc19f100fce3"
+    },
+    {
+      "filename": "scripts/drama_ops.py",
+      "sha256": "a58338f060c10a826008e6934901725db7fcd91015640a5a54a004f15bbdc8e1"
+    },
+    {
+      "filename": "scripts/dubbing.py",
+      "sha256": "6b5c97c30da2085e679f56d1bef5606cfc3d83be5f61c4bf6ae9b578c8c9c4ba"
+    }
+  ],
+  "skill-bilibili-upload": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "204646392d88249f8bd298be8a78a3908b8d1b81996f5fa15afeba9c1ffe8163"
+    },
+    {
+      "filename": "scripts/bili_upload.py",
+      "sha256": "1767cd622d14a5fb996b5f42dd6796a52f9e391c10edec73e0533fffff8d19d0"
+    }
+  ],
+  "skill-channels-upload": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "6279cbb5ebe1b939bd93e21cd87d7eda7a0b059d38120e7df221143fec874fb0"
+    }
+  ],
+  "skill-cross-platform-publish": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "62a682d6fd8f2f8452630d51fd9e04139e8fced230d7799c03b8caa221c795c5"
+    },
+    {
+      "filename": "scripts/publish_dispatch.py",
+      "sha256": "af6e77568056c1381ca55a3c815e11e43491aabf32e4d91712dc07eee1f9e2e5"
+    }
+  ],
+  "skill-douyin-upload": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "1ef2e726132bec4ab6d5bc1f57705c8b6eb48464b1322773b0a5762b9a79ee9f"
+    }
+  ],
+  "skill-kuaishou-upload": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "4acb7929c78d85252135cdc0b38dc474d8151b106ecabda6db5912bc2def4c13"
+    }
+  ],
+  "skill-livestream": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "b6e50ef1135948e2d679db2a966c26b1f3d973f9d3edd2f411c33b8598923d21"
+    },
+    {
+      "filename": "references/livestream-playbook.md",
+      "sha256": "1c5c5af6a73bdd671ba11fda192a03d6fd6382bd4fcc1708f365e8648066c926"
+    },
+    {
+      "filename": "references/output-template.md",
+      "sha256": "7594311b200a8a5d113ce42fa8f03c25cf78d2ddea003e19b034d537de5c22df"
+    }
+  ],
+  "skill-my-account": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "13cba5126bc727cdb63e4345e62508c9452a0785557bf0e81471ce99424367ca"
+    },
+    {
+      "filename": "references/commands.md",
+      "sha256": "8313313d2c51ae0a16161cd6d10eb4f49eb8335c2fa49661a85f892016976f66"
+    }
+  ],
+  "skill-publish-notify": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "82fecfc1017fb9ac3232d7dee5328984c9093b7939203f1108b600d1bdc7ea8f"
+    },
+    {
+      "filename": "scripts/notify.py",
+      "sha256": "ab353f095bb54e5b83674c2691d7dc31b529160cfdd09eb6d39ee122fda77e83"
+    }
+  ],
+  "skill-publish-scheduler": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "ec036c6d29b73105a7ea4801f6080e428cf8920d60762d52fdbb14417d227a06"
+    },
+    {
+      "filename": "scripts/publish_queue.py",
+      "sha256": "018321e521dd844eaeae63bd689573d4aa9786f7a463ee594b5fda351fa29f4a"
+    }
+  ],
+  "skill-short-link": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "38cd1048d1b9ca8356aff0c23ba48f6b51b440158edf1697a49a91d4d202f789"
+    },
+    {
+      "filename": "scripts/shortlink.py",
+      "sha256": "3966e14ae163c58dc385202d10fcd56b69b445c54a2a50158e4d671affbd762b"
+    }
+  ],
+  "skill-wechat-publisher": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "25dbec1a0c800535331f5a0354e49a8f00e0732f07464a35dc50bbdfb2d0a7c2"
+    },
+    {
+      "filename": "assets/image-styles/README.md",
+      "sha256": "868f1673f47b9e901213364f13d2983bf7501716f14b2d2e150ae2f161ac3e1b"
+    },
+    {
+      "filename": "assets/image-styles/blue.json",
+      "sha256": "cb52747688f304f32e65441bcfebce2cecd1bb4668c6eedfd9588dc9282b0c90"
+    },
+    {
+      "filename": "assets/image-styles/data-chart.json",
+      "sha256": "3ea5c35fac8a2da77eae215eccc4ef0b97b635aa556c0e421d685b6435d36b5d"
+    },
+    {
+      "filename": "assets/image-styles/flat-editorial.json",
+      "sha256": "5b9e599559ad4b940eef01b753020ea1d238f064e2952ba0d680c84f9bcb866f"
+    },
+    {
+      "filename": "assets/image-styles/hand-drawn-blue.json",
+      "sha256": "5adbd03e89f4f685d774616f385279769a6c4ab3736e864309339dc30f768120"
+    },
+    {
+      "filename": "assets/image-styles/illustrated-warm.json",
+      "sha256": "83aac9ee83156ecf8bceaa987923fbbc091b0959fc4c945056fd206a9ca5fe43"
+    },
+    {
+      "filename": "assets/image-styles/infographic-blue.json",
+      "sha256": "d5f600362d1387b3998c6213aafac6d060a945f3674a7c83e0e67401d465a3e2"
+    },
+    {
+      "filename": "assets/image-styles/infographic-dark.json",
+      "sha256": "1754109902eb68e99e3c685670a8509975e73aa3cbf3c917a33b511e9156cbb0"
+    },
+    {
+      "filename": "assets/image-styles/infographic-mint.json",
+      "sha256": "4d3d7b4676ef26a9739e6c07cd6b95678779c6991733d6dc8b8a3abc9bccb00b"
+    },
+    {
+      "filename": "assets/image-styles/infographic-warm.json",
+      "sha256": "d4f33623f80f8cf7c4ae2a8cd5683d5a4fb2f3287ec1143ef70e0de65ad6f321"
+    },
+    {
+      "filename": "assets/image-styles/knowledge-card.json",
+      "sha256": "f21742df3f79e8cb7ac0e1cbffaef8ea1a6c28382638568cff7206d994ce3105"
+    },
+    {
+      "filename": "assets/image-styles/magazine-editorial.json",
+      "sha256": "6d57c6ab8e05a320519d545fc0b317cae1a9983429a338200408c066e5393dc7"
+    },
+    {
+      "filename": "assets/image-styles/marker-coral.json",
+      "sha256": "839a9cec6bee60456761975d1552f99c100277ffa3c6ddf14eaf33d658616f6a"
+    },
+    {
+      "filename": "assets/image-styles/marker-lime.json",
+      "sha256": "627d3b4361ce8b8ee082108fad3b9727e7694bb5309b41440052b6094e30ba66"
+    },
+    {
+      "filename": "assets/image-styles/marker-pink.json",
+      "sha256": "c89c1f1efd34bbd1f3effe589fff3f8587c718bdaa4a236d578f0337d94e9f0d"
+    },
+    {
+      "filename": "assets/image-styles/marker-sky.json",
+      "sha256": "9c82fcd99ebeabe3f354c2764eccf4e3a8745ee50e4d8ab08b99464abf164ffa"
+    },
+    {
+      "filename": "assets/image-styles/marker-violet.json",
+      "sha256": "abc2419c10588c8790c7cf1899681d4317b8e5aee00382fdce86db32a88a3e72"
+    },
+    {
+      "filename": "assets/image-styles/meme-illustration.json",
+      "sha256": "6c639973348a53bfb903ddff3fc9cfe16ed5e855bb70e75d09e1abf22c017e9d"
+    },
+    {
+      "filename": "assets/image-styles/mint.json",
+      "sha256": "539378bc3f442ffec839a5211d1153a18328397068bc49cbfa47cf5dabf30a67"
+    },
+    {
+      "filename": "assets/image-styles/morandi.json",
+      "sha256": "bace3808356bc6593d513b7f5763fad33af079b319fe379724a6e716d5ff6a1e"
+    },
+    {
+      "filename": "assets/image-styles/previews/blue.webp",
+      "sha256": "12ac2693f24885ed205618272f24f893d28fba23e05ef1abe26345f7a3bc25b9"
+    },
+    {
+      "filename": "assets/image-styles/previews/data-chart.webp",
+      "sha256": "35059e6de493bfcfe5de9b7e66d8628170d685d995f8ce4c257e50218a6a81e2"
+    },
+    {
+      "filename": "assets/image-styles/previews/flat-editorial.webp",
+      "sha256": "d40d2b013e995b061d68317361f7ea5c66de29d5ecc5c4e3cad0238b72985fb0"
+    },
+    {
+      "filename": "assets/image-styles/previews/hand-drawn-blue.webp",
+      "sha256": "f946e0cc11d334bb090a5c7dac0f73f39f758cc57754c2057a2d2334d7e8fe5f"
+    },
+    {
+      "filename": "assets/image-styles/previews/illustrated-warm.webp",
+      "sha256": "99d43c7fb7239fd8f6334b6d3a15532535adbf09bf4da717298ab65bb11e13a8"
+    },
+    {
+      "filename": "assets/image-styles/previews/infographic-blue.webp",
+      "sha256": "bf5607e80113a025452858e76035d9dc6a09d03f8470e94f3d666a38bf167b17"
+    },
+    {
+      "filename": "assets/image-styles/previews/infographic-dark.webp",
+      "sha256": "874bd6be94845eeb7cc9785204aca728a72e071038d94db2022a22730ee7e698"
+    },
+    {
+      "filename": "assets/image-styles/previews/infographic-mint.webp",
+      "sha256": "40208b6530d316ddaaef366643464b7b5474625b5ce42e603ad54cb0e419b674"
+    },
+    {
+      "filename": "assets/image-styles/previews/infographic-warm.webp",
+      "sha256": "4b751f998e3b7e512a8db233426be8e81090c7ffd80e4c83e90b7a9603ecaf5c"
+    },
+    {
+      "filename": "assets/image-styles/previews/knowledge-card.webp",
+      "sha256": "c0bdaa382cb370478f11b5c1e938d79b32ecbc2041b1d117e66a08b7973a6c1a"
+    },
+    {
+      "filename": "assets/image-styles/previews/magazine-editorial.webp",
+      "sha256": "c19b6cc531bb2c3e89f7666a0e7d8e7484071ab38e1c122a6d28aae1c537ae2e"
+    },
+    {
+      "filename": "assets/image-styles/previews/marker-coral.webp",
+      "sha256": "bde88be7151bd3edb43e8471bd048f12c3a543ba7e7c634aef05fb636aa656ef"
+    },
+    {
+      "filename": "assets/image-styles/previews/marker-lime-template.webp",
+      "sha256": "86326b8958521c2d7d266ff1fc3f8942a62c2e23eb3af98a6f2f3b0aeef3d627"
+    },
+    {
+      "filename": "assets/image-styles/previews/marker-lime.webp",
+      "sha256": "02cdd33d33bdabd80bec6c88477a497b5e53506749bccbf3fd76429bd8e34d6e"
+    },
+    {
+      "filename": "assets/image-styles/previews/marker-pink.webp",
+      "sha256": "c1548959d309e50e7a2a6a5140f90757c95f7ae24115ffd9a21921b76962b310"
+    },
+    {
+      "filename": "assets/image-styles/previews/marker-sky.webp",
+      "sha256": "2bbc1ebc5d60727d65e0fb28661f7a411f8081e3ab987fda7b6b3aca3ec682f2"
+    },
+    {
+      "filename": "assets/image-styles/previews/marker-violet.webp",
+      "sha256": "f9d0337c10deddbe888615dcf616f55a664d34724f2b5b13d9b124b7f55ee218"
+    },
+    {
+      "filename": "assets/image-styles/previews/meme-illustration.webp",
+      "sha256": "bf275f309a231bfda5967550938246681c1da790fb3fe3f2b54c0ce7a324fcd4"
+    },
+    {
+      "filename": "assets/image-styles/previews/mint.webp",
+      "sha256": "b512a07faa82ff157ee59f69bd8759841722e2a674e557fe6023ac8c8c2bfb28"
+    },
+    {
+      "filename": "assets/image-styles/previews/morandi.webp",
+      "sha256": "611733d71649a10cd651b5dc18addde894e70f4019acadf77c80c58ccc1d66df"
+    },
+    {
+      "filename": "assets/image-styles/previews/slice-of-life.webp",
+      "sha256": "373666b14753d00fa643bf41676cb676c6ad8170578445e39c4072176e053505"
+    },
+    {
+      "filename": "assets/image-styles/previews/warm-handdrawn.webp",
+      "sha256": "e37fce75517bf6012cd955cf2f747211d2b71334f6c996a27340de6376b95c67"
+    },
+    {
+      "filename": "assets/image-styles/previews/xiaohongshu-colorful.webp",
+      "sha256": "f81853261e1a2599030c8009c2f03624ba5251663078d6d8bbe0b6d09d31855d"
+    },
+    {
+      "filename": "assets/image-styles/slice-of-life.json",
+      "sha256": "8bf951d025e432e5b2a921f7af604db6a713c6a8497408a76204a939fdcd4d5f"
+    },
+    {
+      "filename": "assets/image-styles/warm-handdrawn.json",
+      "sha256": "f6bcf0f9061a3c3bba769f03275774d2253c05621dc7ddede2fc150c8acae475"
+    },
+    {
+      "filename": "assets/image-styles/xiaohongshu-colorful.json",
+      "sha256": "771b2814b17e0fff2358bc9ae666b3a0bfcf1ab6a0a7ccb381350bceb704ac3f"
+    },
+    {
+      "filename": "assets/theme-previews/README.md",
+      "sha256": "c3ec666463264a565cc6e214bb3b95546b25948851a866af8a9803546dd3c4ec"
+    },
+    {
+      "filename": "assets/theme-previews/academic-paper.html",
+      "sha256": "335582df306afa0c7fb31b39dcfba532e830017845b2b80b330c798f219f9f55"
+    },
+    {
+      "filename": "assets/theme-previews/business-navy.html",
+      "sha256": "d71db51542ba35be9fa4d0df3d529d3478d2cb0208fb61db52dc1c9fe38c1838"
+    },
+    {
+      "filename": "assets/theme-previews/elegant-ink.html",
+      "sha256": "19b164ea538add056b3ac6cb1264d6f0b08125bb54f281a678e5d4069714de01"
+    },
+    {
+      "filename": "assets/theme-previews/girly-pink.html",
+      "sha256": "bfd700d58c8bc3ca190bce445bb1285c056af8f535f094e7f9176263b51dfba4"
+    },
+    {
+      "filename": "assets/theme-previews/index.html",
+      "sha256": "901068c133725f25027af683a112f999fb133c84d22490dc3bcc96cff3665f2b"
+    },
+    {
+      "filename": "assets/theme-previews/ink-wash.html",
+      "sha256": "542adaac53cc38a6e01531c8a2f98b0e03c6f033fdd5a125012a9dd8aa11ebb4"
+    },
+    {
+      "filename": "assets/theme-previews/magazine-grid.html",
+      "sha256": "a417171a7e3d184ab8b22aada54970f91604e20658944e004644a9ede728cf54"
+    },
+    {
+      "filename": "assets/theme-previews/minimal-bw.html",
+      "sha256": "95278066e51e721a855b7b6c8f7c133dc3cede4a251c5644b80f47e59bf1cec2"
+    },
+    {
+      "filename": "assets/theme-previews/minimal-mono.html",
+      "sha256": "b4af3c502518a076a4ac4e60fb156ebf8189de5fbe63e367e1a65bfc8fc16766"
+    },
+    {
+      "filename": "assets/theme-previews/mint-fresh.html",
+      "sha256": "f0e94cb15fe3472b7bd9c15ec18c6882fb055b16e3ba5f6ea8cbbf3f9c130f3c"
+    },
+    {
+      "filename": "assets/theme-previews/news-bold.html",
+      "sha256": "d6ab90b2dbfcc086f6f05cc0f055d105dc7e511ca995eba1824d1f0df99025b2"
+    },
+    {
+      "filename": "assets/theme-previews/refined-blue.html",
+      "sha256": "e38f40c8498753cda287bdeca7cc0b2b9af472dc5ae2c24aa607809de769413d"
+    },
+    {
+      "filename": "assets/theme-previews/sage-premium.html",
+      "sha256": "09bb0f22dfffe34e1f05f34548202440df3d51c565bf265cd871fdde6c71fd6d"
+    },
+    {
+      "filename": "assets/theme-previews/sample.md",
+      "sha256": "42b0ab4440a4368ebcda28552fa78abacd1026520c57af37fca00df4ee273881"
+    },
+    {
+      "filename": "assets/theme-previews/screenshots/ink-wash.webp",
+      "sha256": "6d9544856f5c9552b457b4ac3923c4e6e361e84b99dc4c6f20e8fa7f02458bcc"
+    },
+    {
+      "filename": "assets/theme-previews/screenshots/minimal-mono.webp",
+      "sha256": "1b70d2447eb11f6998380394beb6028a788c7517a43b062c9e6c9fabce1083a1"
+    },
+    {
+      "filename": "assets/theme-previews/screenshots/news-bold.webp",
+      "sha256": "150cf3d8b75071c13c40d8b1967564030f5e441e9100a7c695cde87fbfa4166d"
+    },
+    {
+      "filename": "assets/theme-previews/screenshots/refined-blue.webp",
+      "sha256": "2e4a7f4527fead9c6a4fef5e9f349f6fea5f466008178d805e76e09b0f150c79"
+    },
+    {
+      "filename": "assets/theme-previews/screenshots/theme-overview.webp",
+      "sha256": "00ff43b522dd8dccabc4cb7ac00dae55fceead5f70e93ecd9bfa441182f3db80"
+    },
+    {
+      "filename": "assets/theme-previews/sunset-coral.html",
+      "sha256": "cc7c76f85e1ed93d8ede05b479b73186b9fb1dd1c0ddee71432c729382a7942a"
+    },
+    {
+      "filename": "assets/theme-previews/warm-editorial.html",
+      "sha256": "77873c79a18217bc60b7727a9a2a06ddf1b64e55b1aa4606783a95a6a1b89455"
+    },
+    {
+      "filename": "assets/theme-previews/warm-orange.html",
+      "sha256": "23ea03481b134a028d597797b5bb3c18ee78291beaacb59a62a2ede33b621dc2"
+    },
+    {
+      "filename": "assets/themes/academic-paper.json",
+      "sha256": "525f64ce6f57bbdc4ea124a2cb9695a908765b92aab32985a326911068d0ab75"
+    },
+    {
+      "filename": "assets/themes/business-navy.json",
+      "sha256": "1bb8b771d7b982281ea47e418c0395c14e80c2d6490637e21c1f4bd46e04f1de"
+    },
+    {
+      "filename": "assets/themes/elegant-ink.json",
+      "sha256": "dd5c282955ab6d44de0b1a3c1805ebebd2e93149c133354d8497248f206e51cb"
+    },
+    {
+      "filename": "assets/themes/girly-pink.json",
+      "sha256": "eadcae62e7289126a243cc4ec564d5ae6f36d4cf5be80d804c154ac2b65f0fd6"
+    },
+    {
+      "filename": "assets/themes/ink-wash.json",
+      "sha256": "ea57699e7ddf944ec50e6e8a279f0026dd7919f2229ae5400e3e191521110ac2"
+    },
+    {
+      "filename": "assets/themes/magazine-grid.json",
+      "sha256": "f50916c3eb3013ecdc04f27d2aafc4819392e929854bd09e2300ca3da1c59783"
+    },
+    {
+      "filename": "assets/themes/minimal-bw.json",
+      "sha256": "4581ed537d1852e6792f3173b361393c84b59be35f8c9fb4d79d28a943d8a62b"
+    },
+    {
+      "filename": "assets/themes/minimal-mono.json",
+      "sha256": "dfda7c206d10eaa9da9e5aa02f5d58232aa0bd3ebed5abd705da3cb9f3310e26"
+    },
+    {
+      "filename": "assets/themes/mint-fresh.json",
+      "sha256": "1520916caf9f1ba7af26e4886f5d8cd0444857e8f7bf99b79f37e9e900b3ad87"
+    },
+    {
+      "filename": "assets/themes/news-bold.json",
+      "sha256": "c1c05bbfb8f7b6df79430c865555b883167a0b91025c3a9c57dee4163a12f68b"
+    },
+    {
+      "filename": "assets/themes/refined-blue.json",
+      "sha256": "282835fa1838ea29a83904100220508a5ef501141ebfb2a1bbea8493b2214302"
+    },
+    {
+      "filename": "assets/themes/sage-premium.json",
+      "sha256": "a134ec1b9cf00aa9158b4ebe08a541d05c4f9f0a659a252395d5c00530a31271"
+    },
+    {
+      "filename": "assets/themes/sunset-coral.json",
+      "sha256": "b1c09df9612baf02c4c953cec7568c5513cfee5fb9a28d7e7a75cc10337a338d"
+    },
+    {
+      "filename": "assets/themes/warm-editorial.json",
+      "sha256": "5416fe03412adf69e2e49bd968cf238bcd6239e2679c8766afb995f2dee73b30"
+    },
+    {
+      "filename": "assets/themes/warm-orange.json",
+      "sha256": "e60eb4cf0edae18d5f91c9fdcfa49683dbb653237cfdfefe926ba4d1d02e3f58"
+    },
+    {
+      "filename": "assets/typeset-card/template.html",
+      "sha256": "1f7557de90d71cb9da5503cc52a0c4d316fe07061c535ce0d276c9972ec6f2cd"
+    },
+    {
+      "filename": "brief.md.example",
+      "sha256": "0be8a8ab940ab042405fc1b4ecf731eeca11e1708e4b324f907d8052535bfa3b"
+    },
+    {
+      "filename": "references/anti-ai-checklist.md",
+      "sha256": "125a52d0e89ae6635ee6d53d56dfc2ae8ebaab7d35557e2d4c5592fa5075b3c1"
+    },
+    {
+      "filename": "references/api_reference.md",
+      "sha256": "8fa8d16405787b36f0eec9455ead815e381300ed89521a517e9cc2b8235b686f"
+    },
+    {
+      "filename": "references/article-structures.md",
+      "sha256": "379dcb5c03bf5fd4e872e7c48801bff3fbafc956344da4c1abfe2730bedfdad6"
+    },
+    {
+      "filename": "references/errors.md",
+      "sha256": "79e9f7fa8ad1cb2da22d1ede5c71f8e8665a45016f0b54b302a9e1feb484c80a"
+    },
+    {
+      "filename": "references/image-styles-guide.md",
+      "sha256": "32690d0a6d7be3bff64a718fe5b9ad36b754e1dd2defb149f9619e72fd15c37e"
+    },
+    {
+      "filename": "references/inline-markup.md",
+      "sha256": "c5aca2787e6238d9066e0750d3d754b377974b094f56f5b0e2417d9ab78d8113"
+    },
+    {
+      "filename": "references/multi-platform-sync.md",
+      "sha256": "c34dd7162d51210b263de9bded2fb06990e39a3cb267c45d8c8aab890e95049e"
+    },
+    {
+      "filename": "references/newspic-mode.md",
+      "sha256": "51589ae0573392d93681db0d9b655bd50502afb189c28b0f9b334c8e57622b42"
+    },
+    {
+      "filename": "references/themes.md",
+      "sha256": "4d3744ac36a8b54b909f7d348f1c43cb90b161e95198d17858b6c1bd2c39f4da"
+    },
+    {
+      "filename": "references/typeset-card.md",
+      "sha256": "5859fa86654bbfa71e8a56134957f8cda2a219d4b570dffd8ef2448e3e974914"
+    },
+    {
+      "filename": "scripts/ai_score.py",
+      "sha256": "19feb1909c4e75706c34951fa8a0db9866f5c4519f78454c3f59aa1e51c87912"
+    },
+    {
+      "filename": "scripts/api.py",
+      "sha256": "5721a7c06332c5041e4afcee9e441ca0ec26c8d16d278b0bff4f303fb402a90e"
+    },
+    {
+      "filename": "scripts/baoyu_image_gen.ts",
+      "sha256": "b0cfe111ff85fadbaaca105f76548978718500ec529d9c2a67b6b65250ca1930"
+    },
+    {
+      "filename": "scripts/baoyu_image_gen_core.ts",
+      "sha256": "4e144adc506a777a70974200bcb355bde9e5906472f4dcb3d317f9f3f87b6be5"
+    },
+    {
+      "filename": "scripts/config.py",
+      "sha256": "4457cfb24632eeff2c3ab8db9c979e4679833e20982c0feb9cde6092bc019f6f"
+    },
+    {
+      "filename": "scripts/generate_image.py",
+      "sha256": "6d8030ed9448ff95da065065bcc67ca7ec38b887c4f4231f36c4f4dcdcd6f453"
+    },
+    {
+      "filename": "scripts/html_converter.py",
+      "sha256": "054bb6a58dfef4d1af86600e47b2b17e63f0fae08a55f7dcc1a6027a7d4d6cf5"
+    },
+    {
+      "filename": "scripts/image_handler.py",
+      "sha256": "f3610c68f077ed9804eccb202822a99c39288672ad2258e4a84fa8da8c75e5a4"
+    },
+    {
+      "filename": "scripts/multi_publish.py",
+      "sha256": "0bafcc5cb5595d62b57226d1b5239cfc5703b15c89296af7636882031f4803bf"
+    },
+    {
+      "filename": "scripts/newspic_build.py",
+      "sha256": "102f8902893f8cc166abfae706819d4f8c25f0d117d296eb771c848aa4c1f29d"
+    },
+    {
+      "filename": "scripts/publish.py",
+      "sha256": "6c2d65bac4fa37e4918c5bb71317b6cdc134701123f74c87aeed4d9d5ebd38eb"
+    },
+    {
+      "filename": "scripts/sync_pages.sh",
+      "sha256": "549b4b484eb06814c89be8b90457abc80a5dc2be89efe55095d7159833e38980"
+    },
+    {
+      "filename": "scripts/wechat_api.py",
+      "sha256": "cb2cd703311c3065fb727f352808e47a6eb695b2cacfcc40832bf0c4f11878c1"
+    },
+    {
+      "filename": "scripts/wechat_token.py",
+      "sha256": "4e61cd87d9b26ae75b7642c8834fcf90b24d17dcfa837b53c43c64237542af59"
+    },
+    {
+      "filename": "wechat-publisher.yaml.example",
+      "sha256": "0550fb519bd741ea706f6e009efd38622519ad57794fabe2c22bfa219b11d322"
+    }
+  ],
+  "skill-xhs-analyzer": [
+    {
+      "filename": ".github/workflows/npm-publish.yml",
+      "sha256": "8dc2accadf9c9014baa3e6070bbb11ac01ed2e333b29ae997b2283817f085d71"
+    },
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "83b8f1378eb3b1b6b477fb300ab0697850cd2bbcc72107aa21b017a624f52066"
+    },
+    {
+      "filename": "package-lock.json",
+      "sha256": "93269e6fdb8d243a00f75130269d29815d0945450a9ed55fe43f8747fae28897"
+    },
+    {
+      "filename": "package.json",
+      "sha256": "83f2c30015dd915eb8a9feb0d92ab788ca984185e13dcf73f5fd9bfe2061712a"
+    },
+    {
+      "filename": "references/commands.md",
+      "sha256": "d488d4d0b2b04e7a6506eb10947350e451b34415e43e6384063f9f307359846e"
+    },
+    {
+      "filename": "references/modules.md",
+      "sha256": "fdd2481cb04c84ae633f97f3a9b11a2e745d58641d6c53d00b51e74454541160"
+    },
+    {
+      "filename": "references/platform-signals.md",
+      "sha256": "98cd949069dac7deccc148a90210dec62164a90b820289a9aa2a70b6c466e216"
+    },
+    {
+      "filename": "references/research-loop.md",
+      "sha256": "40ef0c8ff538d5b27c5083932497804a350cceb9a9b61609c42e5fe88e379d9e"
+    },
+    {
+      "filename": "references/technical-reference.md",
+      "sha256": "74354ea9fb0618d82384923d6854e5d29fe008cb089e9da6e093e740fff78c96"
+    },
+    {
+      "filename": "scripts/postinstall.js",
+      "sha256": "7eb66574c96d42d44d905df8a84b04ecb588d1d5eb4147ce5ae3d36182ffee32"
+    },
+    {
+      "filename": "scripts/preuninstall.js",
+      "sha256": "4d377d3225e68c474abe026db1a96c283fc4645899d6e312ff507da14145cc0e"
+    },
+    {
+      "filename": "social-preview.html",
+      "sha256": "a017ed00f0dea1b8598d68edfc4b7101d6ccef4d5cdc6c32fa5cd26ebe0ae8bf"
+    },
+    {
+      "filename": "social-preview.png",
+      "sha256": "23f98d13c5e5e45c7412e2169b085da2ef0c1fa5ddf00829d426bc335721d9bc"
+    },
+    {
+      "filename": "src/cli.ts",
+      "sha256": "9dd296202bb3047f191f841102b0e1791834fb9be30bf4ec74f955304ad5d189"
+    },
+    {
+      "filename": "src/lib/analyze.ts",
+      "sha256": "65f67e654c8405903f1bdd82fc7d89b35b2cebb56d05545c08b5c85c7b7804fc"
+    },
+    {
+      "filename": "src/lib/cdp-cookies.ts",
+      "sha256": "9baedee6bed8426cdc621bb7130e0d7514dbe6f5d059a508da15290b8034ce14"
+    },
+    {
+      "filename": "src/lib/client.ts",
+      "sha256": "d0ad2a2a91ebf9a6defeae2bb177f4db1210ac9bf5d47688867e0ebed11066a4"
+    },
+    {
+      "filename": "src/lib/cookies.ts",
+      "sha256": "648b3c3e67ce273b13da63a9d563fd6354ff7862ad7aa385be63388bb33cd31a"
+    },
+    {
+      "filename": "src/lib/creator-signing.ts",
+      "sha256": "bd1f0fb05578fe07547b5357a28591d1c4858e502391caa1e662028afb291499"
+    },
+    {
+      "filename": "src/lib/detect.ts",
+      "sha256": "e66f2532795cd2324f086df1750150c4a957bddc4bad05c2d1df35251084d551"
+    },
+    {
+      "filename": "src/lib/fingerprint-data.ts",
+      "sha256": "e728748f6c083d54d0d92c5997ef9c304fe879b8ea5659b091c041f99271ffbd"
+    },
+    {
+      "filename": "src/lib/health.ts",
+      "sha256": "fc558d9a0eb5ab80dd1f2eaf662dd47bbd2a942f45575b9c6f02633d8f5234a2"
+    },
+    {
+      "filename": "src/lib/platform.ts",
+      "sha256": "f90f03f1ae09ea81b02ced9a863eeafc7dbc8a440b91c761eb0bc0b639c6fa48"
+    },
+    {
+      "filename": "src/lib/render.ts",
+      "sha256": "42ec25bc7c5d9091d7edb7e5a87269796e08ee107a7f23f30dd448a7acd882e7"
+    },
+    {
+      "filename": "src/lib/reply-strategy.ts",
+      "sha256": "9302fa350bbc1583a07f756b42b64eb6c9aa0573ab6d759d65914953d9292a6b"
+    },
+    {
+      "filename": "src/lib/signing.ts",
+      "sha256": "9a62562cfd84e82bffe270ca55876f2101593dbac1d42d6e61f51a1210c537f9"
+    },
+    {
+      "filename": "src/lib/template.ts",
+      "sha256": "5d633f07c8f8b254986674d769793956b98ef9aca023a9f171c0ea9705fe4051"
+    },
+    {
+      "filename": "src/lib/url.ts",
+      "sha256": "18a3a0c51f0c8d8af14280134ca985075e028eadbd9593604138d19d929b09aa"
+    },
+    {
+      "filename": "tsconfig.json",
+      "sha256": "496e67f19aee04cf84a761440eb75e80ee687c50fe18f83619dd98b19523bb45"
+    }
+  ],
+  "skill-xhs-comment-reply": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "ad63994780ffaedbedb1ab3c601a272c3be408ffa8e2de5b65419e695dfc3748"
+    },
+    {
+      "filename": "references/commands.md",
+      "sha256": "5899c3dd8cbde44eb044e4456c4e7469f92fdb9c9b2c780a1fa6e9316988780f"
+    }
+  ],
+  "skill-xhs-publisher": [
+    {
+      "filename": "AGENTS.md",
+      "sha256": "da2698462929976d2d674559fc4f6920c4113a1dc89145d4579cecf131b02fcd"
+    },
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "af1a3f5805be738256b836913b8d40f6ff91396344b55e2fa6c0a2532877d717"
+    },
+    {
+      "filename": "public/whitedew.jpg",
+      "sha256": "3e0787f86b7bec0cf811caf2eb8bb49203fc7fc503f012454efa33e77f7821ee"
+    },
+    {
+      "filename": "references/commands.md",
+      "sha256": "a68aaae9e79bb73217806cbdcfd97bda632e4f1bac9d5b4007a04484d95bf98c"
+    },
+    {
+      "filename": "todo.md",
+      "sha256": "925691b4f03e09cae5ac74ec4242aa25ff2587896ffe8f6c0b9bc6c019ceb3d8"
+    }
+  ],
+  "skill-zhihu-answer": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "56ea6425784f0060866ba20c44aee25a26fb25701b98e1605fbd4fa5ea85b393"
+    },
+    {
+      "filename": "references/commands.md",
+      "sha256": "6baa0aa3c23cddadb3ec9d2a2b31cd2cbe87f3ccdd58ba2215a5e78b4dcd692e"
+    }
+  ],
+  "skill-zhihu-publisher": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "3dec83de0c7e2fd933e0f31a339ad367db7a9afd81ab66a5c3b9f2fe4d7f1478"
+    }
+  ],
+  "video-production": [
+    {
+      "filename": "EASEL-META.md",
+      "sha256": "63d4b8196fa27739462e5597eb955d88a546c2add2fa4c7d3fcd935017d2cabb"
+    },
+    {
+      "filename": "skills/video-production/vendor/VENDOR.md",
+      "sha256": "24015cb1d5ddc2f444c8847c32e1d926763fe5036eb93bd099c4529833a992e0"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/.gitattributes",
+      "sha256": "e753774a5c6c845d5b43db5e4e133c8b7308c233f036517be1e2ae01cb068790"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/.gitignore",
+      "sha256": "b92368105483c04a35c79679fd8f46e7083e774b7ccc57fa00fea0b223c38424"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/ATTRIBUTIONS.md",
+      "sha256": "94b31c000a9b770a692b8d27138b5f7982b4fd0561ec1b029f0953c0217568ea"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/CHANGELOG.md",
+      "sha256": "fa734037914e22acc93443b814b9c9bf5deedfec545559adb7d0d7329542bcda"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/INTERFACE.md",
+      "sha256": "a8585d0114840f8eaa52b9e9fd8cc35b25fd913557762b0997ba1183912f914c"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/LICENSE",
+      "sha256": "ea4ff6a19a2fc2f57a859aaea119440f23c053f5acdc74da4fd58320bab0346b"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/PITFALLS.md",
+      "sha256": "f20dd19bcdd39ffac5fb90206ad502d2f44f2f14f51cd5a4f0e9c05e7c29265b"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/README.md",
+      "sha256": "19ff14608b9df3995088d3785e8f0d44fee67ca89617699ab1b7dff55a419b6f"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/VERSION",
+      "sha256": "d5d1d767be9218f02ebda081a83a2b2fede85055e910e5a94a09329966486fcc"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/cards/index.html",
+      "sha256": "41d8020fda7fcc10b25c51f7d5025cffa77529bb2d48bb030d5de193f36cfc54"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/fonts/MaShanZheng-Regular.ttf",
+      "sha256": "b844c59bf20bf530e41c20d6ff12b383b23a2e553b9b68cc89f070869213155d"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/fonts/OFL.txt",
+      "sha256": "d7bdb1cee215b689e23c2f95672a6084c790542170648267a55114103d756a08"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/fonts/README.md",
+      "sha256": "42a4da6e65e719fa090bfdc0caf6a7b2a381d6e64b0d2419dc08e2af54940951"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/fx/FxAurora.tsx",
+      "sha256": "70208ee14c37c385bdd573ac2b7c89b8e39f7a016f5bb5ba56b42f8bbaef0257"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/fx/FxBehindMask.tsx",
+      "sha256": "210595baea388473b43d7ebdd3268e123e5201a2e96b335e4153996a7b758a73"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/fx/FxCardA.tsx",
+      "sha256": "348ea3c76ac0a819d6fedaa5b2f487648f9a9af934de1787cd21f1b978fa4b21"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/fx/FxCardB.tsx",
+      "sha256": "899a5f6ef315dff558576144eba7b1cf5aa0332f836fd3feafe0a868a41a2637"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/fx/FxCards.tsx",
+      "sha256": "cd9ec6d8a5c54617b56bb38d63fe8c9940fa6ad85594541e204e24f9fed782bb"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/fx/FxDataCard.tsx",
+      "sha256": "132091e2f0b1539ff6d956b75bcc8f3d7e330cfb27b9ce91ed1bc0e19a15eb0d"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/fx/FxFireflies.tsx",
+      "sha256": "59849436059e44121fdaf839ca77999757c6e9eda048692cba0dc60ce31673d8"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/fx/FxKinetic.tsx",
+      "sha256": "d8d2aa20a5987eb85dda2476ce91dd85f9b45e52ac6c66ef233eb1e77299af47"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/fx/FxLeak.tsx",
+      "sha256": "be92787096af14175da0dfc77647b30cfe814e1b6d69a33219847f11fa812738"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/fx/FxMatch.tsx",
+      "sha256": "9adc1e20f003e87bec6b6a2868245194948f217b4749b71a23573cbea95f6afe"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/fx/FxPanel3D.tsx",
+      "sha256": "b3cc723f1156175c43fa0a1d6429c44b60746546bc43bcf588a037a6771249b9"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/fx/FxShatter.tsx",
+      "sha256": "b6f64648497e1411d69727b6ddec29b801bb04c296873ef39e42cf5bc7ee3171"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/fx/FxStockData.tsx",
+      "sha256": "c0e415e3882424138a4360ca35f65d9cfd823d419e6c1b132ee456bc43bbffae"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/fx/FxStockFireflies.tsx",
+      "sha256": "02ecffba26c412d27fd74e941d40094bd2e81fb62e4b30c19ac4d4f2c6a5f7a4"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/fx/FxStockLeak.tsx",
+      "sha256": "acee3f45c0d86a7b40b8c640df2aeff2d7ea6adbb23bcfd646ae7194243199cb"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/fx/FxStockWords.tsx",
+      "sha256": "f9921314fc4ab502c2ed36a2f828bf7eb8707390e8c3f74d79a6bfdfbff426d1"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/fx/FxSwitch.tsx",
+      "sha256": "24b93ee66c8f678e74119f006c72441f12280f125fbadb19bd25c70264ad5a40"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/fx/FxText.tsx",
+      "sha256": "633d621277fc029bfa15882e30b3d692d2885e60b2a24650b9fe11b0cf87dcdd"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/fx/FxWords.tsx",
+      "sha256": "6a324faa2f8f1d4b54a449d5938f0661ea67d6a7d60af9e0600e0ee5f14d4c0f"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/fx/common.tsx",
+      "sha256": "3bf6b5fe5d89444839bbe9a77f2fdb807a2ee062c5a80f19817ccf467a417a0e"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/luts/README.md",
+      "sha256": "76d5fb6ad323ae9f7b220d70de2eebdfdda0c1ffca2db83c34e16a7323d5c50a"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/sfx/README.md",
+      "sha256": "2372025c4b8a0c867c57d3beb6aa846ae26c1609f51db02c104a451335adc9e4"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/sfx/SOURCES-mixkit.json",
+      "sha256": "b02996c70734b52ce7cdd967812c66fc447e087e4ff5a5342069b2a5f058218e"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/assets/stock-ledger.json",
+      "sha256": "1fbabd8c644bf94baa4c9c880c1754809c97fea796eb7c5675109882ce0fd8f2"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/deps/DEPS.md",
+      "sha256": "3a2254912fd48c3eb87b3d8f9c1596cd565a9abfc7d2b27748b5eada84806c05"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/deps/bootstrap.ps1",
+      "sha256": "2f709a571d7877b44eb3a1799f6b05ecdb3b9daec4fee31832d20b56d23506a7"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/deps/bootstrap.sh",
+      "sha256": "70d23ba5d047641515e7f476dfc63fe34dd67e9a4a4114e41a47b3b6f881f0f0"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/deps/remotion/package-lock.json",
+      "sha256": "d605760cc1b483382428e93c399915951c34fc8c72f6ea69dc38550bd658707e"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/deps/remotion/package.json",
+      "sha256": "66168c8818bd31c93443e84f77e5809dfb451ce7f7c328a701bcacdd8ddb558f"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/gates/aggregate.py",
+      "sha256": "f1051e0a194c7f6c405adedde1a7680d083f6ae30ec9285bf16897b89e5dd09b"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/gates/check_audio.py",
+      "sha256": "a855adc171f309b69c2ce45eca267722ab0e21b4c04b6f12820c8216b84adc0d"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/gates/check_dup.py",
+      "sha256": "5c9a114afb932ccb7ee9185460570a6492c26d621b1f5799f65fa3bc8872a6c2"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/gates/check_frames.py",
+      "sha256": "01a10036d2928c0545bbf7808dbeb83b2041f6ea605460ac373cf25a03e5539c"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/gates/check_layout.py",
+      "sha256": "7fac0dbaa2600c7d32efcafe0754ca7e6f58bd83eb43c8a63af04ae6421cc00d"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/gates/check_match.py",
+      "sha256": "8d2dfcb637319bce4601037af3811bd9befa22ca84d32c72244e568d14becf85"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/gates/check_meta.py",
+      "sha256": "f821acefc0e9dfb0b1bed64ab786527dbcbe5886cbcffdde458eda1dae7d6c87"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/gates/check_timeline.py",
+      "sha256": "091afb60b0c3a9f8b67b15ae7b7e07c53c5b6471fc1ee54120f6a6c76219d3d1"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/gates/check_transitions.py",
+      "sha256": "96de0e6d735989c66097807ac8c1850983c41367e2666bf488e91e973467d6d9"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/gates/fixtures/checks.json",
+      "sha256": "f17f46e4aed85c896911c5170f88e0281658fb39063f0e5ec0283d64bb3f5618"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/gates/fixtures/layout_bad.json",
+      "sha256": "3dfaf5a75546d95d564a3b1862c699e0c99efca64ff08a1b6aa81e89b22aa00e"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/gates/fixtures/layout_ok.json",
+      "sha256": "12df01f8caee0f1242dec7f72736c526f3fb34403f16e0d5a08462bd8634ea2a"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/gates/fixtures/match.json",
+      "sha256": "93a5d933040e0d38ef84b6643bd7d762159a0a4aafdb9f1a2c43d7889d87940d"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/gates/fixtures/proj.json",
+      "sha256": "c53534de04b01659874f591a27fc586d1056ef3692bd8d892b5cd924f3c44b46"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/gates/fixtures/ref.json",
+      "sha256": "3ada19c0bed88e7b7595fdbb1cbf9f1e84262763f03c94dd45858f39e3d16cd9"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/gates/fixtures/scenes_bad.json",
+      "sha256": "bdf6c7278c8b4f84d3d946a0341934acfa64e06a61390ced7e3541f6278e7631"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/gates/fixtures/scenes_clean.json",
+      "sha256": "bc1403e24944b3c82a5628453029787f0cec71aaf8ff005b635640d51ea6b014"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/gates/fixtures/timeline_bad.json",
+      "sha256": "482d2e8500c0dd1463276f5400dfd940e0b173c1a0efdfba3f7f79d62c4f6ed5"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/gates/fixtures/timeline_ok.json",
+      "sha256": "bc4006b9aa904f2da395eb7f4a4595c2bfa297581537dcc3df3bbefaf911caaa"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/gates/selftest.ps1",
+      "sha256": "364d2186419bfb89a7e8896435bfa325f416535315d8529bc0def4ab63a889a4"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/pipeline/RUNBOOK.md",
+      "sha256": "50818a4197eaa54201b7c7a851cd2475c404f79522145e80d0c312f179175086"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/pipeline/run.py",
+      "sha256": "6a8212985d669ff4e9dc9f9e7bf48ff28150d8cc3952e7d44edb9d1df0a8aa12"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/references/design-baseline.md",
+      "sha256": "80f9e179f51eb869553666cfc8745878bc61a5f2c4bffadbb5516207780caa1d"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/references/fx-usage.md",
+      "sha256": "c24e5cad9ff355a99de54873732ff0a73c5a2da1c9772bc4dc9a0028f79f1c62"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/references/quality-mechanisms.md",
+      "sha256": "15a282c064be1b320323b3efd71da2757d94dfc2ad7845bc9ec04e4ebea7ddfa"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/references/remotion-pipeline-SNAPSHOT.md",
+      "sha256": "ebfba1378696f315a352c400d0ebd85a545aab35c17a932ebf4241fb5bbdc44e"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/tools/README.md",
+      "sha256": "08b40da6cb384ed9c2a00efd75b1fd53873b8ce17d03ae24c96767a8b9b2a4f2"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/tools/build_scenes_data.py",
+      "sha256": "a069075951a3289a8ed0bf6d4740e0ac034779ff23807bff75d62cccbcb298e4"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/tools/check_sync.py",
+      "sha256": "1f08b139bcffbe3eb9a7d77f1a479ab0b07707b82c2a17ad0295812c038a69bd"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/tools/clean_remotion_temp.ps1",
+      "sha256": "e60d13d2c720797dfe93c44beff9ad53451672e6d3cb713f747fec05e3522270"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/tools/fetch_mixkit.py",
+      "sha256": "90ffdf359d9a6592d14d222a759df1720c8dc2e561a9b001501f5366e728900d"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/tools/fetch_mixkit2.py",
+      "sha256": "246d32c34974671343d381c9bc15965338af95819efba4d6f87cb865488517af"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/tools/fetch_mixkit3.py",
+      "sha256": "91654a0a8f67257d3623710ddf1ecd15d488bb517f0cb65ba22906c8474045b3"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/tools/fetch_sfx.py",
+      "sha256": "ec44a74e1f12421a183660a906d5a691a86f2056eb7373f02c4aed5e1bdd6793"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/tools/fetch_stock.py",
+      "sha256": "6d302862be1d9a9dbed6a3e05608fb2cc1df34ff0b2449cdfa632625ea88ba23"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/tools/fetch_stock2.py",
+      "sha256": "4333cfade76c338c76c84192b6e97da28c31333964fab994763a1db80461cdce"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/tools/fetch_stock3.py",
+      "sha256": "bee0bde92fb7b3d7c4bdd3c7f6e6cc5705d4c906d7528e5d29bd183a037b5fa6"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/tools/fetch_whisper_model.py",
+      "sha256": "54e2e6aec153bf04d8f47d2b333ebdd96b846a6ef44407c1e3a69570db9b3b88"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/tools/fx5_frames.py",
+      "sha256": "33ba7a76890ccdc3694d67cc970e63d42d780cb201a9099c2a50bb2ef055763e"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/tools/grade_demo.py",
+      "sha256": "2e3fff87451201af804186891140246496f32dd4d103d4ab5da43ea49b2953f5"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/tools/make_masks.py",
+      "sha256": "ef63d963e1655d1c8b80922964a50c5bdbc915e56aba6a2254f9b0f8a9ae3744"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/tools/make_review_pack.py",
+      "sha256": "fce7bd8e422aa203f06480505295fbdd10e6566e8c4e6afd07ba0352408ac5b0"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/tools/parse_mixkit.py",
+      "sha256": "43052d7ef09b2667f1715560520785f57c11b9035ab991a6e884979337e9b743"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/tools/parse_mixkit_sfx.py",
+      "sha256": "f376459b5e70fdee720f3d92f4ad30d73b363f66bb3c8edf49bed4c1b8ec0b58"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/tools/render_slideshow.py",
+      "sha256": "bf7429579f4270556800a0bae5d3755b946406324c3feed8c2e76021c6625f3b"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/tools/rvm_matte.py",
+      "sha256": "0abb26d68280489e5f78d9ac2871586b7e0935525343ba7c71f0baafaf1f9865"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/tools/see.py",
+      "sha256": "5e73be66c1b874246ebac260841abd861f2b7d68b4b2e39702488e9aafe0221c"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/tools/srt_to_transcript.py",
+      "sha256": "09e139c62e7971c34828bcc29fb30d7a646da8d44812016341c33542c1463cdd"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/tools/transcode_material.py",
+      "sha256": "7e6942cd8af28079d4845fe0bc870b4a4e6b4f2b3c1c2860e250ad1891e85051"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/tools/transcode_stock.py",
+      "sha256": "074c028362aeeb2b9d688a2fbadb61b271d194e7892ec65099f2a3618b232c83"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/tools/transcribe.py",
+      "sha256": "dd779d7935a88a6df5a970bc2af003cf5c907687ffbcee629c37947dfc47632b"
+    },
+    {
+      "filename": "skills/video-production/vendor/video-pipeline-sdk/tools/transcribe_api.py",
+      "sha256": "0320b207eab1e6e6854b4e962b323a03568a04d778ffbf1d29580293fde92bcb"
+    }
+  ],
+  "skill-record-card": [
+    {
+      "filename": "references/interview-guide.md",
+      "sha256": "41f8cd43731622eb6a981c6850a4da0620d5bb3bd8b65a8ffaa3de382fd68707"
+    },
+    {
+      "filename": "scripts/card.py",
+      "sha256": "2a81e0af4f1ab6f88e0397d5c0086aefe991a1b19463ba79f64e4394851f7789"
+    }
+  ]
+}

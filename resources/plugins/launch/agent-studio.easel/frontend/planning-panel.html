@@ -1,0 +1,68 @@
+<section id="planning-panel" hidden>
+  <h2>选题与日历 · Ideas and calendar</h2>
+  <div class="actions">
+    <label
+      >视图 · View<select id="planning-mode">
+        <option value="ideas">选题 · Ideas</option>
+        <option value="schedule">日历 · Calendar</option>
+      </select></label
+    >
+    <button id="planning-new">新建 · New</button>
+    <button id="planning-refresh">刷新 · Refresh</button>
+    <button id="planning-context">规划摘要 · Planning context</button>
+  </div>
+  <div id="planning-calendar-controls" class="actions" hidden>
+    <button id="planning-month-prev" aria-label="上个月 · Previous month">←</button>
+    <input id="planning-month" type="month" aria-label="月份 · Month" />
+    <button id="planning-month-next" aria-label="下个月 · Next month">→</button>
+    <label
+      >类型 · Kind<select id="planning-kind">
+        <option value="">全部 · All</option>
+        <option value="content">内容 · Content</option>
+        <option value="event">活动 · Events</option>
+      </select></label
+    >
+    <label>平台 · Platform<input id="planning-platform-filter" /></label>
+  </div>
+  <p id="planning-count"></p>
+  <div id="planning-calendar" class="planning-calendar" hidden></div>
+  <div id="planning-items" class="planning-items"></div>
+  <button id="planning-more" hidden>加载更多 · Load more</button>
+  <div id="planning-editor" hidden>
+    <h3 id="planning-editor-title"></h3>
+    <div class="grid">
+      <label>标题 · Title<input id="planning-title" /></label>
+      <label>状态 · Status<select id="planning-state"></select></label>
+      <label>来源 · Source<input id="planning-source" /></label>
+      <label>备注 · Note<textarea id="planning-note" rows="4"></textarea></label>
+    </div>
+    <div id="planning-schedule-fields" class="grid" hidden>
+      <label>日期 · Date<input id="planning-date" type="date" /></label>
+      <label
+        >类型 · Kind<select id="planning-item-kind">
+          <option value="content">内容 · Content</option>
+          <option value="event">活动 · Event</option>
+        </select></label
+      >
+      <label>平台 · Platform<input id="planning-platform" /></label>
+      <label>时间 · Time<input id="planning-time" type="time" /></label>
+      <label>发布链接 · Published URL<input id="planning-url" /></label>
+      <label
+        >活动类型 · Event type<input
+          id="planning-event-type"
+          placeholder="节日 / 电商 / 平台活动 / 行业"
+      /></label>
+      <label>结束日期 · End date<input id="planning-end-date" type="date" /></label>
+    </div>
+    <div class="actions">
+      <button id="planning-save">保存 · Save</button
+      ><button id="planning-cancel">取消 · Cancel</button>
+    </div>
+  </div>
+  <p id="planning-status" role="status" aria-live="polite"></p>
+  <pre id="planning-context-output" style="white-space: pre-wrap; overflow-wrap: anywhere"></pre>
+  <h3>发布前检查记录 · Publish checks</h3>
+  <div id="planning-checks" class="list"></div>
+  <p id="planning-checks-empty">暂无检查记录 · No checks yet</p>
+  <button id="planning-checks-refresh">刷新记录 · Refresh checks</button>
+</section>

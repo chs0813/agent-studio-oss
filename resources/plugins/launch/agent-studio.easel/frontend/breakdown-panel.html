@@ -1,0 +1,23 @@
+<section id="breakdown-panel" hidden>
+  <h2>爆款拆解 · Content breakdown</h2>
+  <p>
+    拆解概括、钩子、结构、传播原因、可复制模板和三个选题，使用当前创作者画像。检查准备的岗位任务后启动，再读取其报告。
+  </p>
+  <label>参考内容 · Reference content<textarea id="breakdown-input" rows="7"></textarea></label>
+  <div class="actions">
+    <button id="breakdown-prepare">准备拆解任务 · Prepare breakdown</button>
+    <button id="breakdown-clear">清空输入与预览 · Clear input and preview</button>
+  </div>
+  <label
+    >报告路径 · Report path<input
+      id="breakdown-report-path"
+      maxlength="4000"
+      placeholder="outputs/breakdown/report.md"
+  /></label>
+  <div class="actions">
+    <button id="breakdown-read">读取报告 · Read report</button>
+    <button id="breakdown-save">存入选题库 · Save to ideas</button>
+  </div>
+  <p id="breakdown-status" role="status" aria-live="polite"></p>
+  <pre id="breakdown-report" hidden></pre>
+</section>

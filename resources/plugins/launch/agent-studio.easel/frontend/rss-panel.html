@@ -1,0 +1,38 @@
+<section id="rss-panel" hidden>
+  <h2>订阅资讯 · RSS / Atom</h2>
+  <p>
+    读取已选订阅，筛选资讯，保存选题或交给已选岗位 Agent。Read your subscriptions and prepare
+    content with your role Agent.
+  </p>
+  <label
+    >订阅 URL（每行一个）· Feed URLs<textarea
+      id="rss-urls"
+      rows="4"
+      placeholder="https://example.com/feed.xml"
+    ></textarea>
+  </label>
+  <label
+    >工作区订阅列表（可选）· Workspace feed list<input id="rss-feed-file" placeholder="feeds.txt"
+  /></label>
+  <div class="actions">
+    <label>关键词（逗号分隔）· Keywords<input id="rss-keyword" /></label>
+    <label
+      >最近天数（0=不限）· Days<input id="rss-since" type="number" min="0" max="36500" value="0"
+    /></label>
+    <label
+      >最多条数（0=不限）· Limit<input id="rss-limit" type="number" min="0" max="5000" value="50"
+    /></label>
+  </div>
+  <div class="actions">
+    <button id="rss-save">保存订阅 · Save subscriptions</button>
+    <button id="rss-fetch">读取资讯 · Read feeds</button>
+    <button id="rss-refresh">上次摘要 · Last digest</button>
+    <button id="rss-export-md">导出 Markdown · Export</button>
+    <button id="rss-export-json">导出 JSON · Export</button>
+  </div>
+  <p id="rss-status" role="status" aria-live="polite"></p>
+  <p id="rss-updated"></p>
+  <p id="rss-export-path"></p>
+  <div id="rss-sources"></div>
+  <div id="rss-items" class="grid"></div>
+</section>

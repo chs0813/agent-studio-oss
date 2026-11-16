@@ -1,0 +1,21 @@
+<section id="trends-panel" hidden>
+  <h2>热点雷达 · Trending topics</h2>
+  <p>
+    查看公开热榜，保存选题，或交给已选岗位 Agent 制作内容。View public hot lists, save an idea, or
+    prepare content with your role Agent.
+  </p>
+  <div id="trends-platforms" class="actions"></div>
+  <div class="actions">
+    <label
+      >每个平台 · Per platform<input
+        id="trends-limit"
+        type="number"
+        value="15"
+        min="1"
+        max="30" /></label
+    ><button id="trends-refresh">刷新 · Refresh</button>
+  </div>
+  <p id="trends-status" role="status" aria-live="polite"></p>
+  <p id="trends-updated"></p>
+  <div id="trends-groups" class="grid"></div>
+</section>

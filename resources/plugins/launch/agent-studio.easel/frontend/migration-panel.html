@@ -1,0 +1,40 @@
+<section id="migrations-panel" hidden>
+  <h2>导入原 Easel 内容 · Import original Easel content</h2>
+  <p>
+    选择原 Easel
+    目录后先预览，再导入画像、模板、业务素材、日历和选题。源目录保持不变；已有相同内容复用，冲突不会覆盖。<br />Preview
+    profiles, templates, assets, calendar and ideas before importing. Identical content is reused;
+    conflicts are preserved.
+  </p>
+  <p>
+    浏览器历史、附件引用、发布草稿和统计缓存可作为完整 JSON
+    快照导入素材库查看；统计只是历史观察值。发布归因记录、服务密钥、浏览器登录态和原生会话恢复仍待迁移。回退保留后续修改。<br />Browser
+    history, attachment references, publishing drafts and historical analytics can be read as JSON
+    assets. Credentials and native session recovery remain outside this import.
+  </p>
+  <p>
+    复制导出脚本，在原 Easel 已打开的浏览器页控制台运行（不要为导出刷新或重启旧应用），将
+    easel-browser-ui.json 保存到原目录后预览导入。脚本只读取指定 UI
+    键，不改动原浏览器数据。快照上限16
+    MiB；不会导出执行控制字段。发布页也可从该文件显式恢复草稿。<br />Run the copied script in the
+    existing original browser tab, save the JSON in the source directory, then preview the import.
+    The script leaves browser storage unchanged.
+  </p>
+  <div class="actions">
+    <button id="migration-browser-export">
+      复制浏览器数据导出脚本 · Copy browser export script
+    </button>
+    <button id="migration-choose">选择原目录并预览 · Choose source and preview</button
+    ><button id="migration-refresh">刷新记录 · Refresh receipts</button>
+  </div>
+  <label>导入记录 · Import receipt<select id="migration-list"></select></label>
+  <button id="migration-receipts-more" hidden>更多记录 · More receipts</button>
+  <p id="migration-detail"></p>
+  <div class="actions">
+    <button id="migration-apply" disabled>导入此次内容 · Apply import</button
+    ><button id="migration-rollback" disabled>回退此次导入 · Roll back import</button
+    ><button id="migration-more" hidden>显示更多 · Show more</button>
+  </div>
+  <p id="migration-status" role="status" aria-live="polite"></p>
+  <pre id="migration-items" style="white-space: pre-wrap; overflow-wrap: anywhere"></pre>
+</section>

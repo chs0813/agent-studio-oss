@@ -1,0 +1,692 @@
+[
+  {
+    "name": "ai-image-gen",
+    "source_file": "skills/builtin/ai-image-gen/SKILL.md",
+    "sha256": "14d9118638de23ddd3609f53b50670f591161b281fffac2a90a30af4175b3e95",
+    "displayName": "AI 生图"
+  },
+  {
+    "name": "ai-music",
+    "source_file": "skills/builtin/ai-music/SKILL.md",
+    "sha256": "d1b8e5aa0658f3f165771a949e99c1b2e03de7d4ab2db81c5ea7f328935fc77c",
+    "displayName": "BGM / 音乐生成"
+  },
+  {
+    "name": "ai-video-gen",
+    "source_file": "skills/builtin/ai-video-gen/SKILL.md",
+    "sha256": "479867c010cc73af8305a934eb97f851721c1006f9cde3423d8b5234eb86659e",
+    "displayName": "AI 视频生成"
+  },
+  {
+    "name": "asset-manager",
+    "source_file": "skills/builtin/asset-manager/SKILL.md",
+    "sha256": "9a09726fa9592d9a415f7c9a23ecb7d2c29b2a796b51799cd9f51464246ede79",
+    "displayName": "产物管理"
+  },
+  {
+    "name": "audio-denoise",
+    "source_file": "skills/builtin/audio-denoise/SKILL.md",
+    "sha256": "97b79956fc00f9c3cd0058e5aa2af455c9ede144efe3d4270f61ab9d036078c2",
+    "displayName": "降噪"
+  },
+  {
+    "name": "audio-editing",
+    "source_file": "skills/builtin/audio-editing/SKILL.md",
+    "sha256": "96869103fe5d1835d79a7a43c49ccecc3c419dbe3473399e3b11c729161a12fa",
+    "displayName": "音频剪辑"
+  },
+  {
+    "name": "audio-mix",
+    "source_file": "skills/builtin/audio-mix/SKILL.md",
+    "sha256": "711c2d4829bb70d74b0a9b61a5e7a55ab7faf6acca3d86ab875f87b4804cb97b",
+    "displayName": "混音（BGM闪避）"
+  },
+  {
+    "name": "audio-visualizer",
+    "source_file": "skills/builtin/audio-visualizer/SKILL.md",
+    "sha256": "d8d007d2de8c43eb8dcbe842b50912917dcc8018204f9838ed9bed3ff1a71df7",
+    "displayName": "音频可视化"
+  },
+  {
+    "name": "auto-short-video",
+    "source_file": "skills/builtin/auto-short-video/SKILL.md",
+    "sha256": "cf477d28b6686c3d2c1495c736c5046ba022c504b17de4304d65e02e3c9616ea",
+    "displayName": "一句话出片"
+  },
+  {
+    "name": "auto-subtitle",
+    "source_file": "skills/builtin/auto-subtitle/SKILL.md",
+    "sha256": "e718686f62effe30740d500f587fd950eea11ecaedb025288e54dce55d1c348f",
+    "displayName": "自动字幕"
+  },
+  {
+    "name": "batch-process",
+    "source_file": "skills/builtin/batch-process/SKILL.md",
+    "sha256": "86e85cdbf537235c9389efec85c5dff65778b6dd98b5a47c138e421643137c6f",
+    "displayName": "批量处理"
+  },
+  {
+    "name": "beat-sync-video",
+    "source_file": "skills/builtin/beat-sync-video/SKILL.md",
+    "sha256": "5b2fcc29de48f1fd724e4d8dd39351d52fa0e062f39024241e18cc5327129a5f",
+    "displayName": "卡点视频"
+  },
+  {
+    "name": "card-design",
+    "source_file": "skills/builtin/card-design/SKILL.md",
+    "sha256": "23b95d450ee41659432d11edb9e99204dc0bfaafeaa1232cb76a6c1bc56c3dec",
+    "displayName": "卡片视觉系统"
+  },
+  {
+    "name": "card-quote",
+    "source_file": "skills/builtin/card-quote/SKILL.md",
+    "sha256": "0d251a308c285a611c8f0cae567d4b0a40ed7a8e2337570351703df176e76cde",
+    "displayName": "金句卡 / 数据卡"
+  },
+  {
+    "name": "card-xiaohongshu",
+    "source_file": "skills/builtin/card-xiaohongshu/SKILL.md",
+    "sha256": "845086143ef7099742947010e4e0feb3740ef1140d95b23d45f7189e7f323898",
+    "displayName": "小红书卡组"
+  },
+  {
+    "name": "chart-visualization",
+    "source_file": "skills/builtin/chart-visualization/SKILL.md",
+    "sha256": "24f7e38128ee58aedf66bbbeab406fb0409a32bd89add15b0907d44ecf210c5e",
+    "displayName": "图表（25+类）"
+  },
+  {
+    "name": "clipify",
+    "source_file": "skills/builtin/clipify/SKILL.md",
+    "sha256": "690ee973cac903d7a17c24966acd25997f346434a22c6563759104f83d7f96bd",
+    "displayName": "长片切片"
+  },
+  {
+    "name": "comparison-card",
+    "source_file": "skills/builtin/comparison-card/SKILL.md",
+    "sha256": "2e007b6f3573acbb013d04beacb95672baf7d0ab8a324b70e38cb0b5d039b0aa",
+    "displayName": "对比图 / 一图流"
+  },
+  {
+    "name": "copywriting",
+    "source_file": "skills/builtin/copywriting/SKILL.md",
+    "sha256": "603bd2e71cdf82535ff425808d4397641c038094861a1eb509c06916dc63496e",
+    "displayName": "营销 / 带货文案"
+  },
+  {
+    "name": "data-report",
+    "source_file": "skills/builtin/data-report/SKILL.md",
+    "sha256": "0df14a02c0e95e59f1d1b5b7399841d40ae967aa69e55cef975d813ae78b1f3f",
+    "displayName": "数据报告页"
+  },
+  {
+    "name": "doc-convert",
+    "source_file": "skills/builtin/doc-convert/SKILL.md",
+    "sha256": "39aa44770c79e736b0d5c297df9ee85e6b5509f87d04b7c110c1000177ddafef",
+    "displayName": "文稿转 PDF / 长图"
+  },
+  {
+    "name": "ecom-details-image",
+    "source_file": "skills/builtin/ecom-details-image/SKILL.md",
+    "sha256": "944f41d0ca7fc213bc59a1ad706085363aab96e9feb329817d991ea3481e6e99",
+    "displayName": "电商详情图"
+  },
+  {
+    "name": "green-screen",
+    "source_file": "skills/builtin/green-screen/SKILL.md",
+    "sha256": "516f15c58eefa9e398ee972bd00b2f1e37cb9b5c5309bb427cbab3f47764d785",
+    "displayName": "绿幕合成"
+  },
+  {
+    "name": "gzh-design",
+    "source_file": "skills/builtin/gzh-design/SKILL.md",
+    "sha256": "a9fdf8177fbb6829c8e3a145c87c68615b3b1e3cd4a9d3e618f3c88f6822f7c7",
+    "displayName": "公众号排版"
+  },
+  {
+    "name": "image-editing",
+    "source_file": "skills/builtin/image-editing/SKILL.md",
+    "sha256": "c9ab01ceb15ac4e92e2e8279e163eba9ec30fd035606aadda97c2c20bbb6432d",
+    "displayName": "图像处理"
+  },
+  {
+    "name": "image-enhance",
+    "source_file": "skills/builtin/image-enhance/SKILL.md",
+    "sha256": "b46c6e6a5e7c810831a27aa94c1e2f81e4f8ee04459eccbe96f268d9bed16a35",
+    "displayName": "图像增强"
+  },
+  {
+    "name": "infographic",
+    "source_file": "skills/builtin/infographic/SKILL.md",
+    "sha256": "edb5a1895fef3a5a2a7d8a6db7b958334ff6e159f3df635d3fdf306d8c3e4d7e",
+    "displayName": "信息图（含GIF）"
+  },
+  {
+    "name": "meme-generator",
+    "source_file": "skills/builtin/meme-generator/SKILL.md",
+    "sha256": "fe6939f92ed372521b9fa1e538ece9223e0d2011a6f1b14ed4d0f549aeee71fb",
+    "displayName": "表情包"
+  },
+  {
+    "name": "mindmap",
+    "source_file": "skills/builtin/mindmap/SKILL.md",
+    "sha256": "5410ab7ffe820a901449d902c95265612e0beba158507533a829e1ba17332a1c",
+    "displayName": "思维导图"
+  },
+  {
+    "name": "multi-voice-dubbing",
+    "source_file": "skills/builtin/multi-voice-dubbing/SKILL.md",
+    "sha256": "5030a3061b916b7a3a8b1efb83fe2de8d9f46763bc61d5acdaba9539c45de0fe",
+    "displayName": "多角色配音"
+  },
+  {
+    "name": "novel-writer",
+    "source_file": "skills/builtin/novel-writer/SKILL.md",
+    "sha256": "d42b08ea16b10fd0851e218ad71823ddaf1061140edccdb8c18a9569e0ba3a64",
+    "displayName": "小说连载"
+  },
+  {
+    "name": "paper-explainer",
+    "source_file": "skills/builtin/paper-explainer/SKILL.md",
+    "sha256": "8232b67909cbfbd8a94078a92a4718f76cdfcd29e6e070a3b51cd7b0adb23b28",
+    "displayName": "论文解读"
+  },
+  {
+    "name": "post-formatter",
+    "source_file": "skills/builtin/post-formatter/SKILL.md",
+    "sha256": "7a337ac31fc4b8ba6f2139a5ac34c056319cb00442e3016cfbf941b48bbec8f3",
+    "displayName": "社媒帖子成稿"
+  },
+  {
+    "name": "poster-hero",
+    "source_file": "skills/builtin/poster-hero/SKILL.md",
+    "sha256": "2607fbbccbb06a9df8b48666c7192bcc09cff9866ac0e7346b79e7f3c6e6ffa0",
+    "displayName": "竖版海报"
+  },
+  {
+    "name": "remove-bg",
+    "source_file": "skills/builtin/remove-bg/SKILL.md",
+    "sha256": "6a5d23ee1f2c333e5314f0a59b8a97de45b22e9764241e0058be46ca833b3dce",
+    "displayName": "抠图换背景"
+  },
+  {
+    "name": "roi-calculator",
+    "source_file": "skills/builtin/roi-calculator/SKILL.md",
+    "sha256": "f7e2da27d7a1e8f82cd058d00a459b598c10ba76c4974fb063578d746d1f19d7",
+    "displayName": "ROI 计算"
+  },
+  {
+    "name": "short-drama",
+    "source_file": "skills/builtin/short-drama/SKILL.md",
+    "sha256": "8828940dff1c613864e538a7ec520c89a8d62f2dae30352c2548e42c9c8eb61b",
+    "displayName": "AI 微短剧"
+  },
+  {
+    "name": "skill-account-diagnosis",
+    "source_file": "skills/builtin/skill-account-diagnosis/SKILL.md",
+    "sha256": "d77c6d7f4de6681c52f4eaaa6ce708a98690c8f0e0e93d15749ae575865be821",
+    "displayName": "账号诊断"
+  },
+  {
+    "name": "skill-algorithm-updates",
+    "source_file": "skills/builtin/skill-algorithm-updates/SKILL.md",
+    "sha256": "5bca22eb33be75b7cdad50cf63af45ca121c35e64814a66a5d64b3f5ecd4eca1",
+    "displayName": "算法规则追踪"
+  },
+  {
+    "name": "skill-article-outline",
+    "source_file": "skills/builtin/skill-article-outline/SKILL.md",
+    "sha256": "b12d2790f0998b70bbfcb93d017dfbe0ad0f3c974df0ff2b4c8aed32ab4ee54a",
+    "displayName": "长文大纲"
+  },
+  {
+    "name": "skill-audience-profiler",
+    "source_file": "skills/builtin/skill-audience-profiler/SKILL.md",
+    "sha256": "4a71ff39bddb7e09a8f56072bde0483056329df050b90713f50fc4662a18b77b",
+    "displayName": "受众画像"
+  },
+  {
+    "name": "skill-bilibili-upload",
+    "source_file": "skills/builtin/skill-bilibili-upload/SKILL.md",
+    "sha256": "39884aad81a28b92a4d7db6f4ee32bdf2865bf7ec19c60f8bcfede6e248f5a03",
+    "displayName": "B站"
+  },
+  {
+    "name": "skill-brand-onboarding",
+    "source_file": "skills/builtin/skill-brand-onboarding/SKILL.md",
+    "sha256": "d244446280a0113d9fbc38153dccfc505ce6eb9b2044a42c92e75f1b0a8e177b",
+    "displayName": "品牌入驻访谈"
+  },
+  {
+    "name": "skill-campaign-planner",
+    "source_file": "skills/builtin/skill-campaign-planner/SKILL.md",
+    "sha256": "f089e69bc70f4a704c8767764da1aec40d9b9e74fe59a433e4c674237e9af577",
+    "displayName": "活动策划"
+  },
+  {
+    "name": "skill-carousel-planner",
+    "source_file": "skills/builtin/skill-carousel-planner/SKILL.md",
+    "sha256": "f4069cf74addb10c9302592ec39e85e7fc2d83dc95345f50321ac924cd2e5316",
+    "displayName": "轮播规划"
+  },
+  {
+    "name": "skill-channels-upload",
+    "source_file": "skills/builtin/skill-channels-upload/SKILL.md",
+    "sha256": "30787f34b78671bb8c5396be17a7a4e2dcced7660b6ecb7b92ee2fbd6be3263a",
+    "displayName": "微信视频号"
+  },
+  {
+    "name": "skill-collab-proposal",
+    "source_file": "skills/builtin/skill-collab-proposal/SKILL.md",
+    "sha256": "a080f8d0deff7af23c268330bbc82ad96ad8642a3d568f58f142e78f76f688f8",
+    "displayName": "品牌合作"
+  },
+  {
+    "name": "skill-comment-insights",
+    "source_file": "skills/builtin/skill-comment-insights/SKILL.md",
+    "sha256": "6b3f6abaca60a189a4ff3149135604fd2b9588380b66a0f690f4377067630e2e",
+    "displayName": "评论洞察"
+  },
+  {
+    "name": "skill-community-ops",
+    "source_file": "skills/builtin/skill-community-ops/SKILL.md",
+    "sha256": "8858e2bf657582ed0897289ce757f3d68a6fb3d0c83703a6839817d404e9b119",
+    "displayName": "评论运营"
+  },
+  {
+    "name": "skill-competitor-analysis",
+    "source_file": "skills/builtin/skill-competitor-analysis/SKILL.md",
+    "sha256": "f7326a2f97d824fc0b25541fcb37186cdb64feac1b3227d6ea0fbd77a216bea3",
+    "displayName": "竞品分析"
+  },
+  {
+    "name": "skill-content-calendar",
+    "source_file": "skills/builtin/skill-content-calendar/SKILL.md",
+    "sha256": "a53e97724e588cffe7daf1f31122ad0ddec8250683dd31ef7b72c8fa839033bb",
+    "displayName": "月度排期"
+  },
+  {
+    "name": "skill-content-calendar-log",
+    "source_file": "skills/builtin/skill-content-calendar-log/SKILL.md",
+    "sha256": "7aa24b0fab1fe283a0dc50d47c15bd4db4370c92c1355d6d64d2171a5c05d3b6",
+    "displayName": "内容日历底座"
+  },
+  {
+    "name": "skill-content-gap-analysis",
+    "source_file": "skills/builtin/skill-content-gap-analysis/SKILL.md",
+    "sha256": "0ff94f5bbae3274dd4f373824360ed544a60ff39653fe41d32a34d900c30dbd8",
+    "displayName": "内容空白分析"
+  },
+  {
+    "name": "skill-content-matrix",
+    "source_file": "skills/builtin/skill-content-matrix/SKILL.md",
+    "sha256": "afa2fa959b401789665b83e82dbdb6222e8b6b5bf84ef39d32597deedadac373",
+    "displayName": "选题矩阵"
+  },
+  {
+    "name": "skill-content-postmortem",
+    "source_file": "skills/builtin/skill-content-postmortem/SKILL.md",
+    "sha256": "5831c499d7ed846ef7c3a077664ae153e1deb6c4e652c5f42b1027a84272e677",
+    "displayName": "爆款复盘"
+  },
+  {
+    "name": "skill-content-repurposing",
+    "source_file": "skills/builtin/skill-content-repurposing/SKILL.md",
+    "sha256": "a4bc7efea46141eb3b871a7737b24e34df3c426cef9e66206e4ab123289fce9c",
+    "displayName": "多平台改编"
+  },
+  {
+    "name": "skill-content-strategy",
+    "source_file": "skills/builtin/skill-content-strategy/SKILL.md",
+    "sha256": "a9b5e09375cf9ee4f1ba1a2a7e51f53bcad10aa5340f3d247cc47324e8d0e0d6",
+    "displayName": "内容策略"
+  },
+  {
+    "name": "skill-cross-platform-diff",
+    "source_file": "skills/builtin/skill-cross-platform-diff/SKILL.md",
+    "sha256": "e33aaa2de4ea9daeb10e0fbeb10358d81a247e22db282cd2aa24c6daed9b3d8f",
+    "displayName": "跨平台差异"
+  },
+  {
+    "name": "skill-cross-platform-publish",
+    "source_file": "skills/builtin/skill-cross-platform-publish/SKILL.md",
+    "sha256": "3438d1d087e22fcf6ef8217ba4b105da8798e530e6af5698560870ce48744bf5",
+    "displayName": "跨平台一键"
+  },
+  {
+    "name": "skill-data-tracker",
+    "source_file": "skills/builtin/skill-data-tracker/SKILL.md",
+    "sha256": "53f58cc7d4baf8ef9a875242ec749946b2ba2831f7aa2cb054e6ce274592f7b7",
+    "displayName": "数据追踪"
+  },
+  {
+    "name": "skill-douyin-upload",
+    "source_file": "skills/builtin/skill-douyin-upload/SKILL.md",
+    "sha256": "bdb5560eafb98ce370d51c65560fe17c906a4e12562ccbc2d65b84071671f8d3",
+    "displayName": "抖音"
+  },
+  {
+    "name": "skill-event-calendar",
+    "source_file": "skills/builtin/skill-event-calendar/SKILL.md",
+    "sha256": "b7f1167388803bcc443e8766d96b757cbfc6f29fe004dcf3481520431ca92d1a",
+    "displayName": "节日 / 节点"
+  },
+  {
+    "name": "skill-hook-generator",
+    "source_file": "skills/builtin/skill-hook-generator/SKILL.md",
+    "sha256": "37c86328f0cb21e5e03726f3f6396d6e1983e82eb9e6a8813d583df780fbd1b7",
+    "displayName": "开头钩子"
+  },
+  {
+    "name": "skill-kuaishou-upload",
+    "source_file": "skills/builtin/skill-kuaishou-upload/SKILL.md",
+    "sha256": "1ccc3435ae27707f3368f98c57f5e2a94bffde9a0822ef39314246ba743b0bcc",
+    "displayName": "快手"
+  },
+  {
+    "name": "skill-livestream",
+    "source_file": "skills/builtin/skill-livestream/SKILL.md",
+    "sha256": "70249cf742fcc2f48837ec3432eec71b7a9a4edf10b5ebe94beb9634db88ed64",
+    "displayName": "直播方案"
+  },
+  {
+    "name": "skill-my-account",
+    "source_file": "skills/builtin/skill-my-account/SKILL.md",
+    "sha256": "ca2ec946a74908525f7a50adbe97f476a20ec82f8dab2604b95dcc0ae840ff47",
+    "displayName": "账号查询"
+  },
+  {
+    "name": "skill-news-intelligence",
+    "source_file": "skills/builtin/skill-news-intelligence/SKILL.md",
+    "sha256": "c5251b8ef8416ad5b4fe1d1a7ffe93a18ee0a7328bc97b56af1b7c9e0dc93be5",
+    "displayName": "行业情报"
+  },
+  {
+    "name": "skill-persona-check",
+    "source_file": "skills/builtin/skill-persona-check/SKILL.md",
+    "sha256": "ee6e4a9e7137eba47245f1accb9e6f5d85e530a6cd79f0c6701302989a7ec7c7",
+    "displayName": "人设一致性"
+  },
+  {
+    "name": "skill-positioning-analysis",
+    "source_file": "skills/builtin/skill-positioning-analysis/SKILL.md",
+    "sha256": "5514307c88bb82db9a67787899a1b4040f6a35d03389a93a9680fe407a8b436e",
+    "displayName": "差异化定位"
+  },
+  {
+    "name": "skill-post-scorer",
+    "source_file": "skills/builtin/skill-post-scorer/SKILL.md",
+    "sha256": "de330d31582dbd632775e83755459640bdaca05aa7d03626e10e76286b5b315b",
+    "displayName": "互动潜力评分"
+  },
+  {
+    "name": "skill-profile-builder",
+    "source_file": "skills/builtin/skill-profile-builder/SKILL.md",
+    "sha256": "63174301c0fcc40e4552e443cf08609edec88050d45b34f3c8b5f4895138a011",
+    "displayName": "画像构建"
+  },
+  {
+    "name": "skill-profile-manager",
+    "source_file": "skills/builtin/skill-profile-manager/SKILL.md",
+    "sha256": "69227dbb1af9b4b01aa1485483f57b2c603b4e587afa217ee51a23149b54ca51",
+    "displayName": "画像管理"
+  },
+  {
+    "name": "skill-publish-analytics",
+    "source_file": "skills/builtin/skill-publish-analytics/SKILL.md",
+    "sha256": "5b85561e132b96e54dfef9e34a8b651a3be28a3a7d5c4acb55bdcc36227649b5",
+    "displayName": "发布归因"
+  },
+  {
+    "name": "skill-publish-checklist",
+    "source_file": "skills/builtin/skill-publish-checklist/SKILL.md",
+    "sha256": "3b1b4427487d75a33d01da037ee5bf6fbd3ab7942edd25c9a14eb3e2bee4186b",
+    "displayName": "发布前检查"
+  },
+  {
+    "name": "skill-publish-log",
+    "source_file": "skills/builtin/skill-publish-log/SKILL.md",
+    "sha256": "273dc3baa9eef1eff5533e6a08d4cee00bdd40aa922ca82e734ddbe8c1a10efd",
+    "displayName": "发布记录"
+  },
+  {
+    "name": "skill-publish-notify",
+    "source_file": "skills/builtin/skill-publish-notify/SKILL.md",
+    "sha256": "8a0c95cf8d36055120e1480e62b3fb720e2a364610142fa317535fc6fc29dc2e",
+    "displayName": "发布通知"
+  },
+  {
+    "name": "skill-publish-scheduler",
+    "source_file": "skills/builtin/skill-publish-scheduler/SKILL.md",
+    "sha256": "7bbe48636fe304855c1467b11d88c0b3a0130ce4f3197090946846840e5b1dc0",
+    "displayName": "批量排期"
+  },
+  {
+    "name": "skill-quality-gate",
+    "source_file": "skills/builtin/skill-quality-gate/SKILL.md",
+    "sha256": "1202b426093b4a59933266c408fcc0cd6ce692d8279b33f9d0f2dfa70e0168fb",
+    "displayName": "质量关"
+  },
+  {
+    "name": "skill-risk-scanner",
+    "source_file": "skills/builtin/skill-risk-scanner/SKILL.md",
+    "sha256": "e30054b433f06bf74f0765dc22740036a68e9f2cadc7f4d01c42dd9b203773fb",
+    "displayName": "版权 / 原创风险"
+  },
+  {
+    "name": "skill-rss-aggregator",
+    "source_file": "skills/builtin/skill-rss-aggregator/SKILL.md",
+    "sha256": "5b3df9c275178c2868fa67e2be85a79d72febc064e5ad1ac7622f9dcd53cd14b",
+    "displayName": "RSS 订阅"
+  },
+  {
+    "name": "skill-seo-quality",
+    "source_file": "skills/builtin/skill-seo-quality/SKILL.md",
+    "sha256": "33786d102a1bca071ffd4256cc6bcc8d0d1a5c58c6903716ca565ab850bc0159",
+    "displayName": "搜索流量优化"
+  },
+  {
+    "name": "skill-short-link",
+    "source_file": "skills/builtin/skill-short-link/SKILL.md",
+    "sha256": "429c1d2ee74551aa82006b8536071246a011832ba5874dbb7a7464431accbbc5",
+    "displayName": "短链 / UTM"
+  },
+  {
+    "name": "skill-social-performance-review",
+    "source_file": "skills/builtin/skill-social-performance-review/SKILL.md",
+    "sha256": "68048ef7d2b46eb92fb9b6b1ffcd9bacbdc5a59b89cffdceca112a014527d012",
+    "displayName": "月度复盘"
+  },
+  {
+    "name": "skill-strategy-advisor",
+    "source_file": "skills/builtin/skill-strategy-advisor/SKILL.md",
+    "sha256": "8a8e73323b87c2caa18bda9cd8c91b550250ea9006303e3fe5c78c30637ee7a3",
+    "displayName": "策略迭代"
+  },
+  {
+    "name": "skill-topic-evaluator",
+    "source_file": "skills/builtin/skill-topic-evaluator/SKILL.md",
+    "sha256": "0e1d24d42650a598842899b38cdf64b609a1a97a3435bd8398b586e1e2f82c98",
+    "displayName": "选题评估"
+  },
+  {
+    "name": "skill-trend-rider",
+    "source_file": "skills/builtin/skill-trend-rider/SKILL.md",
+    "sha256": "c435b001ae5879671a125a3728a402a709109de81218c0e220e42aca848e633e",
+    "displayName": "蹭热点方案"
+  },
+  {
+    "name": "skill-trending-topics",
+    "source_file": "skills/builtin/skill-trending-topics/SKILL.md",
+    "sha256": "af5e4fc9b2d26dedc9c7aa4b247e718f3d8710c34dc822c84a0639c426356022",
+    "displayName": "热榜选题"
+  },
+  {
+    "name": "skill-ugc-discovery",
+    "source_file": "skills/builtin/skill-ugc-discovery/SKILL.md",
+    "sha256": "a88d0bbf2effc943e05e291cc1ab2e0487cb4076ff2fe875c05807c570c2de6a",
+    "displayName": "粉丝 UGC"
+  },
+  {
+    "name": "skill-voice-builder",
+    "source_file": "skills/builtin/skill-voice-builder/SKILL.md",
+    "sha256": "22ff695da7fc6085d76156e2e1ebe5feeefe12273db9fda3478ecb17ba0035ea",
+    "displayName": "声音画像"
+  },
+  {
+    "name": "skill-wechat-publisher",
+    "source_file": "skills/builtin/skill-wechat-publisher/SKILL.md",
+    "sha256": "ea60d970a2da4cf60137042eaf481a8aa3772208b788fb8d75d5340da3f2e160",
+    "displayName": "公众号"
+  },
+  {
+    "name": "skill-xhs-analyzer",
+    "source_file": "skills/builtin/skill-xhs-analyzer/SKILL.md",
+    "sha256": "a3e7b2b366e0228fb042549eb094d52e4f681da1212cf1529d615b16aa9fbdc2",
+    "displayName": "小红书分析"
+  },
+  {
+    "name": "skill-xhs-comment-reply",
+    "source_file": "skills/builtin/skill-xhs-comment-reply/SKILL.md",
+    "sha256": "33e6d7795762994d1a8294e68f63c47d79210a85e030892dab8b4d58b95b5cc4",
+    "displayName": "小红书评论"
+  },
+  {
+    "name": "skill-xhs-publisher",
+    "source_file": "skills/builtin/skill-xhs-publisher/SKILL.md",
+    "sha256": "abffe3f2897eb8631bf71b8e5f11eed8eca6daafeb4dabcaa534dd34ffb896b5",
+    "displayName": "小红书"
+  },
+  {
+    "name": "skill-zhihu-answer",
+    "source_file": "skills/builtin/skill-zhihu-answer/SKILL.md",
+    "sha256": "e09d186cd4f80f1da00350524440ef735879b3dc25950a2824297932ad373b16",
+    "displayName": "知乎回答"
+  },
+  {
+    "name": "skill-zhihu-publisher",
+    "source_file": "skills/builtin/skill-zhihu-publisher/SKILL.md",
+    "sha256": "b1f160e0e7e90763b02af90fe6ac10f93469d6b9f23e933acd75858700b01a2b",
+    "displayName": "知乎专栏"
+  },
+  {
+    "name": "slideshow-video",
+    "source_file": "skills/builtin/slideshow-video/SKILL.md",
+    "sha256": "cdd931ee0124421e471018f16bd0b807072a839c823ef1e8601284118a57c921",
+    "displayName": "相册视频"
+  },
+  {
+    "name": "social-content",
+    "source_file": "skills/builtin/social-content/SKILL.md",
+    "sha256": "6daf1c20b2c68d6637e4e4d9a6f5eb6c5ee01a53fc3d2b9c426197d1be2661f5",
+    "displayName": "通用社媒文案"
+  },
+  {
+    "name": "style-transfer",
+    "source_file": "skills/builtin/style-transfer/SKILL.md",
+    "sha256": "0fae73efa9722ca116a90bb4824b8d43ce5d53f9e54f7299933391478c63fdff",
+    "displayName": "文案风格迁移"
+  },
+  {
+    "name": "subtitle-translate",
+    "source_file": "skills/builtin/subtitle-translate/SKILL.md",
+    "sha256": "9e19d8a44da30a858afde13e72109d7b1701f9ddf52b8727ed9711d148bac542",
+    "displayName": "字幕翻译"
+  },
+  {
+    "name": "template-library",
+    "source_file": "skills/builtin/template-library/SKILL.md",
+    "sha256": "e9f2fe3454b6a0bb22bfe11da28f91e27752dd1675cd23f0419f3c2b4bbf57b3",
+    "displayName": "模板库"
+  },
+  {
+    "name": "text-condenser",
+    "source_file": "skills/builtin/text-condenser/SKILL.md",
+    "sha256": "f9ee36b2495e18055daa4a7e104cbb931aebc72c6b513f08a4b3ff9b22a54920",
+    "displayName": "摘要 / 金句提取"
+  },
+  {
+    "name": "text-polisher",
+    "source_file": "skills/builtin/text-polisher/SKILL.md",
+    "sha256": "6576f47f0176d6d5f86fe176138bd7b36f956b84d3799174d35abeae15b72fcb",
+    "displayName": "润色 / 去AI味"
+  },
+  {
+    "name": "tts-voiceover",
+    "source_file": "skills/builtin/tts-voiceover/SKILL.md",
+    "sha256": "730cd38949d21b08a7b26e5a1b4500215278e6967856a1ddf872c8b63298fbba",
+    "displayName": "配音（带字幕）"
+  },
+  {
+    "name": "video-chapters",
+    "source_file": "skills/builtin/video-chapters/SKILL.md",
+    "sha256": "2af4df61055c537de7e4ef54a6a468b929c49e4f1c21e7cdc88da658fe8714f3",
+    "displayName": "章节 / 时间戳"
+  },
+  {
+    "name": "video-editing",
+    "source_file": "skills/builtin/video-editing/SKILL.md",
+    "sha256": "7b9326f76186c853a9aec8d1e95dc52cca979c00bb750208bc7fcf1f5a72dd7a",
+    "displayName": "自然语言剪辑"
+  },
+  {
+    "name": "video-highlights",
+    "source_file": "skills/builtin/video-highlights/SKILL.md",
+    "sha256": "89f3837adb405c120c0f74acb9553a0c8f1704a2c930bd4bf169312e2d6dfca7",
+    "displayName": "高光切片"
+  },
+  {
+    "name": "video-intro-outro",
+    "source_file": "skills/builtin/video-intro-outro/SKILL.md",
+    "sha256": "6253014abf50f9ed0b23de0d88874e62c52e3304efe41682ece1fb146ac0cfd6",
+    "displayName": "片头 / 片尾"
+  },
+  {
+    "name": "video-production",
+    "source_file": "skills/builtin/video-production/SKILL.md",
+    "sha256": "ecd8e7d90743cd8d2df7d13b60ccf8db4a3ab1376291f25764eee04971809ea2",
+    "displayName": "video-production"
+  },
+  {
+    "name": "video-reframe",
+    "source_file": "skills/builtin/video-reframe/SKILL.md",
+    "sha256": "1d25307796b9b7b849aa0374d814c25d7c540e31ac45602fe587c13163d4cf33",
+    "displayName": "画幅转换"
+  },
+  {
+    "name": "video-script",
+    "source_file": "skills/builtin/video-script/SKILL.md",
+    "sha256": "3b06a2078a62ff2b2e329d540afbe914390b6e9b042afbc0b3336baecfcc71d7",
+    "displayName": "视频脚本"
+  },
+  {
+    "name": "video-strategy",
+    "source_file": "skills/builtin/video-strategy/SKILL.md",
+    "sha256": "b265bc9ff1a3a8c7bc8df2ecda2695ca0b05e0bc455cca3969a5fc2961f3a37b",
+    "displayName": "视频策略选型"
+  },
+  {
+    "name": "video-to-article",
+    "source_file": "skills/builtin/video-to-article/SKILL.md",
+    "sha256": "f7456bba745939243bea40204e049643bd8196ea228e7cb9b207ac9f9bdd7f28",
+    "displayName": "视频转图文"
+  },
+  {
+    "name": "voice-clone",
+    "source_file": "skills/builtin/voice-clone/SKILL.md",
+    "sha256": "f8a1ac64df93f2905f715df339aac26d882adc61120dbeb45739847fca707b37",
+    "displayName": "声音克隆"
+  },
+  {
+    "name": "xhs-note-creator",
+    "source_file": "skills/builtin/xhs-note-creator/SKILL.md",
+    "sha256": "ee6546985dfb7569455a52893cc35358cb53307d083f749354a62e5d584ad7f2",
+    "displayName": "小红书图文总入口"
+  },
+  {
+    "name": "skill-record-card",
+    "source_file": "skills/builtin/skill-record-card/SKILL.md",
+    "sha256": "cd716639e4bbecb6693f15e2c17a85041ca40d86d56871073125f16e9c5f3e6c",
+    "displayName": "skill-record-card"
+  }
+]

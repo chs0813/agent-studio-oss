@@ -1,0 +1,16 @@
+<section id="conversation-panel" hidden>
+  <h2>岗位对话 · Role conversation</h2>
+  <p>发送、附件、提问、停止与会话恢复使用所选岗位 Agent 的原生界面。这里仅准备可检查的对话草稿。</p>
+  <p>旧历史先通过素材/迁移入口导入；历史与附件引用保留，不恢复原 Easel 运行进程。</p>
+  <label>旧历史归档 · History archive<select id="conversation-archive"></select></label>
+  <div class="actions">
+    <button id="conversation-refresh">刷新归档 · Refresh</button>
+    <button id="conversation-prev">上一页 · Previous</button>
+    <button id="conversation-next">下一页 · Next</button>
+    <button id="conversation-load">读取会话列表 · Load sessions</button>
+  </div>
+  <label>原会话 · Original conversation<select id="conversation-session"></select></label>
+  <label>当前问题 · Your question<textarea id="conversation-question" rows="5"></textarea></label>
+  <button id="conversation-prepare">准备岗位对话草稿 · Prepare conversation draft</button>
+  <p id="conversation-status" role="status"></p>
+</section>

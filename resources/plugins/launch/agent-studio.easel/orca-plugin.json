@@ -1,0 +1,57 @@
+{
+  "manifestVersion": 1,
+  "id": "easel",
+  "publisher": "agent-studio",
+  "name": "Easel",
+  "version": "1.0.0",
+  "description": "Content workshop with images, profiles, templates, planning, hot lists, RSS/Atom subscriptions, news research and original skill instructions.",
+  "engines": {
+    "orca": ">=1.4.203"
+  },
+  "pluginApi": 1,
+  "contributes": {
+    "panels": [
+      {
+        "id": "workshop",
+        "title": "Easel",
+        "icon": "Palette",
+        "entry": "panel.html"
+      }
+    ],
+    "workshops": [
+      {
+        "id": "easel",
+        "title": "Easel",
+        "description": "Content workshop · 内容车间",
+        "panelId": "workshop",
+        "capabilities": [
+          "image.info",
+          "image.resize",
+          "profiles.manage",
+          "assets.manage",
+          "templates.manage",
+          "skills.read",
+          "agents.roles",
+          "accounts.manage"
+        ]
+      }
+    ]
+  },
+  "capabilities": [
+    {
+      "kind": "images:process"
+    },
+    {
+      "kind": "content:manage"
+    },
+    {
+      "kind": "settings:own"
+    },
+    {
+      "kind": "secrets"
+    },
+    {
+      "kind": "accounts:manage"
+    }
+  ]
+}

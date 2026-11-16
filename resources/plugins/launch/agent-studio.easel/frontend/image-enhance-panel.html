@@ -1,0 +1,25 @@
+<div id="image-enhance-panel" hidden>
+  <h3>图片增强 · Image enhancement</h3>
+  <p>放大、去噪和调色采用原有传统算法，不会凭空生成细节。<br />Traditional scaling, denoise and color adjustments preserve the original algorithms.</p>
+  <div class="grid">
+    <label>图片路径 · Image path<input id="enhance-input" maxlength="4096" placeholder="images/photo.png" /></label>
+    <label>输出路径 · Output path<input id="enhance-output" maxlength="4096" placeholder="outputs/photo/enhanced.png" /></label>
+    <label>缩放倍数 · Scale<input id="enhance-scale" type="number" min="0.01" step="0.1" value="2" /></label>
+    <label>一键增强 · Automatic enhancement<select id="enhance-auto"><option value="true">开启 · On</option><option value="false">关闭 · Off</option></select></label>
+    <label>去噪 · Denoise<select id="enhance-denoise"><option value="false">关闭 · Off</option><option value="true">开启 · On</option></select></label>
+  </div>
+  <details><summary>手动参数（可选） · Manual controls (optional)</summary>
+    <div class="grid">
+      <label>自动对比 · Autocontrast<select id="enhance-autocontrast"><option value="false">关闭 · Off</option><option value="true">开启 · On</option></select></label>
+      <label>锐化 · Sharpen<input id="enhance-sharpen" type="number" min="0" step="0.1" placeholder="auto: 1.0" /></label>
+      <label>对比 · Contrast<input id="enhance-contrast" type="number" min="0" step="0.05" placeholder="auto: 1.05" /></label>
+      <label>饱和 · Saturation<input id="enhance-saturation" type="number" min="0" step="0.05" placeholder="auto: 1.08" /></label>
+    </div>
+  </details>
+  <button id="enhance-render">增强图片 · Enhance image</button>
+  <p id="enhance-status" role="status" aria-live="polite"></p>
+  <div id="enhance-result" hidden>
+    <p id="enhance-report"></p><p id="enhance-diagnostics"></p><p id="enhance-files"></p>
+    <img id="enhance-preview" class="preview" alt="增强图片预览 · Enhanced image preview" hidden />
+  </div>
+</div>

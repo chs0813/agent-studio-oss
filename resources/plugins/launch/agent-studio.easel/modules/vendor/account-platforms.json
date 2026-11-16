@@ -1,0 +1,94 @@
+{
+  "platforms": [
+    {
+      "platform": "xiaohongshu",
+      "name": "小红书",
+      "owner": "shared_xhs_auth",
+      "loginUrl": "",
+      "allowedOrigins": [],
+      "loginSelectors": [],
+      "logoutSelectors": [],
+      "nameSelectors": [],
+      "avatarSelectors": []
+    },
+    {
+      "platform": "kuaishou",
+      "name": "快手",
+      "owner": "studio_browser",
+      "loginUrl": "https://cp.kuaishou.com",
+      "allowedOrigins": ["cp.kuaishou.com"],
+      "loginSelectors": [".user-info-avatar, .user-line, .vertical-menu, .setting-container"],
+      "logoutSelectors": [".login-container, [class*=qrcode] img[src^='data:image']"],
+      "nameSelectors": [".user-info-name, .user-line .name, .username, .user-name"],
+      "avatarSelectors": [".user-info-avatar img[src], .user-line img[src^='http']"]
+    },
+    {
+      "platform": "weixin-channels",
+      "name": "微信视频号",
+      "owner": "studio_browser",
+      "loginUrl": "https://channels.weixin.qq.com",
+      "allowedOrigins": ["channels.weixin.qq.com"],
+      "loginSelectors": [".finder-nickname, .finder-uniq-id, .finder-ui-desktop-menu"],
+      "logoutSelectors": ["iframe[src*='open.weixin.qq.com/connect/qrconnect'], .login-mask"],
+      "nameSelectors": [".finder-info .finder-nickname"],
+      "avatarSelectors": [".finder-info img.avatar[src]"]
+    },
+    {
+      "platform": "zhihu",
+      "name": "知乎",
+      "owner": "studio_browser",
+      "loginUrl": "https://www.zhihu.com/signin",
+      "allowedOrigins": ["www.zhihu.com", "zhuanlan.zhihu.com"],
+      "loginSelectors": [".AppHeader-profile, .AppHeader-userInfo"],
+      "logoutSelectors": [".SignContainer, .Login-content, button:has-text('登录')"],
+      "nameSelectors": [".AppHeader-profile .name, .AppHeader-userInfo .name"],
+      "avatarSelectors": [".AppHeader-profile img[src], .AppHeader-userInfo img[src]"]
+    },
+    {
+      "platform": "bilibili",
+      "name": "B站",
+      "owner": "studio_browser",
+      "loginUrl": "https://www.bilibili.com/",
+      "allowedOrigins": ["www.bilibili.com", "member.bilibili.com", "passport.bilibili.com"],
+      "loginSelectors": [],
+      "logoutSelectors": [],
+      "nameSelectors": [],
+      "avatarSelectors": []
+    },
+    {
+      "platform": "douyin",
+      "name": "抖音",
+      "owner": "studio_browser",
+      "loginUrl": "https://creator.douyin.com/",
+      "allowedOrigins": ["creator.douyin.com"],
+      "loginSelectors": [
+        "button[class*=\"douyin-creator-master-button\"], #douyin-creator-master-side-upload-wrap button"
+      ],
+      "logoutSelectors": [
+        "img[class*=\"qr\"], [class*=\"qrcode\"] img, [class*=\"qrcode\"] canvas, img[aria-label=\"二维码\"]"
+      ],
+      "nameSelectors": [],
+      "avatarSelectors": ["img[src*=\"aweme-avatar\"], img[src*=\"douyinpic.com/aweme\"]"]
+    },
+    {
+      "platform": "wechat-oa",
+      "name": "微信公众号",
+      "owner": "studio_browser",
+      "loginUrl": "https://mp.weixin.qq.com/",
+      "allowedOrigins": ["mp.weixin.qq.com"],
+      "loginSelectors": [".weui-desktop-account__nickname, .account_nickname, #nickname"],
+      "logoutSelectors": [],
+      "nameSelectors": [
+        ".weui-desktop-account__nickname, .account_nickname, #nickname, .weui-desktop-account__info"
+      ],
+      "avatarSelectors": []
+    }
+  ],
+  "sourceHashes": {
+    "web/app.py": "9985cea493388f427e7f16fc2b1497919d6b275c4e2c630d4cec07787e7f8728",
+    "skills/shared/scripts/web_publisher.py": "711bb14ee7fd382f67db0d5f332dd01fab9340f5589dd512851228b1461eaf3f",
+    "skills/shared/scripts/douyin_publish.py": "7030514d2b8e5ee15a183279558ce47b303fb5abfc717c7c6466751b6b9e35b5",
+    "skills/shared/scripts/weixin_mp_stats.py": "aa26094fe58e0ee51f608a17c9120541b181b529c44ba0752c3afa8348c5ac5e",
+    "skills/shared/scripts/bili_login.py": "7cc40fd24830680cbf32681475baae0edb0ca410bdcc809c4ba3a2360bab97eb"
+  }
+}

@@ -1,0 +1,3177 @@
+{
+  "source_repository": "ZJU-REAL/Easel",
+  "source_commit": "1824dddc4926ae83ce1ed1e566032c76253acffa",
+  "source_file": "skills/shared/scripts/image_ops.py",
+  "source_sha256": "9594561d9d6d2b4140b79ed27bbf0fa33a6d80cb79dbbe81ebbb0f252c4d4c12",
+  "vendored_file": "modules/image_ops.py",
+  "source_changes": [],
+  "adapter": "modules/image_bridge.py",
+  "license": "Apache-2.0",
+  "content_modules": [
+    {
+      "source_file": "easel/persona.py",
+      "vendored_file": "modules/vendor/persona.py",
+      "source_sha256": "fb053a3b77bfe921a03453dbb1db73380eb2f318102c5fefc6fb545841afdab9",
+      "source_basis": "local working tree; hash is authoritative",
+      "adapter": "modules/content_bridge.py",
+      "source_changes": []
+    },
+    {
+      "source_file": "skills/openclaw/template-library/scripts/templates.py",
+      "vendored_file": "modules/vendor/templates.py",
+      "source_sha256": "5f1e237b38ff54c27fe9a5954b3043686194188be719a8bf9116e1d777211ae1",
+      "source_basis": "local working tree; hash is authoritative",
+      "adapter": "modules/content_bridge.py",
+      "source_changes": []
+    }
+  ],
+  "skill_catalogue": {
+    "source_basis": "local working tree; per-file hashes are authoritative",
+    "document_count": 114,
+    "manifest": "modules/vendor/skills/catalogue.json",
+    "parser_source": "web/app.py:_parse_skill_md",
+    "parser_source_file_sha256": "89fe15db82b04d5bd9bba28018e2fd1913302293aadf3852fdab81f62e3ea965",
+    "parser_extracted_sha256": "404a7721c93135f53ede049aa1bc84597a5f4467dedc49513d87bad660eb560d",
+    "parser_vendored_file": "modules/vendor/skill_parser.py",
+    "parser_vendored_sha256": "9139316a38d09893431cfde405974354fe444b07769c497c5ed0721e876d3f44",
+    "parser_function_changes": []
+  },
+  "skill_task_resources": {
+    "manifest": "modules/vendor/skills/task-resources.json",
+    "skills": {
+      "text-polisher": [
+        {
+          "filename": "references/checklist.md",
+          "sha256": "db143b969b45b0933fe6eb772992890d1472d036a6c887fc98665e4fb48da43c"
+        },
+        {
+          "filename": "references/content-refresh.md",
+          "sha256": "f616f60bcc55cae4770bd25a191476651d3fc7a4a3cfa0901330e846634b4adc"
+        },
+        {
+          "filename": "references/phrases-to-remove.md",
+          "sha256": "4ca1b7e97123b5c67eff3dc97e5e977332e0b24021265c1553888a93ec33fa93"
+        },
+        {
+          "filename": "references/plain-english-alternatives.md",
+          "sha256": "df4f820d4c63ae8a517c64a243c101658352cd07d002355bf3c97de0a00f3775"
+        },
+        {
+          "filename": "references/structures-to-avoid.md",
+          "sha256": "13fa980180e760e7c190a609d63ea75a1dfbdb989cf250999c65d89a67d08d22"
+        },
+        {
+          "filename": "references/zh-ai-markers.md",
+          "sha256": "be5df850e460e934e3714d3899fb4a03dca6c433861de47bd91d4deb1e5435c7"
+        }
+      ],
+      "post-formatter": [
+        {
+          "filename": "references/formatting.md",
+          "sha256": "3796fb16a169226a2cf55a9fc32ee48e90cfe47a93f3db72e167e59387ed1aa6"
+        },
+        {
+          "filename": "references/frameworks.md",
+          "sha256": "f7e599d0a3223ec6443971e85e93936cfc554d047a2f1ff3a8c0a16fa40a5cf9"
+        },
+        {
+          "filename": "skills/shared/references/copy-frameworks.md",
+          "sha256": "4c91441b07110e74eba1e1fd58ee04747459288dc6fbc2855a98866407c709e8"
+        }
+      ],
+      "text-condenser": [],
+      "doc-convert": [],
+      "mindmap": [],
+      "infographic": [
+        {
+          "filename": "scripts/gif_chart.py",
+          "sha256": "07ed04c386d37300941195fba691dd8434565088483de1e0c9e6933dd84d7d31"
+        },
+        {
+          "filename": "references/antv-templates.md",
+          "sha256": "4c5f357451dbda573ea9c46c0c27c29f271a61248438920bc82aaa3931cfa55e"
+        },
+        {
+          "filename": "references/gif-charts.md",
+          "sha256": "24af2e2fc5367dc68e2201300474687590e7e9b6318b4d425fcc931e1be6244c"
+        }
+      ],
+      "data-report": [
+        {
+          "filename": "scripts/report.py",
+          "sha256": "693cde2e23f072fc4d24a6e4802fee028f2f8724119bae2f33259a1bf98d0490"
+        },
+        {
+          "filename": "skills/shared/scripts/render_card.py",
+          "sha256": "fcc5d0d7a877bded9e056a8faea2ce487d35231de07f6b0407d22eec81eb83ac"
+        }
+      ],
+      "image-enhance": [
+        {
+          "filename": "skills/shared/scripts/img_enhance.py",
+          "sha256": "44c7e03513bb5ba436368b1d12f1da83a98935bf613f9d6d2eafec0307d4b161"
+        }
+      ],
+      "card-design": [
+        {
+          "filename": "skills/card-design/EASEL-META.md",
+          "sha256": "6935e57d6f70300f7acc4298cbd6682af77cf34127fe41f8b2206645530021f4"
+        },
+        {
+          "filename": "skills/card-design/SKILL.md",
+          "sha256": "d6a15e78dcdec135549e6985e69298e202bf9390f4aaf80bf7e6cdfd3aa5bf4d"
+        },
+        {
+          "filename": "skills/card-design/references/anti-ai-slop.md",
+          "sha256": "1f7812a50a87d3cf440b76d894e66eae48da6de7c6543a174a3fe5db1e1d60ba"
+        },
+        {
+          "filename": "skills/card-design/references/card-recipes.md",
+          "sha256": "d999552eca32f12fe7d9093bcbf94fa6a261d7b3923fcb79d783cb3708015747"
+        },
+        {
+          "filename": "skills/card-design/references/layout-laws.md",
+          "sha256": "3e17ce36fa072c4d67df9f784eecf2f65064f34f414f50cf4c7bb2a96ac6cec9"
+        },
+        {
+          "filename": "skills/card-design/references/palettes.md",
+          "sha256": "9669cb74ab5d3cb7e769dde67329bf0b6fec7505d0fb4082c7863564feb350a6"
+        },
+        {
+          "filename": "skills/card-design/references/styles.md",
+          "sha256": "54f5c037f4d008fe8eea95bd99bf78c0ea5b7cf33510f515a2e3385647c6469c"
+        },
+        {
+          "filename": "skills/card-design/references/typography.md",
+          "sha256": "b6bfa2650ee4bda18e70d43be5f1935785099b8f18721eefb7ed17717f25ba1b"
+        },
+        {
+          "filename": "skills/card-design/scripts/card_audit.py",
+          "sha256": "7c80025120cfce0e41e1645717d0e56a961f858981aaf6f982332b231b524ccb"
+        },
+        {
+          "filename": "skills/shared/scripts/render_card.py",
+          "sha256": "fcc5d0d7a877bded9e056a8faea2ce487d35231de07f6b0407d22eec81eb83ac"
+        }
+      ],
+      "card-quote": [
+        {
+          "filename": "skills/card-design/EASEL-META.md",
+          "sha256": "6935e57d6f70300f7acc4298cbd6682af77cf34127fe41f8b2206645530021f4"
+        },
+        {
+          "filename": "skills/card-design/SKILL.md",
+          "sha256": "d6a15e78dcdec135549e6985e69298e202bf9390f4aaf80bf7e6cdfd3aa5bf4d"
+        },
+        {
+          "filename": "skills/card-design/references/anti-ai-slop.md",
+          "sha256": "1f7812a50a87d3cf440b76d894e66eae48da6de7c6543a174a3fe5db1e1d60ba"
+        },
+        {
+          "filename": "skills/card-design/references/card-recipes.md",
+          "sha256": "d999552eca32f12fe7d9093bcbf94fa6a261d7b3923fcb79d783cb3708015747"
+        },
+        {
+          "filename": "skills/card-design/references/layout-laws.md",
+          "sha256": "3e17ce36fa072c4d67df9f784eecf2f65064f34f414f50cf4c7bb2a96ac6cec9"
+        },
+        {
+          "filename": "skills/card-design/references/palettes.md",
+          "sha256": "9669cb74ab5d3cb7e769dde67329bf0b6fec7505d0fb4082c7863564feb350a6"
+        },
+        {
+          "filename": "skills/card-design/references/styles.md",
+          "sha256": "54f5c037f4d008fe8eea95bd99bf78c0ea5b7cf33510f515a2e3385647c6469c"
+        },
+        {
+          "filename": "skills/card-design/references/typography.md",
+          "sha256": "b6bfa2650ee4bda18e70d43be5f1935785099b8f18721eefb7ed17717f25ba1b"
+        },
+        {
+          "filename": "skills/card-design/scripts/card_audit.py",
+          "sha256": "7c80025120cfce0e41e1645717d0e56a961f858981aaf6f982332b231b524ccb"
+        },
+        {
+          "filename": "skills/shared/scripts/render_card.py",
+          "sha256": "fcc5d0d7a877bded9e056a8faea2ce487d35231de07f6b0407d22eec81eb83ac"
+        },
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "bf2cbaaacc3cd2152ac0cabb6a4471f2569421bdbbc17f159a601cfa577be8be"
+        },
+        {
+          "filename": "example.html",
+          "sha256": "19f2d04e745ec2c8a131b9f47b7ccaf0c8979925a07a87fe5c9ffe4ce183f86a"
+        },
+        {
+          "filename": "example.md",
+          "sha256": "b0050e4b74eb94849db705418e630c41f5d259d1ca03002677cff94644ed9b10"
+        }
+      ],
+      "card-xiaohongshu": [
+        {
+          "filename": "skills/card-design/EASEL-META.md",
+          "sha256": "6935e57d6f70300f7acc4298cbd6682af77cf34127fe41f8b2206645530021f4"
+        },
+        {
+          "filename": "skills/card-design/SKILL.md",
+          "sha256": "d6a15e78dcdec135549e6985e69298e202bf9390f4aaf80bf7e6cdfd3aa5bf4d"
+        },
+        {
+          "filename": "skills/card-design/references/anti-ai-slop.md",
+          "sha256": "1f7812a50a87d3cf440b76d894e66eae48da6de7c6543a174a3fe5db1e1d60ba"
+        },
+        {
+          "filename": "skills/card-design/references/card-recipes.md",
+          "sha256": "d999552eca32f12fe7d9093bcbf94fa6a261d7b3923fcb79d783cb3708015747"
+        },
+        {
+          "filename": "skills/card-design/references/layout-laws.md",
+          "sha256": "3e17ce36fa072c4d67df9f784eecf2f65064f34f414f50cf4c7bb2a96ac6cec9"
+        },
+        {
+          "filename": "skills/card-design/references/palettes.md",
+          "sha256": "9669cb74ab5d3cb7e769dde67329bf0b6fec7505d0fb4082c7863564feb350a6"
+        },
+        {
+          "filename": "skills/card-design/references/styles.md",
+          "sha256": "54f5c037f4d008fe8eea95bd99bf78c0ea5b7cf33510f515a2e3385647c6469c"
+        },
+        {
+          "filename": "skills/card-design/references/typography.md",
+          "sha256": "b6bfa2650ee4bda18e70d43be5f1935785099b8f18721eefb7ed17717f25ba1b"
+        },
+        {
+          "filename": "skills/card-design/scripts/card_audit.py",
+          "sha256": "7c80025120cfce0e41e1645717d0e56a961f858981aaf6f982332b231b524ccb"
+        },
+        {
+          "filename": "skills/shared/scripts/render_card.py",
+          "sha256": "fcc5d0d7a877bded9e056a8faea2ce487d35231de07f6b0407d22eec81eb83ac"
+        },
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "6e93969e1bb348053781a94f2f66db8cd7a512555c8d5f9300c9e4894714eeb5"
+        },
+        {
+          "filename": "example.md",
+          "sha256": "cdb8a511a5f45f1804834fd9ad799513b7ff5442eea1af62a6a2fbf445381a70"
+        }
+      ],
+      "poster-hero": [
+        {
+          "filename": "skills/card-design/EASEL-META.md",
+          "sha256": "6935e57d6f70300f7acc4298cbd6682af77cf34127fe41f8b2206645530021f4"
+        },
+        {
+          "filename": "skills/card-design/SKILL.md",
+          "sha256": "d6a15e78dcdec135549e6985e69298e202bf9390f4aaf80bf7e6cdfd3aa5bf4d"
+        },
+        {
+          "filename": "skills/card-design/references/anti-ai-slop.md",
+          "sha256": "1f7812a50a87d3cf440b76d894e66eae48da6de7c6543a174a3fe5db1e1d60ba"
+        },
+        {
+          "filename": "skills/card-design/references/card-recipes.md",
+          "sha256": "d999552eca32f12fe7d9093bcbf94fa6a261d7b3923fcb79d783cb3708015747"
+        },
+        {
+          "filename": "skills/card-design/references/layout-laws.md",
+          "sha256": "3e17ce36fa072c4d67df9f784eecf2f65064f34f414f50cf4c7bb2a96ac6cec9"
+        },
+        {
+          "filename": "skills/card-design/references/palettes.md",
+          "sha256": "9669cb74ab5d3cb7e769dde67329bf0b6fec7505d0fb4082c7863564feb350a6"
+        },
+        {
+          "filename": "skills/card-design/references/styles.md",
+          "sha256": "54f5c037f4d008fe8eea95bd99bf78c0ea5b7cf33510f515a2e3385647c6469c"
+        },
+        {
+          "filename": "skills/card-design/references/typography.md",
+          "sha256": "b6bfa2650ee4bda18e70d43be5f1935785099b8f18721eefb7ed17717f25ba1b"
+        },
+        {
+          "filename": "skills/card-design/scripts/card_audit.py",
+          "sha256": "7c80025120cfce0e41e1645717d0e56a961f858981aaf6f982332b231b524ccb"
+        },
+        {
+          "filename": "skills/shared/scripts/render_card.py",
+          "sha256": "fcc5d0d7a877bded9e056a8faea2ce487d35231de07f6b0407d22eec81eb83ac"
+        },
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "e87029ad918501ae325c8daa0d4a52633219239c73cddbfad95efb961edebfeb"
+        }
+      ],
+      "comparison-card": [
+        {
+          "filename": "skills/card-design/EASEL-META.md",
+          "sha256": "6935e57d6f70300f7acc4298cbd6682af77cf34127fe41f8b2206645530021f4"
+        },
+        {
+          "filename": "skills/card-design/SKILL.md",
+          "sha256": "d6a15e78dcdec135549e6985e69298e202bf9390f4aaf80bf7e6cdfd3aa5bf4d"
+        },
+        {
+          "filename": "skills/card-design/references/anti-ai-slop.md",
+          "sha256": "1f7812a50a87d3cf440b76d894e66eae48da6de7c6543a174a3fe5db1e1d60ba"
+        },
+        {
+          "filename": "skills/card-design/references/card-recipes.md",
+          "sha256": "d999552eca32f12fe7d9093bcbf94fa6a261d7b3923fcb79d783cb3708015747"
+        },
+        {
+          "filename": "skills/card-design/references/layout-laws.md",
+          "sha256": "3e17ce36fa072c4d67df9f784eecf2f65064f34f414f50cf4c7bb2a96ac6cec9"
+        },
+        {
+          "filename": "skills/card-design/references/palettes.md",
+          "sha256": "9669cb74ab5d3cb7e769dde67329bf0b6fec7505d0fb4082c7863564feb350a6"
+        },
+        {
+          "filename": "skills/card-design/references/styles.md",
+          "sha256": "54f5c037f4d008fe8eea95bd99bf78c0ea5b7cf33510f515a2e3385647c6469c"
+        },
+        {
+          "filename": "skills/card-design/references/typography.md",
+          "sha256": "b6bfa2650ee4bda18e70d43be5f1935785099b8f18721eefb7ed17717f25ba1b"
+        },
+        {
+          "filename": "skills/card-design/scripts/card_audit.py",
+          "sha256": "7c80025120cfce0e41e1645717d0e56a961f858981aaf6f982332b231b524ccb"
+        },
+        {
+          "filename": "skills/shared/scripts/render_card.py",
+          "sha256": "fcc5d0d7a877bded9e056a8faea2ce487d35231de07f6b0407d22eec81eb83ac"
+        },
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "3d27039eaaa24a10230898f311c89e4673295089f500242acf337ef7885f429f"
+        },
+        {
+          "filename": "references/comparison-template.html",
+          "sha256": "a9c5820b3c78c7cd979eab6e79c57c76f5ec5fd959178eb39a3609a86430d49d"
+        }
+      ],
+      "copywriting": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "c3ef9933d2cb53da7549aa3464f2464d3e6f985503575e0a50e1e2597ea1d037"
+        },
+        {
+          "filename": "references/copy-frameworks.md",
+          "sha256": "2ba2958487abbb9fe146b626212574ffb67d3df7997e6a1ad3e31073b91f9218"
+        },
+        {
+          "filename": "references/natural-transitions.md",
+          "sha256": "ee17c2960c06011d163183c4c6682608b20a2b4ef299573797af386c9260768a"
+        },
+        {
+          "filename": "references/writing-style-rules.md",
+          "sha256": "24d132b2eca3257ce9ece07ea10cf270bd1e4d9feb763020ae7af57dd3c5813b"
+        },
+        {
+          "filename": "skills/shared/references/copy-frameworks.md",
+          "sha256": "4c91441b07110e74eba1e1fd58ee04747459288dc6fbc2855a98866407c709e8"
+        },
+        {
+          "filename": "skills/shared/references/hook-title-formulas.md",
+          "sha256": "2ab48324ec63cfc5bab2b6b658bdc8855552bcd21a1d73d5b82c9f6ef45c74af"
+        },
+        {
+          "filename": "skills/text-polisher/references/phrases-to-remove.md",
+          "sha256": "4ca1b7e97123b5c67eff3dc97e5e977332e0b24021265c1553888a93ec33fa93"
+        },
+        {
+          "filename": "skills/text-polisher/references/structures-to-avoid.md",
+          "sha256": "13fa980180e760e7c190a609d63ea75a1dfbdb989cf250999c65d89a67d08d22"
+        },
+        {
+          "filename": "skills/text-polisher/references/zh-ai-markers.md",
+          "sha256": "be5df850e460e934e3714d3899fb4a03dca6c433861de47bd91d4deb1e5435c7"
+        }
+      ],
+      "social-content": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "9294584b4d7340c26fefd3f3a3ae1c4f777452e0b07f6bd5ce06160bf9b786bc"
+        },
+        {
+          "filename": "references/platform-specs.md",
+          "sha256": "f9ab5e99acfdca30126e316298f1196130c618d2a1829ce88fb0fac0b43ad5f6"
+        },
+        {
+          "filename": "references/content-formats.md",
+          "sha256": "aa428c0998882db906128b431a94cb9c68ae6da215a50fb451a0e49eac0886e7"
+        },
+        {
+          "filename": "references/hashtag-strategy.md",
+          "sha256": "96883c9b87fbc0eae62932938420ea7c6f2a8de38e93bd0a1a8f096ae8c1866f"
+        },
+        {
+          "filename": "skills/shared/references/hook-title-formulas.md",
+          "sha256": "2ab48324ec63cfc5bab2b6b658bdc8855552bcd21a1d73d5b82c9f6ef45c74af"
+        },
+        {
+          "filename": "skills/text-polisher/references/phrases-to-remove.md",
+          "sha256": "4ca1b7e97123b5c67eff3dc97e5e977332e0b24021265c1553888a93ec33fa93"
+        },
+        {
+          "filename": "skills/text-polisher/references/structures-to-avoid.md",
+          "sha256": "13fa980180e760e7c190a609d63ea75a1dfbdb989cf250999c65d89a67d08d22"
+        },
+        {
+          "filename": "skills/text-polisher/references/zh-ai-markers.md",
+          "sha256": "be5df850e460e934e3714d3899fb4a03dca6c433861de47bd91d4deb1e5435c7"
+        }
+      ],
+      "audio-editing": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "750174158a964369a204daf1ef1955ebdf86872d7d362ec9fde052a8a0deb26e"
+        },
+        {
+          "filename": "skills/shared/scripts/audio_ops.py",
+          "sha256": "39d471309044f6356ff85201b890dd75f56e61d817db8f55f54709b140474a78"
+        }
+      ],
+      "audio-mix": [
+        {
+          "filename": "skills/shared/scripts/audio_mix.py",
+          "sha256": "202c1c5aae521da4e27e921ef897bbcc59f9c52e98aaedbaedbdc0acd9132899"
+        }
+      ],
+      "video-editing": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "42ae544ade643d41055462f99a2de2dc6f7f2c922bc712d91dc53e1d2f2b5a81"
+        },
+        {
+          "filename": "skills/shared/scripts/video_ops.py",
+          "sha256": "aa67f3f221b719e665ae318c46e265ce9d107be7ee565293b86a2554894fae26"
+        }
+      ],
+      "tts-voiceover": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "f460a08f078bc77b17398e2d0ff6e31bc6f392736dc01f21b5e59f34636fc559"
+        },
+        {
+          "filename": "skills/shared/scripts/tts.py",
+          "sha256": "8f55b95a3b1f125960766f0dc9cbcf07d46c67856a2fb02bfd6245e218e88cbd"
+        },
+        {
+          "filename": "skills/shared/scripts/voice_clone.py",
+          "sha256": "02f90564f12ea9509949326ed3faa247d665e0ca16233f945ab454df03f397f3"
+        },
+        {
+          "filename": "skills/shared/scripts/model_registry.py",
+          "sha256": "5f56a35018ed81f4b167a3bfbe952a1aca29a65dcff269ab11675d8f9fe38cc9"
+        },
+        {
+          "filename": "skills/shared/scripts/audio_ops.py",
+          "sha256": "39d471309044f6356ff85201b890dd75f56e61d817db8f55f54709b140474a78"
+        },
+        {
+          "filename": "skills/shared/scripts/video_ops.py",
+          "sha256": "aa67f3f221b719e665ae318c46e265ce9d107be7ee565293b86a2554894fae26"
+        }
+      ],
+      "audio-visualizer": [
+        {
+          "filename": "skills/shared/scripts/audio_viz.py",
+          "sha256": "2f804deb0e0c32a448f65055321f9ca1ea6841a3cf3851045ce29827a59fb6d1"
+        }
+      ],
+      "audio-denoise": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "e2a30654fb069bb3ccef5b786735fe191ed7a3bbf12caa8b7003bcf6f99d0336"
+        },
+        {
+          "filename": "skills/shared/scripts/audio_ops.py",
+          "sha256": "39d471309044f6356ff85201b890dd75f56e61d817db8f55f54709b140474a78"
+        }
+      ],
+      "ai-music": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "c3504e928029e2467c24b76c0998ab7e76bdc02b5fddec3345075f8cfa649b52"
+        },
+        {
+          "filename": "skills/shared/scripts/ai_music.py",
+          "sha256": "3b72ba99049dfaed3d6937b2e4430d4ff99ecb14a3b7dcc584c271d933caf36b"
+        },
+        {
+          "filename": "skills/shared/scripts/audio_ops.py",
+          "sha256": "39d471309044f6356ff85201b890dd75f56e61d817db8f55f54709b140474a78"
+        },
+        {
+          "filename": "skills/shared/scripts/video_ops.py",
+          "sha256": "aa67f3f221b719e665ae318c46e265ce9d107be7ee565293b86a2554894fae26"
+        },
+        {
+          "filename": "skills/shared/scripts/model_registry.py",
+          "sha256": "5f56a35018ed81f4b167a3bfbe952a1aca29a65dcff269ab11675d8f9fe38cc9"
+        }
+      ],
+      "beat-sync-video": [
+        {
+          "filename": "skills/shared/scripts/beatsync.py",
+          "sha256": "c67509e4c43d2d1dfb1db7c35c05a138a0f4c2a61cbfc4e7a2b1d5f52459749b"
+        }
+      ],
+      "slideshow-video": [
+        {
+          "filename": "skills/shared/scripts/slideshow.py",
+          "sha256": "9cd0703150b9b13ac74db45bad6b08b03c996cd50b2d8233aa69dc54666efe07"
+        }
+      ],
+      "green-screen": [
+        {
+          "filename": "skills/shared/scripts/chromakey.py",
+          "sha256": "6239c40c7f500fe9589129e1e7564136682d6aff61b1dfb93f78075a3109313f"
+        }
+      ],
+      "video-intro-outro": [
+        {
+          "filename": "skills/shared/scripts/intro_outro.py",
+          "sha256": "1e559e2b67a65fc0f117d82084eed5229d34ab978d067a1eab714c52ff0b44b3"
+        }
+      ],
+      "video-reframe": [
+        {
+          "filename": "skills/shared/scripts/reframe.py",
+          "sha256": "4808ca8bf674c76928d8c9e1566e61e921fae807d4b5b824ec21b9129663232d"
+        }
+      ],
+      "video-highlights": [
+        {
+          "filename": "skills/shared/scripts/highlight_cut.py",
+          "sha256": "280373d10b84db1afe2abd0ddfb6e716fc9da357f499c126b0359b5a0389853b"
+        },
+        {
+          "filename": "skills/shared/scripts/reframe.py",
+          "sha256": "4808ca8bf674c76928d8c9e1566e61e921fae807d4b5b824ec21b9129663232d"
+        }
+      ],
+      "auto-subtitle": [
+        {
+          "filename": "skills/shared/scripts/asr.py",
+          "sha256": "f9dddbeae9a148baf5abd8c3e5a0e8bb920f05581b6eee66d77d00b5c0522d2f"
+        },
+        {
+          "filename": "skills/shared/scripts/video_ops.py",
+          "sha256": "aa67f3f221b719e665ae318c46e265ce9d107be7ee565293b86a2554894fae26"
+        }
+      ],
+      "subtitle-translate": [
+        {
+          "filename": "skills/shared/scripts/subtitle_ops.py",
+          "sha256": "d190eabc5b21aec49d96584bd42126259b0fb92fc3c491fd32d3364ad98e8203"
+        }
+      ],
+      "video-chapters": [
+        {
+          "filename": "skills/shared/scripts/asr.py",
+          "sha256": "f9dddbeae9a148baf5abd8c3e5a0e8bb920f05581b6eee66d77d00b5c0522d2f"
+        }
+      ],
+      "multi-voice-dubbing": [
+        {
+          "filename": "skills/shared/scripts/multivoice.py",
+          "sha256": "3f995902695573a6c2d2550c277112b0aa5063466d48f34953fec1d4da7223d1"
+        },
+        {
+          "filename": "skills/shared/scripts/tts.py",
+          "sha256": "8f55b95a3b1f125960766f0dc9cbcf07d46c67856a2fb02bfd6245e218e88cbd"
+        },
+        {
+          "filename": "skills/shared/scripts/voice_clone.py",
+          "sha256": "02f90564f12ea9509949326ed3faa247d665e0ca16233f945ab454df03f397f3"
+        },
+        {
+          "filename": "skills/shared/scripts/model_registry.py",
+          "sha256": "5f56a35018ed81f4b167a3bfbe952a1aca29a65dcff269ab11675d8f9fe38cc9"
+        },
+        {
+          "filename": "skills/shared/references/voice-casting.md",
+          "sha256": "8be7dce135669344e8b784301a2b39aeffe6b9dd446daecc2556d6c2752eb62d"
+        }
+      ],
+      "voice-clone": [
+        {
+          "filename": "skills/shared/scripts/voice_clone.py",
+          "sha256": "02f90564f12ea9509949326ed3faa247d665e0ca16233f945ab454df03f397f3"
+        },
+        {
+          "filename": "skills/shared/scripts/model_registry.py",
+          "sha256": "5f56a35018ed81f4b167a3bfbe952a1aca29a65dcff269ab11675d8f9fe38cc9"
+        }
+      ],
+      "video-script": [
+        {
+          "filename": "references/retention-scripting-guide.md",
+          "sha256": "94c1d001abe8818f9749d6be5b2050744c0eec15cdb4c3c428a221d6c1d4b558"
+        }
+      ],
+      "auto-short-video": [
+        {
+          "filename": "skills/video-script/SKILL.md",
+          "sha256": "3b06a2078a62ff2b2e329d540afbe914390b6e9b042afbc0b3336baecfcc71d7"
+        },
+        {
+          "filename": "skills/video-script/references/retention-scripting-guide.md",
+          "sha256": "94c1d001abe8818f9749d6be5b2050744c0eec15cdb4c3c428a221d6c1d4b558"
+        },
+        {
+          "filename": "skills/ai-image-gen/SKILL.md",
+          "sha256": "707bdfae68d1d6ed0978e6f8257c082f85adb51839173881b56c1dbaf308810b"
+        },
+        {
+          "filename": "skills/ai-video-gen/SKILL.md",
+          "sha256": "a0922e47099430022ca9c6376379281714bf330a9388908dad8977a94cbaa6f7"
+        },
+        {
+          "filename": "skills/tts-voiceover/SKILL.md",
+          "sha256": "94887d59a022cf4065027a592ddec716d70bbc8bbddbbec7a86620623856fc1e"
+        },
+        {
+          "filename": "skills/tts-voiceover/EASEL-META.md",
+          "sha256": "f460a08f078bc77b17398e2d0ff6e31bc6f392736dc01f21b5e59f34636fc559"
+        },
+        {
+          "filename": "skills/auto-subtitle/SKILL.md",
+          "sha256": "e718686f62effe30740d500f587fd950eea11ecaedb025288e54dce55d1c348f"
+        },
+        {
+          "filename": "skills/ai-music/SKILL.md",
+          "sha256": "8d0968aeaa3fcf836a2b48895d3c0d0c0b1ac6ac9420ee293e4f264d9f52e571"
+        },
+        {
+          "filename": "skills/ai-music/EASEL-META.md",
+          "sha256": "c3504e928029e2467c24b76c0998ab7e76bdc02b5fddec3345075f8cfa649b52"
+        },
+        {
+          "filename": "skills/card-quote/SKILL.md",
+          "sha256": "0d251a308c285a611c8f0cae567d4b0a40ed7a8e2337570351703df176e76cde"
+        },
+        {
+          "filename": "skills/card-design/EASEL-META.md",
+          "sha256": "6935e57d6f70300f7acc4298cbd6682af77cf34127fe41f8b2206645530021f4"
+        },
+        {
+          "filename": "skills/card-design/SKILL.md",
+          "sha256": "d6a15e78dcdec135549e6985e69298e202bf9390f4aaf80bf7e6cdfd3aa5bf4d"
+        },
+        {
+          "filename": "skills/card-design/references/anti-ai-slop.md",
+          "sha256": "1f7812a50a87d3cf440b76d894e66eae48da6de7c6543a174a3fe5db1e1d60ba"
+        },
+        {
+          "filename": "skills/card-design/references/card-recipes.md",
+          "sha256": "d999552eca32f12fe7d9093bcbf94fa6a261d7b3923fcb79d783cb3708015747"
+        },
+        {
+          "filename": "skills/card-design/references/layout-laws.md",
+          "sha256": "3e17ce36fa072c4d67df9f784eecf2f65064f34f414f50cf4c7bb2a96ac6cec9"
+        },
+        {
+          "filename": "skills/card-design/references/palettes.md",
+          "sha256": "9669cb74ab5d3cb7e769dde67329bf0b6fec7505d0fb4082c7863564feb350a6"
+        },
+        {
+          "filename": "skills/card-design/references/styles.md",
+          "sha256": "54f5c037f4d008fe8eea95bd99bf78c0ea5b7cf33510f515a2e3385647c6469c"
+        },
+        {
+          "filename": "skills/card-design/references/typography.md",
+          "sha256": "b6bfa2650ee4bda18e70d43be5f1935785099b8f18721eefb7ed17717f25ba1b"
+        },
+        {
+          "filename": "skills/card-quote/EASEL-META.md",
+          "sha256": "bf2cbaaacc3cd2152ac0cabb6a4471f2569421bdbbc17f159a601cfa577be8be"
+        },
+        {
+          "filename": "skills/card-quote/example.md",
+          "sha256": "b0050e4b74eb94849db705418e630c41f5d259d1ca03002677cff94644ed9b10"
+        },
+        {
+          "filename": "skills/card-xiaohongshu/SKILL.md",
+          "sha256": "331d17f7f2aa0e8b2878266399b3e605938ec98d2070afcf38a246167fee27d3"
+        },
+        {
+          "filename": "skills/card-xiaohongshu/EASEL-META.md",
+          "sha256": "6e93969e1bb348053781a94f2f66db8cd7a512555c8d5f9300c9e4894714eeb5"
+        },
+        {
+          "filename": "skills/card-xiaohongshu/example.md",
+          "sha256": "cdb8a511a5f45f1804834fd9ad799513b7ff5442eea1af62a6a2fbf445381a70"
+        },
+        {
+          "filename": "skills/poster-hero/SKILL.md",
+          "sha256": "2607fbbccbb06a9df8b48666c7192bcc09cff9866ac0e7346b79e7f3c6e6ffa0"
+        },
+        {
+          "filename": "skills/poster-hero/EASEL-META.md",
+          "sha256": "e87029ad918501ae325c8daa0d4a52633219239c73cddbfad95efb961edebfeb"
+        },
+        {
+          "filename": "skills/video-strategy/references/ai-video-prompting.md",
+          "sha256": "210eaecc05367aacbaf35660ed7352809e31fb326123d0cfd6ab03c09681d13e"
+        }
+      ],
+      "ai-video-gen": [
+        {
+          "filename": "skills/video-strategy/references/ai-video-prompting.md",
+          "sha256": "210eaecc05367aacbaf35660ed7352809e31fb326123d0cfd6ab03c09681d13e"
+        }
+      ],
+      "ai-image-gen": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "b71b59dda1bcb4b90e1e2cdbfa973c94f475f9dd5ca254deebb6bf6c855ca6b9"
+        }
+      ],
+      "video-strategy": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "a119a230e9465ef2a4be77e96eb66464c07393a04d9618f7caef99e7bdeb6493"
+        },
+        {
+          "filename": "references/ai-video-prompting.md",
+          "sha256": "210eaecc05367aacbaf35660ed7352809e31fb326123d0cfd6ab03c09681d13e"
+        },
+        {
+          "filename": "references/edit-anatomy.md",
+          "sha256": "ad802a1565dd56f920650c27f90e6ab979353253828ec19ce9d906d4ccf18e53"
+        }
+      ],
+      "skill-publish-checklist": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "3bff34b9fa9c1957e41dfdbabe027bf09dcb1d1f83e2240f8ab4545b16673adb"
+        }
+      ],
+      "skill-quality-gate": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "4f7baed04fb64a85dd74870296d39fb4c91c2d0e0fd6aaa33ff329d32f562a57"
+        },
+        {
+          "filename": "references/general-rules.md",
+          "sha256": "817f97d44ab4892892961ffece856739ea9d78a45904a625634df9e3d3bd888f"
+        },
+        {
+          "filename": "references/platform-bilibili.md",
+          "sha256": "3f3e5db1dd86d998732d0add15ff7915be4747e9cc806ceb122d7aaf57010727"
+        },
+        {
+          "filename": "references/platform-douyin.md",
+          "sha256": "9c914b728911a7a6749ec7a90f1d50a1c6403527aee0c0ea4abfea272514f96f"
+        },
+        {
+          "filename": "references/platform-xiaohongshu.md",
+          "sha256": "f70953b0a9e3bb37bfb46cd0d66e867b8e3c18b7a7ddd9fbab8d372b79c29f46"
+        },
+        {
+          "filename": "references/review-dimensions.md",
+          "sha256": "17c7df2b14f84d9b1329ba575508c18d6cfa428e38aa65629486de09fa1294f9"
+        },
+        {
+          "filename": "references/review-levels.md",
+          "sha256": "f09b53c41d82da319b7b3e26f818ff4bf7a4d06777d49cb036acce24f83ab803"
+        },
+        {
+          "filename": "references/rework-rules.md",
+          "sha256": "8c6de5af03bd15751ec34e2a629b9ba7aa39d30a5f6a9e10032412e57949a891"
+        }
+      ],
+      "skill-risk-scanner": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "1517bd0348366a764c0ae2a97f022d932c8ed8a19911b0f24576aa8aea4aa6f0"
+        },
+        {
+          "filename": "references/copyright-guide.md",
+          "sha256": "63b109709d7b9133147996663b1383524dfd243eb5fbfc29ba0b3bba57a50573"
+        },
+        {
+          "filename": "references/washing-patterns.md",
+          "sha256": "486d2c228f9323371d98c9fd9deb96b9497eab5776a17af2a9e34adf13792113"
+        }
+      ],
+      "batch-process": [
+        {
+          "filename": "skills/shared/scripts/batch_process.py",
+          "sha256": "002a89cb18497ef2e9c12702ecf0e48df295d069e898a76f6f93626fe4e2f403"
+        }
+      ],
+      "xhs-note-creator": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "b5d22c6fa21bf9d45e69da380c8eb837db3b9111e476a11219f68799dad54361"
+        },
+        {
+          "filename": "references/image-sourcing.md",
+          "sha256": "57d1c4712e57e0d2ca879899a58776d6c94a9097739a9fe153efc0cd49f1272a"
+        },
+        {
+          "filename": "references/material-intake.md",
+          "sha256": "df2cd7a33b1ffe7d4da0dcd9910c6a5ee8271362d64676367333d07bba488e30"
+        },
+        {
+          "filename": "references/meta-schema.md",
+          "sha256": "b4997f9f24baa1326ed2898f7b3a897417c9f2fc027b4ea2a688957818a153d4"
+        },
+        {
+          "filename": "references/output-spec.md",
+          "sha256": "e144968528d988c1073048ba6add3651c30549cf35a84a081634f56c415eecdf"
+        },
+        {
+          "filename": "references/reference-search.md",
+          "sha256": "9c86b4ab0d4675443b15d52e478fe266968c80b8bfb29193c314cac958ff2146"
+        },
+        {
+          "filename": "references/xiaohongshu-viral-methodology.md",
+          "sha256": "efe368b3a3b4cf8406cf18b57e39aa29cb71f034c3ab7ce91c4565b02b4145a0"
+        },
+        {
+          "filename": "scripts/analyze_material.py",
+          "sha256": "7f39adebda74396a716d5a41e205b7a707877238e8339a7d3ecf41bd85f5e9ec"
+        },
+        {
+          "filename": "scripts/collage_3x4.py",
+          "sha256": "7b2b3e91f7c0b272d97864ca08e26b2c1ef867ee59ed3fd859be03f23094e6d8"
+        },
+        {
+          "filename": "scripts/crop_watermark.py",
+          "sha256": "d520cf7fc28938fe89349ceb15a9b0ee97bbb529d9f081d3f62742252ca5bd46"
+        },
+        {
+          "filename": "scripts/normalize_slug.py",
+          "sha256": "49bcd0e28f57d4c6a4d3d2c95c895b9ec76a0ec9ca54b096bd23af9dd97d20ff"
+        },
+        {
+          "filename": "scripts/text_on_image.py",
+          "sha256": "a4c561520a3e5dea880a932d21728dee16ff374e0eebd28b66e1011732972157"
+        },
+        {
+          "filename": "scripts/validate_meta.py",
+          "sha256": "b9fc8d92401e9d9b7f23181470b8eb9838abb2ba22ba8aabbb26985c76868542"
+        },
+        {
+          "filename": "skills/card-design/EASEL-META.md",
+          "sha256": "6935e57d6f70300f7acc4298cbd6682af77cf34127fe41f8b2206645530021f4"
+        },
+        {
+          "filename": "skills/card-design/SKILL.md",
+          "sha256": "d6a15e78dcdec135549e6985e69298e202bf9390f4aaf80bf7e6cdfd3aa5bf4d"
+        },
+        {
+          "filename": "skills/card-design/references/anti-ai-slop.md",
+          "sha256": "1f7812a50a87d3cf440b76d894e66eae48da6de7c6543a174a3fe5db1e1d60ba"
+        },
+        {
+          "filename": "skills/card-design/references/card-recipes.md",
+          "sha256": "d999552eca32f12fe7d9093bcbf94fa6a261d7b3923fcb79d783cb3708015747"
+        },
+        {
+          "filename": "skills/card-design/references/layout-laws.md",
+          "sha256": "3e17ce36fa072c4d67df9f784eecf2f65064f34f414f50cf4c7bb2a96ac6cec9"
+        },
+        {
+          "filename": "skills/card-design/references/palettes.md",
+          "sha256": "9669cb74ab5d3cb7e769dde67329bf0b6fec7505d0fb4082c7863564feb350a6"
+        },
+        {
+          "filename": "skills/card-design/references/styles.md",
+          "sha256": "54f5c037f4d008fe8eea95bd99bf78c0ea5b7cf33510f515a2e3385647c6469c"
+        },
+        {
+          "filename": "skills/card-design/references/typography.md",
+          "sha256": "b6bfa2650ee4bda18e70d43be5f1935785099b8f18721eefb7ed17717f25ba1b"
+        },
+        {
+          "filename": "skills/card-design/scripts/card_audit.py",
+          "sha256": "7c80025120cfce0e41e1645717d0e56a961f858981aaf6f982332b231b524ccb"
+        },
+        {
+          "filename": "skills/shared/scripts/render_card.py",
+          "sha256": "fcc5d0d7a877bded9e056a8faea2ce487d35231de07f6b0407d22eec81eb83ac"
+        },
+        {
+          "filename": "skills/card-xiaohongshu/EASEL-META.md",
+          "sha256": "6e93969e1bb348053781a94f2f66db8cd7a512555c8d5f9300c9e4894714eeb5"
+        },
+        {
+          "filename": "skills/card-xiaohongshu/example.md",
+          "sha256": "cdb8a511a5f45f1804834fd9ad799513b7ff5442eea1af62a6a2fbf445381a70"
+        },
+        {
+          "filename": "skills/text-polisher/SKILL.md",
+          "sha256": "6576f47f0176d6d5f86fe176138bd7b36f956b84d3799174d35abeae15b72fcb"
+        },
+        {
+          "filename": "skills/text-polisher/references/zh-ai-markers.md",
+          "sha256": "be5df850e460e934e3714d3899fb4a03dca6c433861de47bd91d4deb1e5435c7"
+        },
+        {
+          "filename": "skills/text-polisher/references/phrases-to-remove.md",
+          "sha256": "4ca1b7e97123b5c67eff3dc97e5e977332e0b24021265c1553888a93ec33fa93"
+        },
+        {
+          "filename": "skills/text-polisher/references/structures-to-avoid.md",
+          "sha256": "13fa980180e760e7c190a609d63ea75a1dfbdb989cf250999c65d89a67d08d22"
+        },
+        {
+          "filename": "skills/shared/references/hook-title-formulas.md",
+          "sha256": "2ab48324ec63cfc5bab2b6b658bdc8855552bcd21a1d73d5b82c9f6ef45c74af"
+        }
+      ],
+      "skill-account-diagnosis": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "203b2717e9d2ff08627f3a1de5ba0067ecadb1da294783b3d69942881f791bcc"
+        },
+        {
+          "filename": "references/diagnosis-framework.md",
+          "sha256": "fd5f70de39541dab3790c014f700fb313abc1e32873d4cc33340b0fe283d9d41"
+        }
+      ],
+      "skill-audience-profiler": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "0416abdf4ba87365b914061df2e5471c302eb399f4ce2a7d9ba23aa394756624"
+        },
+        {
+          "filename": "references/profiling-frameworks.md",
+          "sha256": "ab2dfa4fe590db6e8bf0bcc519fb730fa39670e8729c723fc25c4930b5e7f523"
+        }
+      ],
+      "skill-campaign-planner": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "52a67f1f76c12e28a232089aaabb32a7f490af6fd9cdc0d1acc8c4c90f5011ed"
+        },
+        {
+          "filename": "references/campaign-frameworks.md",
+          "sha256": "71225861bb784dfc0bf5a9d6458b77c3f16e1e5a8727f8ef2b8c631ac68e368d"
+        }
+      ],
+      "skill-carousel-planner": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "97f07c6bb6afe3197a0be852771ef34712fa0bc1bd514b33ceb3302ea7ded1aa"
+        },
+        {
+          "filename": "references/format-specs.md",
+          "sha256": "3b6888e98f7c0ee3b5ca6985ca0f5411a129a036fa09e39bd4113ff0ae0a4c09"
+        },
+        {
+          "filename": "references/hook-library.md",
+          "sha256": "ab351f8f0f5d43861856192ea5fff1a175891eb95ae44873afdfbb90519e3551"
+        },
+        {
+          "filename": "references/scoring-system.md",
+          "sha256": "ace93a356f7ec6805ab9f98e7be28583394ddbce09f88867e255ffc190132802"
+        }
+      ],
+      "skill-collab-proposal": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "0b30caa48df0b1664bb79fad8c42d5191c9d3571dae3fb0e487447a8e2414e56"
+        },
+        {
+          "filename": "references/kol-pricing-guide.md",
+          "sha256": "db4fc32059c20108bd89afd558d53296c4bcd9f4c33534e6c1007b405ccb4590"
+        },
+        {
+          "filename": "references/proposal-templates.md",
+          "sha256": "67a958b73a100e5a6813fbdd71d73e22e3d00b40f76a41e8e8016ad2784c2e71"
+        }
+      ],
+      "skill-community-ops": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "d2fc1ef6d4e7f29ac99d9d064ccfbe142fcd78e3302efdf343914ca3bfc2b3e2"
+        },
+        {
+          "filename": "references/crisis-grading.md",
+          "sha256": "d390ade68ca7ce77c499a4f2015eac8e5cb0cf3c02271d6f1f83b33a01c60c55"
+        },
+        {
+          "filename": "references/platform-comment-ecology.md",
+          "sha256": "5bb21a8901d597ee6042a0334d7614ace05def6f873b9ecc9ec0c286c61a52db"
+        },
+        {
+          "filename": "references/reply-playbook.md",
+          "sha256": "a07db83d794bbbc710eb7cbe9727aaae1038c2b128ad41cbe2ca3ba1455621e0"
+        },
+        {
+          "filename": "references/topic-mining.md",
+          "sha256": "9bd3645878a50cc80f165c8610b29cb126c0becdbf55d74d6c3557c0b0155dbc"
+        }
+      ],
+      "skill-competitor-analysis": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "b17e9935219027f25d55492c5dd4371611faf5a9003f587d03659a35f14e711c"
+        },
+        {
+          "filename": "references/analysis-templates.md",
+          "sha256": "dddbf9ee82f9c7ff7779835ed9b918a2ab568a7fed68890318c0846eab52856c"
+        },
+        {
+          "filename": "references/data-collection.md",
+          "sha256": "6fd9031c651819fc65e418acddab8aa7c0af9e4cd566cfa3fbe51b526ffa3929"
+        },
+        {
+          "filename": "references/viral-patterns.md",
+          "sha256": "316900b418eeee2128a5eb5a61b458996dedbf3c7157f01995bb3e155af5a2b8"
+        },
+        {
+          "filename": "skills/shared/hotlist-apis.md",
+          "sha256": "468cc3292c4dc0d2365f1945d58cb355fcef82dd5b607be01be3c96ee6006b7f"
+        }
+      ],
+      "skill-content-calendar": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "a10a610b546ceefc94de26cfa19cdae20fd0d1298895f57135e6108e8ca8b0fd"
+        },
+        {
+          "filename": "references/content-mix-guide.md",
+          "sha256": "7783a5e34498cf715e5188db3ae656c0a7ea9ffdc7defcaa81ea88a16097d76c"
+        },
+        {
+          "filename": "skills/shared/pillar-and-cadence.md",
+          "sha256": "64cc5bd57275607582a6ac611e8ef10145cc3c07e136ddc7964142bfe7855977"
+        },
+        {
+          "filename": "skills/shared/hotlist-apis.md",
+          "sha256": "468cc3292c4dc0d2365f1945d58cb355fcef82dd5b607be01be3c96ee6006b7f"
+        }
+      ],
+      "skill-content-gap-analysis": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "dfd51773d2651e894d951f39457c0eacd3df11bd6dad99a727cb929bcca351b3"
+        },
+        {
+          "filename": "references/demand-signals.md",
+          "sha256": "dc1dfda521bbae627f605feb27301c0954d9508ce48afff5775dc736802b3a8b"
+        },
+        {
+          "filename": "references/scoring-model.md",
+          "sha256": "f5a56c95b9c1829e71db47ad77fa885779868e517e2c0b11c2531bec5a643b8f"
+        },
+        {
+          "filename": "skills/shared/hotlist-apis.md",
+          "sha256": "468cc3292c4dc0d2365f1945d58cb355fcef82dd5b607be01be3c96ee6006b7f"
+        }
+      ],
+      "skill-content-matrix": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "aec55927c4c1e24602343e2befdfda1db50631bac30a041e8fef2ceb8921fee3"
+        },
+        {
+          "filename": "references/content-formats.md",
+          "sha256": "856221de7f5954e53c60e75ffa846755011503f37537350a38ebe513df27c35f"
+        },
+        {
+          "filename": "skills/shared/scoring-dimensions.md",
+          "sha256": "cd795151aa837b754e634a6df94030a7d1b02ed96047679a77e363923b0ac94a"
+        }
+      ],
+      "skill-content-repurposing": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "5de3dae6c9ae1c2b8774aeab7e6e6c9b5f8bf389d88c3df75f4687a9bb2245ec"
+        },
+        {
+          "filename": "references/conversion-recipes.md",
+          "sha256": "246fb126f3977b5e8fd5ea3f5e03ea46c7c90567efd307fc2204953df7b461e6"
+        },
+        {
+          "filename": "references/platform-specs.md",
+          "sha256": "ac98eea5a18b63573b2afbb346fd2db1667c7b0d74616c68e06b6e611843bf11"
+        }
+      ],
+      "skill-content-strategy": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "4463f6b338ed68db93482e425b510510dbdc26de856a674056aff061d69c8da0"
+        },
+        {
+          "filename": "references/strategy-frameworks.md",
+          "sha256": "2a73c6e74ea453b4c3ff503ba0fdca8a015c5e27bf7a6444bdbf2f1bb3d5d6f9"
+        },
+        {
+          "filename": "skills/shared/pillar-and-cadence.md",
+          "sha256": "64cc5bd57275607582a6ac611e8ef10145cc3c07e136ddc7964142bfe7855977"
+        }
+      ],
+      "skill-cross-platform-diff": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "94ff163f80972dc71c0394f759cfb3e1b7cb158ce7ab52768b21d325a6573f16"
+        },
+        {
+          "filename": "references/platform-traits.md",
+          "sha256": "69b8ac005bed561486a4f5ebf0ded2fadfdeefbd74485c55a4aa790d8a591a53"
+        }
+      ],
+      "skill-hook-generator": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "127e3be88709e0e8ce0c2dd69250de96868f2c0e8e4cece4fd2c63b5af2351c5"
+        },
+        {
+          "filename": "references/hook-formulas.md",
+          "sha256": "e224b92477bc8426f9673c901c51388aad2b3e025a48617630c8901a98ca2cba"
+        }
+      ],
+      "skill-positioning-analysis": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "15a06c0c169ef6a6dcaf223e3fb717a4e1e7c2b187c7e3d7ad876aa21d4a7fd8"
+        },
+        {
+          "filename": "references/positioning-frameworks.md",
+          "sha256": "ac01cd12c6eac36054151f5c92a348fde55a8a0af35a54414e90a44533bdd5b9"
+        }
+      ],
+      "skill-seo-quality": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "44d5f86344a0baafb2fc3488959075648ccaa80f45ac95e28f948c6df56cf12a"
+        },
+        {
+          "filename": "references/platform-search.md",
+          "sha256": "f0f47d27fd2165e4555bf08b8c5ae9752f8fa545d160087741193e4fa6780437"
+        },
+        {
+          "filename": "references/web-blog-seo.md",
+          "sha256": "2944a4838818936e8abd751809c9cc0ceffdc590dad003463cc3777b1338270b"
+        }
+      ],
+      "skill-strategy-advisor": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "c37413e67b169b57b7c63bf3d18ec2fd5c0828c431747697fe8cc700cadfdcea"
+        },
+        {
+          "filename": "references/platform-benchmarks.md",
+          "sha256": "9c13945761786c1fb14eb318992236636059fea35e9f9f9d63b24a1d5083156b"
+        }
+      ],
+      "skill-topic-evaluator": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "085910f198cd39525852e04026e897f8f377f56dab3fdeef167800d5beab92c3"
+        },
+        {
+          "filename": "skills/shared/scoring-dimensions.md",
+          "sha256": "cd795151aa837b754e634a6df94030a7d1b02ed96047679a77e363923b0ac94a"
+        }
+      ],
+      "skill-persona-check": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "8c7cabefe03b3a78b0e201ec83646e9bb0bdcfff4181286e7c3eeaf33ecf1579"
+        }
+      ],
+      "skill-article-outline": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "984907b4a362a4479e664614495d3cb90b6ef6f842d9ad853bba3a73f00cd3c1"
+        }
+      ],
+      "roi-calculator": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "25fce1d6550ca7f766093d877c5fadaabbf4e5a8dd2168d2cd93f583b18969b8"
+        },
+        {
+          "filename": "references/benchmarks.md",
+          "sha256": "75f1d748d149486c7e1b41b25629982bae0dfe9028e930b538981b238058138a"
+        }
+      ],
+      "skill-post-scorer": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "3574fee074ac876ed38093aba8de9ba219a019588454ab5e116cd1a00869b1d8"
+        },
+        {
+          "filename": "references/fallback-benchmarks.md",
+          "sha256": "18d82709a5281d3db58407206ccfa6ae2c184755867e8f0d6d64f8e8385afda0"
+        },
+        {
+          "filename": "references/scoring-criteria.md",
+          "sha256": "4734ad7466ccbdc3a75f2158133b94afbca719b957581abea4755e39bbb59f4f"
+        }
+      ],
+      "skill-content-postmortem": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "c01e8fcde595dc91ae51eccae02337e75df930d9f4474a46fc669696add0eeda"
+        },
+        {
+          "filename": "references/postmortem-dimensions.md",
+          "sha256": "e3414b55adc7018cad391092b90bf3dc8b50c27e1f2b1551770d723f40349cc7"
+        }
+      ],
+      "skill-comment-insights": [],
+      "skill-social-performance-review": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "7389436a7d94698a48c5e1efd585052c71b1c5ec04c91b391101beb5ad1bb8e1"
+        },
+        {
+          "filename": "references/analysis-framework.md",
+          "sha256": "aa49e1cc1147e092653fbb36018b9c120372ada489dfc2bf64c4dbbbf47750cd"
+        },
+        {
+          "filename": "references/benchmarks.md",
+          "sha256": "b9012605d026ceb6a882307a82658746acf19e2d95be9defec853f9d6c688306"
+        },
+        {
+          "filename": "references/report-template.md",
+          "sha256": "86a9ab47cc37bc0e4bb06f28f756f408f2c0e247d48dbaab5d9fc8b9600d4aec"
+        }
+      ],
+      "skill-data-tracker": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "5a52b46ae10ddf9b12f2b6a902137460c06981c1362a88258942adb3b9ae44ee"
+        }
+      ],
+      "skill-publish-analytics": [
+        {
+          "filename": "EASEL-META.md",
+          "sha256": "f5957e7787387fa724d69c4759349213126b6d5e9477ba3c85ac6c95420728bd"
+        },
+        {
+          "filename": "references/follower-log-schema.md",
+          "sha256": "e0f30eade9efeaa74ffa910ee00adf39f40ed0c4bc9c5f5bcf38b6a7a12a505c"
+        }
+      ],
+      "style-transfer": [
+        {
+          "filename": "references/style-rules.md",
+          "sha256": "985a1362fda66649bf2cac37d0cad7e081aa1941d32f1998bf1ef1f9d57050dd"
+        }
+      ],
+      "template-library": [],
+      "asset-manager": [],
+      "skill-profile-builder": [
+        {
+          "filename": "skills/shared/profile-templates/README.md",
+          "sha256": "f3a39afe68111a0f311ac5232df6e7dc418dc9e973298163fd46510aaf2f909a"
+        },
+        {
+          "filename": "skills/shared/profile-templates/audience.md",
+          "sha256": "abdf18686b51935f751a1147265005673d7245420f47cd34858316def90765da"
+        },
+        {
+          "filename": "skills/shared/profile-templates/identity.md",
+          "sha256": "0305695ae563feadf579b6d4f374d987a9d71c62d13648474114878fbe35bf04"
+        },
+        {
+          "filename": "skills/shared/profile-templates/memory.md",
+          "sha256": "3b74fc96303f970b785755e698e33aec8b43b7a5016637f9edc7207980fdbc83"
+        },
+        {
+          "filename": "skills/shared/profile-templates/platforms.md",
+          "sha256": "6fd2c502ec4be9f0c6a9ceea43951422e7da782945c2a1d0393bea722a881bf6"
+        },
+        {
+          "filename": "skills/shared/profile-templates/preferences.md",
+          "sha256": "e4f5259fc847c2723ae58f065a9011da0420fa89ea4bc1963b0e6e413fb17e44"
+        },
+        {
+          "filename": "skills/shared/profile-templates/style.md",
+          "sha256": "dddd6b12a9029824382ef73a12565ebf47e7301d31a649d7a514e950c81fdd75"
+        },
+        {
+          "filename": "references/onboarding-questions.md",
+          "sha256": "c7820c4d4866543a39977ef9ab1f102a37dc9e97cdab13640fc5063a67d72a24"
+        },
+        {
+          "filename": "references/social-link-analysis.md",
+          "sha256": "0d210b20101bc17d0494756e05c3fb15b02975c8d4e5da5f62b553edc4794ea3"
+        }
+      ],
+      "skill-profile-manager": [
+        {
+          "filename": "skills/shared/profile-templates/README.md",
+          "sha256": "f3a39afe68111a0f311ac5232df6e7dc418dc9e973298163fd46510aaf2f909a"
+        },
+        {
+          "filename": "skills/shared/profile-templates/audience.md",
+          "sha256": "abdf18686b51935f751a1147265005673d7245420f47cd34858316def90765da"
+        },
+        {
+          "filename": "skills/shared/profile-templates/identity.md",
+          "sha256": "0305695ae563feadf579b6d4f374d987a9d71c62d13648474114878fbe35bf04"
+        },
+        {
+          "filename": "skills/shared/profile-templates/memory.md",
+          "sha256": "3b74fc96303f970b785755e698e33aec8b43b7a5016637f9edc7207980fdbc83"
+        },
+        {
+          "filename": "skills/shared/profile-templates/platforms.md",
+          "sha256": "6fd2c502ec4be9f0c6a9ceea43951422e7da782945c2a1d0393bea722a881bf6"
+        },
+        {
+          "filename": "skills/shared/profile-templates/preferences.md",
+          "sha256": "e4f5259fc847c2723ae58f065a9011da0420fa89ea4bc1963b0e6e413fb17e44"
+        },
+        {
+          "filename": "skills/shared/profile-templates/style.md",
+          "sha256": "dddd6b12a9029824382ef73a12565ebf47e7301d31a649d7a514e950c81fdd75"
+        }
+      ],
+      "skill-brand-onboarding": [
+        {
+          "filename": "skills/shared/profile-templates/README.md",
+          "sha256": "f3a39afe68111a0f311ac5232df6e7dc418dc9e973298163fd46510aaf2f909a"
+        },
+        {
+          "filename": "skills/shared/profile-templates/audience.md",
+          "sha256": "abdf18686b51935f751a1147265005673d7245420f47cd34858316def90765da"
+        },
+        {
+          "filename": "skills/shared/profile-templates/identity.md",
+          "sha256": "0305695ae563feadf579b6d4f374d987a9d71c62d13648474114878fbe35bf04"
+        },
+        {
+          "filename": "skills/shared/profile-templates/memory.md",
+          "sha256": "3b74fc96303f970b785755e698e33aec8b43b7a5016637f9edc7207980fdbc83"
+        },
+        {
+          "filename": "skills/shared/profile-templates/platforms.md",
+          "sha256": "6fd2c502ec4be9f0c6a9ceea43951422e7da782945c2a1d0393bea722a881bf6"
+        },
+        {
+          "filename": "skills/shared/profile-templates/preferences.md",
+          "sha256": "e4f5259fc847c2723ae58f065a9011da0420fa89ea4bc1963b0e6e413fb17e44"
+        },
+        {
+          "filename": "skills/shared/profile-templates/style.md",
+          "sha256": "dddd6b12a9029824382ef73a12565ebf47e7301d31a649d7a514e950c81fdd75"
+        },
+        {
+          "filename": "references/profile-templates.md",
+          "sha256": "075034fe617fb584a909540ce9320c1f29b048cead5be743f2460be7644294cb"
+        }
+      ],
+      "skill-event-calendar": [
+        {
+          "sha256": "d4e2b059b4eb735b20b6a2f88656c4b3657632f8a20e6fd4a77b9c5a7267cff1",
+          "filename": "scripts/lunar.py"
+        },
+        {
+          "sha256": "f18e4310417e5e05e0fe51ee107b80a3b033fb1c4b8fd6bad6e3536e3bf29b3b",
+          "filename": "references/events-china.md"
+        }
+      ],
+      "skill-content-calendar-log": [
+        {
+          "sha256": "d4e2b059b4eb735b20b6a2f88656c4b3657632f8a20e6fd4a77b9c5a7267cff1",
+          "filename": "skills/skill-event-calendar/scripts/lunar.py"
+        }
+      ],
+      "skill-publish-log": [
+        {
+          "sha256": "a0b44936d3c69db92c369d963fb30d7b1f45cd357f45a6a50e829faf7143efb6",
+          "filename": "scripts/log.py"
+        },
+        {
+          "sha256": "2bc184bfa59ff40aaf9f5e704915662f43714c27330ad0157a2b9626fee9abda",
+          "filename": "skills/shared/scripts/social_stats.py"
+        }
+      ],
+      "skill-rss-aggregator": [
+        {
+          "filename": "vendor/rss_digest.py",
+          "sha256": "9639b6a454678c9297ffe292f9ef741cfb5ffde06f18498133372a1b20af4555"
+        }
+      ],
+      "skill-news-intelligence": [
+        {
+          "filename": "vendor/news/fetch_news.py",
+          "sha256": "b4b38208c96ef0f4ab267782b235791fc5189836963bec8851c71f87e879180d"
+        },
+        {
+          "filename": "vendor/news/daily_briefing.py",
+          "sha256": "26dc917108ea1db24e443b76b20560cf8ab1bfc985c706421d033c7d4a5d5b25"
+        },
+        {
+          "filename": "vendor/news/rss_parser.py",
+          "sha256": "80f7a89cb686d7e63a3eac1c1fc7c1d05be716520c44b9f2fd43d9a4e13829b3"
+        }
+      ],
+      "skill-trending-topics": [
+        {
+          "filename": "skills/shared/hotlist-apis.md",
+          "sha256": "468cc3292c4dc0d2365f1945d58cb355fcef82dd5b607be01be3c96ee6006b7f"
+        }
+      ],
+      "skill-trend-rider": [],
+      "skill-ugc-discovery": [],
+      "skill-algorithm-updates": [
+        {
+          "filename": "references/algorithm-vocabulary.md",
+          "sha256": "dbf8f271f703c991bba1bf8e778af9ffb5df0438feb54db7d892b8537f137999"
+        },
+        {
+          "filename": "references/platform-sources.md",
+          "sha256": "19ea552aff8cefcfd6f23c0939fd51958a54d14e2823ee5f61062466589c58df"
+        }
+      ]
+    },
+    "scope": "original text-polisher/post-formatter references, text-condenser, doc-convert and mindmap; shared definitions and script owners reused; other skills remain catalogue-only"
+  },
+  "service_catalogue": {
+    "manifest": "modules/vendor/service-catalogue.json",
+    "sourceHashes": {
+      "web/app.py": "89fe15db82b04d5bd9bba28018e2fd1913302293aadf3852fdab81f62e3ea965",
+      "model_registry.py": "5f56a35018ed81f4b167a3bfbe952a1aca29a65dcff269ab11675d8f9fe38cc9",
+      "skills/openclaw/skill-wechat-publisher/scripts/config.py": "4457cfb24632eeff2c3ab8db9c979e4679833e20982c0feb9cde6092bc019f6f"
+    },
+    "scope": "public media provider and WeChat account field metadata only; no runtime environment or credentials imported",
+    "predicates": "modules/vendor/service_predicates.py",
+    "predicateSha256": "6b7be06ad5080daa6e477a1f61c1c470e28b884743417fb06cacdbbe43f0cfac",
+    "predicateFunctionChanges": []
+  },
+  "planning_modules": [
+    {
+      "source_file": "skills/shared/scripts/calendar_ops.py",
+      "vendored_file": "modules/vendor/calendar_ops.py",
+      "source_sha256": "edf4fe0b3c49bd760abd05f92c7038f9e88524eb3bff633fdb6f625b29c0188b",
+      "source_basis": "local working tree; hash is authoritative",
+      "adapter": "modules/content_planning.py",
+      "source_changes": []
+    },
+    {
+      "source_file": "web/app.py",
+      "source_sha256": "89fe15db82b04d5bd9bba28018e2fd1913302293aadf3852fdab81f62e3ea965",
+      "vendored_file": "modules/vendor/planning_routes.py",
+      "source_changes": [
+        "Extract eight original async CRUD function bodies without HTTP decorators; factory injects existing workspace reads/writes and maps not-found errors to CLI ValueError."
+      ],
+      "functions": {
+        "api_schedule_list": "02f1fa008f8a0bfad2807be4a406d49c99c4b4d19eddf197f47f5c1bfc0b2209",
+        "api_schedule_create": "7bf81e8ac91d24af7e6c4a7ab4e346f38b04e416e50266e5fa2d77ba368e20d8",
+        "api_schedule_update": "55399071d4b4ab43097279be7a2ec13187ecdc2252fe00e807946b0332c3de32",
+        "api_schedule_delete": "d643dd882356a424bc01e94d63511c37e858bcc663305e65361cda0c6e7fce75",
+        "api_ideas_list": "bfde1ad1166b5a7f6ea3c7205b4f0526a688734377a89b81dd62cee15f5830e5",
+        "api_ideas_create": "6de627e183b7768160b57f5e51c94ebf27dab1997ba8b6dec0f2cdb2aa8fa205",
+        "api_ideas_update": "4279ab5fcb62d4af48367c86c6de814465661f612a1528f2883b3f4fc0c19948",
+        "api_ideas_delete": "be436a655ab34c58e1fa66f56daa32310904bcd1dd57addee09d2575641e0337"
+      },
+      "adapter": "modules/content_planning.py",
+      "constants": {
+        "SCHEDULE_STATUSES": "71d03945ababa2c9a1ea51415afc95167f7a051a27b885d1731220f9924d9b2d",
+        "SCHEDULE_KINDS": "f8bbc49c4c1b12658f2e557933816eca4ec6b5078e18f5536c0968ced3bbdd21",
+        "IDEA_STATUSES": "84c88048f19a0cf0aa67934f7c4feac42e3a55ea3c039b6f2d7ec7a72a8e798c"
+      }
+    }
+  ],
+  "trends_modules": {
+    "source_file": "web/app.py",
+    "source_sha256": "89fe15db82b04d5bd9bba28018e2fd1913302293aadf3852fdab81f62e3ea965",
+    "vendored_file": "modules/vendor/trends.py",
+    "source_basis": "local working tree; hash is authoritative",
+    "definitions": {
+      "TREND_SOURCES": "9782d3bcd1c4925e9fceff5c8f42077334b6d7fe6444c3ec176f6b1f2e8cdc9c",
+      "TREND_LABELS": "dd9f29df030f2a540b612b6d972830d544afca11d94649acdd5d86b71bb55a99",
+      "_http_get_json": "6ee941ffc5b6af39eeb8e4434a0eaa728e3158d9701674b63bcd55ef75338249",
+      "_parse_hot": "0db5e73bfebd8616e627ba5e51020a7a0a902d6724bf79dd6e1c94a5476c47ff"
+    },
+    "source_changes": [
+      "Extract original six provider definitions, labels, JSON transport and hot-list parser unchanged.",
+      "Adapt api_trends cache to existing workspace-private ContentPaths owner across CLI processes; preserve five-minute TTL, primary/backup order, stale fallback and result limit.",
+      "Fetch platform groups concurrently to fit existing 30-second host boundary; attach actual source, retrieval timestamp and explicit cache/unavailable status."
+    ],
+    "adapter": "modules/content_trends.py"
+  },
+  "rss_modules": {
+    "source_file": "skills/openclaw/skill-rss-aggregator/scripts/rss_digest.py",
+    "source_sha256": "9639b6a454678c9297ffe292f9ef741cfb5ffde06f18498133372a1b20af4555",
+    "vendored_file": "modules/vendor/rss_digest.py",
+    "source_basis": "local working tree; hash is authoritative",
+    "source_changes": [],
+    "adapter": "modules/content_rss.py",
+    "adapter_changes": [
+      "Keep original RSS/Atom parser, date/keyword filters, URL deduplication, sort and JSON/Markdown rendering unchanged.",
+      "Request-scoped transport preloads explicitly selected HTTP(S) feeds concurrently within the existing execution process; verify TLS, bound each response and report failures.",
+      "Store subscription settings and the latest digest under existing ContentPaths; selected items reuse original idea CRUD and native planning task."
+    ]
+  },
+  "news_modules": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/skill-news-intelligence/scripts/rss_parser.py",
+        "source_sha256": "80f7a89cb686d7e63a3eac1c1fc7c1d05be716520c44b9f2fd43d9a4e13829b3",
+        "vendored_file": "modules/vendor/news/rss_parser.py",
+        "source_changes": [],
+        "definitions": {
+          "clean_text": "e9526d400c9bc23345e5674e0b2046311e5153af98cbc45c26db2170d3189fab",
+          "parse_rss_content": "c9425b8dbe93877f80fa5e2bfed09e8b017a808a2011de5f55c5bb4076b0af0c",
+          "fetch_rss_feed": "79ad101e301c48c70d923f6e136948feb640d3c30838816f0579102b34ac8b75"
+        }
+      },
+      {
+        "source_file": "skills/openclaw/skill-news-intelligence/scripts/fetch_news.py",
+        "source_sha256": "b83a39b3c53bf8b0eef17becf536f0221fe1bc95cf16f5826f3b5b82f04d7282",
+        "vendored_file": "modules/vendor/news/fetch_news.py",
+        "source_changes": [
+          "Resolve vendored sibling import: from rss_parser import -> from .rss_parser import"
+        ],
+        "definitions": {
+          "filter_by_hours": "d5a0a90f2e000183628d449661158a62f6ec19390add6b0b76e9239d9e98262d",
+          "filter_items": "b1c9a941ccea5b57f97f4d6b7caa54a5e26fdba60ce1ae420e89c8c034afee13",
+          "fetch_url_content": "7fa468da74c4216be311d2bcf4bb6de7c07f4185adc3e7d9b6b529bc0265bc26",
+          "enrich_items_with_content": "c6318b39d47a574a545a2cf721e2dec808a426bc562d27c803a2927afa0d35a7",
+          "fetch_36kr": "e8050e23dfefd6f70fb1ad0a0bf70f6f26b818ff9de6c2aa0fafccd36f416cbb",
+          "fetch_wallstreetcn": "221abbe6702e5c58011025fb79aa7b45b8550b9eee919305d9db752ad1cb1d17",
+          "fetch_tencent": "02475c6e1d16037312f0abf3198e034cdc063cfbb07b9678ac65f24482d057a5",
+          "create_single_rss_fetcher": "856326369e353ff3e558cd34ca65abcaf5f5750e077f7d0e3c993e3d43e40b81",
+          "save_report": "4c172ab8150e0cc77331f11652e378add9891eacf50085b12d17bc7442f37aca",
+          "build_sources_map": "194b0fe1beeb42b6a50de3110f2f6c770a9b59c93fc1119351004141098efe5a",
+          "source_domain": "243357d8e397f0a671921adea87a04990af93c28202cfe9e2acb377695cbc1cb",
+          "main": "c360d2da0fbf914f9f23994b26397452b28d32063edcc109c9d9ab8e62cf94dd"
+        }
+      },
+      {
+        "source_file": "skills/openclaw/skill-news-intelligence/scripts/daily_briefing.py",
+        "source_sha256": "bca2263c2fc951da80d8f434619886bda7726298f337271d890374fe920ef88c",
+        "vendored_file": "modules/vendor/news/daily_briefing.py",
+        "source_changes": [
+          "Resolve vendored sibling import: from fetch_news import -> from .fetch_news import"
+        ],
+        "definitions": {
+          "_rss": "167c54c63d92bc7a0205f118b08b96d0173acef5fd03f8ff9b5577d795a5ec63",
+          "fetch_section": "cef73bf91052e22b894aefccdec64059032ddb4aa217e404f0e5ed8a88c26a54",
+          "save_individual_sources": "1a84e8850fd0b25326c5c9aa617c06020a963faf6efb768451b1e5e640a8ad92",
+          "main": "11aa8b8f258cd6d3242cc9c96a17a260ad897fed0fd08a304bf43d580acb3cef"
+        }
+      }
+    ],
+    "adapter": "modules/content_news.py",
+    "adapter_changes": [
+      "Request-scoped namespaces preserve original source functions, Smart Fill and five daily briefing profiles; explicit no-save capture uses existing ContentPaths owner.",
+      "Verified TLS and bounded response transport replaces insecure legacy RSS verify=False, caches per query and keeps original parser/filter/source data.",
+      "Headline collection and selected body enrichment use separate existing CLI calls within the original host deadline; no new scheduler, execution or Agent owner."
+    ]
+  },
+  "wordcount_module": {
+    "source_file": "skills/shared/scripts/wordcount.py",
+    "source_sha256": "67a5be020d330dd32479907cad8de14b728fd9418b557fd64c5638799c92da0d",
+    "vendored_file": "modules/vendor/wordcount.py",
+    "vendored_sha256": "67a5be020d330dd32479907cad8de14b728fd9418b557fd64c5638799c92da0d",
+    "adapter_changes": "none; count/check functions called by shared facade"
+  },
+  "document_converter": {
+    "source_file": "skills/shared/scripts/doc_convert.py",
+    "source_sha256": "2f5ec5866280a2e758ac6ebdcccbe66757027a8277b48245450b1e6b61867d0b",
+    "vendored_file": "modules/vendor/doc_convert.py",
+    "vendored_sha256": "da83d16f04f981c2d3d02c3dc483abc14828e8b1884413a20e8ad6c40ddaf980",
+    "changed_functions": ["_render"],
+    "adapter_changes": "Wait for fonts; reject incomplete/broken images before publishing. Other function ASTs, Markdown extensions, CSS, A4 geometry and DPR=2 remain original."
+  },
+  "mindmap_converter": {
+    "source_file": "skills/shared/scripts/mindmap.py",
+    "source_sha256": "ade411654af7224cd23b550fe5dcac4599d53db6ad6f1f7c348387566323cb2b",
+    "source_basis": "local working tree; hash is authoritative",
+    "vendored_file": "modules/vendor/mindmap.py",
+    "source_changes": [],
+    "adapter": "modules/content_mindmap.py",
+    "semantics": "Original markmap CDN HTML and optional actual DPR2 PNG; strict workspace facade, CSP and staged no-overwrite publication. Requested PNG failure is operation failure rather than HTML-only success."
+  },
+  "infographic_exporter": {
+    "sources": [
+      {
+        "source_file": "skills/openclaw/infographic/scripts/gif_chart.py",
+        "vendored_file": "modules/vendor/skills/infographic/scripts/gif_chart.py",
+        "source_sha256": "07ed04c386d37300941195fba691dd8434565088483de1e0c9e6933dd84d7d31",
+        "source_changes": []
+      },
+      {
+        "source_file": "skills/shared/scripts/output_paths.py",
+        "vendored_file": "modules/vendor/shared/scripts/output_paths.py",
+        "source_sha256": "00672d9b6129acae8c0e08764f6b6d5787f501326b077b396734e942bb197139",
+        "source_changes": []
+      },
+      {
+        "source_file": "skills/openclaw/infographic/references/antv-templates.md",
+        "vendored_file": "modules/vendor/skills/infographic/references/antv-templates.md",
+        "source_sha256": "4c5f357451dbda573ea9c46c0c27c29f271a61248438920bc82aaa3931cfa55e",
+        "source_changes": []
+      },
+      {
+        "source_file": "skills/openclaw/infographic/references/gif-charts.md",
+        "vendored_file": "modules/vendor/skills/infographic/references/gif-charts.md",
+        "source_sha256": "24af2e2fc5367dc68e2201300474687590e7e9b6318b4d425fcc931e1be6244c",
+        "source_changes": []
+      }
+    ],
+    "source_basis": "local working tree; file hashes authoritative",
+    "adapters": [
+      "modules/content_infographic.py",
+      "modules/content_infographic_static.py",
+      "modules/content_infographic_gif.py",
+      "modules/content_infographic_runner.py"
+    ],
+    "semantics": "Both original modes: responsive AntV CDN HTML with SVG export via original API, and byte-identical four-mode local GIF CLI. Same workspace content owner; staged no-overwrite publication; strict paths; explicit missing dependency failure. Original GIF holds RGB/palette frames in memory, bounded dimensions/fps/duration and 96M total frame pixels.",
+    "font_compatibility": "Original script retained byte-identical; adapter adds existing macOS STHeiti and Windows WINDIR font paths to original candidate list. Missing-glyph warnings fail the render instead of publishing boxes."
+  },
+  "copywriting_resources": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/copywriting/SKILL.md",
+        "vendored_file": "modules/vendor/skills/copywriting/SKILL.md",
+        "sha256": "603bd2e71cdf82535ff425808d4397641c038094861a1eb509c06916dc63496e",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/copywriting/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/copywriting/EASEL-META.md",
+        "sha256": "c3ef9933d2cb53da7549aa3464f2464d3e6f985503575e0a50e1e2597ea1d037",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/copywriting/references/copy-frameworks.md",
+        "vendored_file": "modules/vendor/skills/copywriting/references/copy-frameworks.md",
+        "sha256": "2ba2958487abbb9fe146b626212574ffb67d3df7997e6a1ad3e31073b91f9218",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/copywriting/references/natural-transitions.md",
+        "vendored_file": "modules/vendor/skills/copywriting/references/natural-transitions.md",
+        "sha256": "ee17c2960c06011d163183c4c6682608b20a2b4ef299573797af386c9260768a",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/copywriting/references/writing-style-rules.md",
+        "vendored_file": "modules/vendor/skills/copywriting/references/writing-style-rules.md",
+        "sha256": "24d132b2eca3257ce9ece07ea10cf270bd1e4d9feb763020ae7af57dd3c5813b",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/references/copy-frameworks.md",
+        "vendored_file": "modules/vendor/shared/references/copy-frameworks.md",
+        "sha256": "4c91441b07110e74eba1e1fd58ee04747459288dc6fbc2855a98866407c709e8",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/references/hook-title-formulas.md",
+        "vendored_file": "modules/vendor/shared/references/hook-title-formulas.md",
+        "sha256": "2ab48324ec63cfc5bab2b6b658bdc8855552bcd21a1d73d5b82c9f6ef45c74af",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/text-polisher/references/phrases-to-remove.md",
+        "vendored_file": "modules/vendor/skills/text-polisher/references/phrases-to-remove.md",
+        "sha256": "4ca1b7e97123b5c67eff3dc97e5e977332e0b24021265c1553888a93ec33fa93",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/text-polisher/references/structures-to-avoid.md",
+        "vendored_file": "modules/vendor/skills/text-polisher/references/structures-to-avoid.md",
+        "sha256": "13fa980180e760e7c190a609d63ea75a1dfbdb989cf250999c65d89a67d08d22",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/text-polisher/references/zh-ai-markers.md",
+        "vendored_file": "modules/vendor/skills/text-polisher/references/zh-ai-markers.md",
+        "sha256": "be5df850e460e934e3714d3899fb4a03dca6c433861de47bd91d4deb1e5435c7",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/wordcount.py",
+        "vendored_file": "modules/vendor/wordcount.py",
+        "sha256": "67a5be020d330dd32479907cad8de14b728fd9418b557fd64c5638799c92da0d",
+        "adapter_changes": "none"
+      }
+    ],
+    "owner": "skills.prepare with original task references; existing text.count/text.check",
+    "scope": "six original copy types; original text-polisher authority reused, no duplicate rules"
+  },
+  "social_content_resources": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/social-content/SKILL.md",
+        "vendored_file": "modules/vendor/skills/social-content/SKILL.md",
+        "sha256": "6daf1c20b2c68d6637e4e4d9a6f5eb6c5ee01a53fc3d2b9c426197d1be2661f5",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/social-content/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/social-content/EASEL-META.md",
+        "sha256": "9294584b4d7340c26fefd3f3a3ae1c4f777452e0b07f6bd5ce06160bf9b786bc",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/social-content/references/platform-specs.md",
+        "vendored_file": "modules/vendor/skills/social-content/references/platform-specs.md",
+        "sha256": "f9ab5e99acfdca30126e316298f1196130c618d2a1829ce88fb0fac0b43ad5f6",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/social-content/references/content-formats.md",
+        "vendored_file": "modules/vendor/skills/social-content/references/content-formats.md",
+        "sha256": "aa428c0998882db906128b431a94cb9c68ae6da215a50fb451a0e49eac0886e7",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/social-content/references/hashtag-strategy.md",
+        "vendored_file": "modules/vendor/skills/social-content/references/hashtag-strategy.md",
+        "sha256": "96883c9b87fbc0eae62932938420ea7c6f2a8de38e93bd0a1a8f096ae8c1866f",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/references/hook-title-formulas.md",
+        "vendored_file": "modules/vendor/shared/references/hook-title-formulas.md",
+        "sha256": "2ab48324ec63cfc5bab2b6b658bdc8855552bcd21a1d73d5b82c9f6ef45c74af",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/text-polisher/references/phrases-to-remove.md",
+        "vendored_file": "modules/vendor/skills/text-polisher/references/phrases-to-remove.md",
+        "sha256": "4ca1b7e97123b5c67eff3dc97e5e977332e0b24021265c1553888a93ec33fa93",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/text-polisher/references/structures-to-avoid.md",
+        "vendored_file": "modules/vendor/skills/text-polisher/references/structures-to-avoid.md",
+        "sha256": "13fa980180e760e7c190a609d63ea75a1dfbdb989cf250999c65d89a67d08d22",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/text-polisher/references/zh-ai-markers.md",
+        "vendored_file": "modules/vendor/skills/text-polisher/references/zh-ai-markers.md",
+        "sha256": "be5df850e460e934e3714d3899fb4a03dca6c433861de47bd91d4deb1e5435c7",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/wordcount.py",
+        "vendored_file": "modules/vendor/wordcount.py",
+        "sha256": "67a5be020d330dd32479907cad8de14b728fd9418b557fd64c5638799c92da0d",
+        "adapter_changes": "none"
+      }
+    ],
+    "owner": "skills.prepare and existing text.count/text.check",
+    "scope": "Six domestic platforms and X/LinkedIn fallback, original profile/format/tag/quality rules"
+  },
+  "audio_editing_resources": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/audio-editing/SKILL.md",
+        "vendored_file": "modules/vendor/skills/audio-editing/SKILL.md",
+        "sha256": "96869103fe5d1835d79a7a43c49ccecc3c419dbe3473399e3b11c729161a12fa",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/audio-editing/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/audio-editing/EASEL-META.md",
+        "sha256": "750174158a964369a204daf1ef1955ebdf86872d7d362ec9fde052a8a0deb26e",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/audio_ops.py",
+        "vendored_file": "modules/vendor/shared/scripts/audio_ops.py",
+        "sha256": "39d471309044f6356ff85201b890dd75f56e61d817db8f55f54709b140474a78",
+        "adapter_changes": "none"
+      }
+    ],
+    "owner": "existing content JSON CLI audio.run",
+    "scope": "Unchanged audio_ops.py, all nine original modes",
+    "adapter": "Workspace/parameter/publish boundary; AAC Tier2 (including missing-model Tier3 fallback) pads the unchanged original filter chain then trims to original audio duration after observed FFmpeg final-frame crash; preserves sample rate and encoded video stream."
+  },
+  "audio_mix_resources": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/audio-mix/SKILL.md",
+        "vendored_file": "modules/vendor/skills/audio-mix/SKILL.md",
+        "sha256": "f4a017f4c6ca0142144f9227f4e8e38f526eb0d1caae2ae34ff372f081baf03d",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/audio_mix.py",
+        "vendored_file": "modules/vendor/shared/scripts/audio_mix.py",
+        "sha256": "202c1c5aae521da4e27e921ef897bbcc59f9c52e98aaedbaedbdc0acd9132899",
+        "adapter_changes": "none"
+      }
+    ],
+    "owner": "existing content JSON CLI audio.mix",
+    "scope": "Original unchanged audio_mix.py; voice/BGM/SFX, loop/duck/volume/duration parameters",
+    "adapter": "Workspace and atomic publish boundaries. When voice is supplied and duration omitted, pass its measured duration to the original duration flag, honoring SKILL rule1 even if late SFX end later."
+  },
+  "video_editing_resources": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/video-editing/SKILL.md",
+        "vendored_file": "modules/vendor/skills/video-editing/SKILL.md",
+        "sha256": "7b9326f76186c853a9aec8d1e95dc52cca979c00bb750208bc7fcf1f5a72dd7a",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/video-editing/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/video-editing/EASEL-META.md",
+        "sha256": "42ae544ade643d41055462f99a2de2dc6f7f2c922bc712d91dc53e1d2f2b5a81",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/video_ops.py",
+        "vendored_file": "modules/vendor/shared/scripts/video_ops.py",
+        "sha256": "aa67f3f221b719e665ae318c46e265ce9d107be7ee565293b86a2554894fae26",
+        "adapter_changes": "none"
+      }
+    ],
+    "owner": "existing content CLI/video.run selected media adapter",
+    "scope": "Pristine video_ops.py; all twelve modes plus mute-cut alias",
+    "adapter": "Original parser and two-pass/filter pipeline, workspace inputs and atomic publication; cut absolute end maps to original duration=end-start after measured original3.017s instead of requested2s. GIF uses original palettegen full statistics after diff omitted the green scene in measured red/green sequence; reports compatibility explicitly."
+  },
+  "tts_voiceover_resources": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/tts-voiceover/SKILL.md",
+        "vendored_file": "modules/vendor/skills/tts-voiceover/SKILL.md",
+        "sha256": "94887d59a022cf4065027a592ddec716d70bbc8bbddbbec7a86620623856fc1e",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/tts-voiceover/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/tts-voiceover/EASEL-META.md",
+        "sha256": "f460a08f078bc77b17398e2d0ff6e31bc6f392736dc01f21b5e59f34636fc559",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/tts.py",
+        "vendored_file": "modules/vendor/shared/scripts/tts.py",
+        "sha256": "8f55b95a3b1f125960766f0dc9cbcf07d46c67856a2fb02bfd6245e218e88cbd",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/voice_clone.py",
+        "vendored_file": "modules/vendor/shared/scripts/voice_clone.py",
+        "sha256": "02f90564f12ea9509949326ed3faa247d665e0ca16233f945ab454df03f397f3",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/model_registry.py",
+        "vendored_file": "modules/vendor/shared/scripts/model_registry.py",
+        "sha256": "5f56a35018ed81f4b167a3bfbe952a1aca29a65dcff269ab11675d8f9fe38cc9",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/audio_ops.py",
+        "vendored_file": "modules/vendor/shared/scripts/audio_ops.py",
+        "sha256": "39d471309044f6356ff85201b890dd75f56e61d817db8f55f54709b140474a78",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/video_ops.py",
+        "vendored_file": "modules/vendor/shared/scripts/video_ops.py",
+        "sha256": "aa67f3f221b719e665ae318c46e265ce9d107be7ee565293b86a2554894fae26",
+        "adapter_changes": "none"
+      }
+    ],
+    "owner": "existing content CLI/tts.run selected installed media adapter",
+    "scope": "Original speak, voices and selftest; edge/closed/auto engine semantics retained with source voice_clone and model_registry dependencies",
+    "adapter": "Workspace text/auxiliary inputs, host-configured tools, staged atomic media and subtitle publication; credential values and proxy userinfo redacted in returned diagnostics/commands."
+  },
+  "audio_visualizer_resources": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/audio-visualizer/SKILL.md",
+        "vendored_file": "modules/vendor/skills/audio-visualizer/SKILL.md",
+        "sha256": "d8d007d2de8c43eb8dcbe842b50912917dcc8018204f9838ed9bed3ff1a71df7",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/audio_viz.py",
+        "vendored_file": "modules/vendor/shared/scripts/audio_viz.py",
+        "sha256": "2f804deb0e0c32a448f65055321f9ca1ea6841a3cf3851045ce29827a59fb6d1",
+        "adapter_changes": "none"
+      }
+    ],
+    "owner": "existing content CLI/audio.visualize selected installed media adapter",
+    "scope": "Original four visualizer modes, cover/background/title/colors/fonts and selftest; explicit confirmed size required",
+    "adapter": "Workspace audio/image/font inputs, installed configured video tools and optional host font, original graph generation, staged atomic video publication."
+  },
+  "audio_denoise_resources": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/audio-denoise/SKILL.md",
+        "vendored_file": "modules/vendor/skills/audio-denoise/SKILL.md",
+        "sha256": "97b79956fc00f9c3cd0058e5aa2af455c9ede144efe3d4270f61ab9d036078c2",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/audio-denoise/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/audio-denoise/EASEL-META.md",
+        "sha256": "e2a30654fb069bb3ccef5b786735fe191ed7a3bbf12caa8b7003bcf6f99d0336",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/audio_ops.py",
+        "vendored_file": "modules/vendor/shared/scripts/audio_ops.py",
+        "sha256": "39d471309044f6356ff85201b890dd75f56e61d817db8f55f54709b140474a78",
+        "adapter_changes": "none"
+      }
+    ],
+    "owner": "existing existing content audio execution/audio.denoise selected installed media adapter",
+    "scope": "Original three denoise tiers, truthful missing-model fallback, reports and video-stream copy",
+    "adapter": "Dedicated replaceable denoise facade delegates to existing original audio owner; configured installed tools, workspace model identity and atomic output; no model bundled."
+  },
+  "ai_music_resources": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/ai-music/SKILL.md",
+        "vendored_file": "modules/vendor/skills/ai-music/SKILL.md",
+        "sha256": "8d0968aeaa3fcf836a2b48895d3c0d0c0b1ac6ac9420ee293e4f264d9f52e571",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/ai-music/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/ai-music/EASEL-META.md",
+        "sha256": "c3504e928029e2467c24b76c0998ab7e76bdc02b5fddec3345075f8cfa649b52",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/ai_music.py",
+        "vendored_file": "modules/vendor/shared/scripts/ai_music.py",
+        "sha256": "3b72ba99049dfaed3d6937b2e4430d4ff99ecb14a3b7dcc584c271d933caf36b",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/audio_ops.py",
+        "vendored_file": "modules/vendor/shared/scripts/audio_ops.py",
+        "sha256": "39d471309044f6356ff85201b890dd75f56e61d817db8f55f54709b140474a78",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/video_ops.py",
+        "vendored_file": "modules/vendor/shared/scripts/video_ops.py",
+        "sha256": "aa67f3f221b719e665ae318c46e265ce9d107be7ee565293b86a2554894fae26",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/model_registry.py",
+        "vendored_file": "modules/vendor/shared/scripts/model_registry.py",
+        "sha256": "5f56a35018ed81f4b167a3bfbe952a1aca29a65dcff269ab11675d8f9fe38cc9",
+        "adapter_changes": "none"
+      }
+    ],
+    "owner": "existing content owner; music.run unavailable pending replacement provider",
+    "scope": "Pristine original AI music skill and postprocessing references retained for reading; Studio music generation and task preparation disabled after MiniMax retirement.",
+    "adapter": "Music entries reject with the shared unavailable reason before provider invocation. MiniMax network adapter and live workflow scenario removed; original untested DashScope/Suno protocols remain unaccepted."
+  },
+  "beat_sync_resources": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/beat-sync-video/SKILL.md",
+        "vendored_file": "modules/vendor/skills/beat-sync-video/SKILL.md",
+        "sha256": "5b2fcc29de48f1fd724e4d8dd39351d52fa0e062f39024241e18cc5327129a5f",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/beatsync.py",
+        "vendored_file": "modules/vendor/shared/scripts/beatsync.py",
+        "sha256": "c67509e4c43d2d1dfb1db7c35c05a138a0f4c2a61cbfc4e7a2b1d5f52459749b",
+        "adapter_changes": "none"
+      }
+    ],
+    "owner": "existing content execution/beatsync.run selected installed media adapter",
+    "scope": "Original beat detection, hard cuts, source looping, zoom/flash/none, directory sorting and max duration; explicit size; adapter fills observed missing leading interval, loops short videos, validates decodable material, substitutes GIF stream loop and supplies AVI missing PTS.",
+    "adapter": "Workspace-contained inputs, staged no-overwrite publication, actual configured tool commands/hash and detected beat/segment metadata."
+  },
+  "slideshow_resources": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/slideshow-video/SKILL.md",
+        "vendored_file": "modules/vendor/skills/slideshow-video/SKILL.md",
+        "sha256": "cdd931ee0124421e471018f16bd0b807072a839c823ef1e8601284118a57c921",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/slideshow.py",
+        "vendored_file": "modules/vendor/shared/scripts/slideshow.py",
+        "sha256": "9cd0703150b9b13ac74db45bad6b08b03c996cd50b2d8233aa69dc54666efe07",
+        "adapter_changes": "none"
+      }
+    ],
+    "owner": "existing content execution/slideshow.run selected installed media adapter",
+    "scope": "Original slideshow builds/selftest, Ken Burns, all declared transitions, directory sorting, per/transition limits, BGM loop/fade and captions; explicit size and decodable workspace material; adapter supports observed macOS font locations, GIF looping and literal UTF-8 caption textfile escaping.",
+    "adapter": "Workspace-contained inputs, staged no-overwrite publication, actual configured tool commands/hash and original rendering metadata."
+  },
+  "chromakey_resources": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/green-screen/SKILL.md",
+        "vendored_file": "modules/vendor/skills/green-screen/SKILL.md",
+        "sha256": "516f15c58eefa9e398ee972bd00b2f1e37cb9b5c5309bb427cbab3f47764d785",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/chromakey.py",
+        "vendored_file": "modules/vendor/shared/scripts/chromakey.py",
+        "sha256": "6239c40c7f500fe9589129e1e7564136682d6aff61b1dfb93f78075a3109313f",
+        "adapter_changes": "none"
+      }
+    ],
+    "owner": "existing content execution/chromakey.run selected installed media adapter",
+    "scope": "Original chromakey key/selftest, four explicit backgrounds, color/similarity/blend/blurSigma, background scale/loop and foreground audio; contained decodable inputs; observed green-only despill is adapted to actual green/blue screen channels, unsupported spill colors leave subject channels unchanged; generates observed missing AVI timestamps and aligns background frames to the actual foreground frame clock before looping/overlay.",
+    "adapter": "Workspace-contained inputs, staged no-overwrite publication, actual configured tool commands/hash and original rendering metadata."
+  },
+  "intro_outro_resources": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/video-intro-outro/SKILL.md",
+        "vendored_file": "modules/vendor/skills/video-intro-outro/SKILL.md",
+        "sha256": "6253014abf50f9ed0b23de0d88874e62c52e3304efe41682ece1fb146ac0cfd6",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/intro_outro.py",
+        "vendored_file": "modules/vendor/shared/scripts/intro_outro.py",
+        "sha256": "1e559e2b67a65fc0f117d82084eed5229d34ab978d067a1eab714c52ff0b44b3",
+        "adapter_changes": "none"
+      }
+    ],
+    "owner": "existing content execution/introoutro.run selected installed media adapter",
+    "scope": "Original card/attach/selftest;three backgrounds,title/subtitle/CTA/logo,seven transitions and original normalization/defaults.",
+    "adapter": "Workspace-contained decodable input, staged no-overwrite publication, actual host tool commands/hash and original reports; original font candidates followed by actual host fallback candidates; fixes observed image-background logo input index, literal UTF8 textfile/expansionnone, GIF loops and sub-0.2s adjacent transition overruns; existing Pillow validates explicitly selected font to reject observed Fontconfig fallback on invalid font files."
+  },
+  "reframe_resources": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/video-reframe/SKILL.md",
+        "vendored_file": "modules/vendor/skills/video-reframe/SKILL.md",
+        "sha256": "1d25307796b9b7b849aa0374d814c25d7c540e31ac45602fe587c13163d4cf33",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/reframe.py",
+        "vendored_file": "modules/vendor/shared/scripts/reframe.py",
+        "sha256": "4808ca8bf674c76928d8c9e1566e61e921fae807d4b5b824ec21b9129663232d",
+        "adapter_changes": "none"
+      }
+    ],
+    "owner": "existing content execution/reframe.run selected installed media adapter",
+    "scope": "Original blur/crop/smart/selftest;seven ratios, optional focal coordinates and even-rounded size;copy audio.",
+    "adapter": "Contained source and staged no-overwrite MP4; actual pinned tool commands, source hash, optional OpenCV/model and face fallback evidence."
+  },
+  "highlights_resources": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/video-highlights/SKILL.md",
+        "vendored_file": "modules/vendor/skills/video-highlights/SKILL.md",
+        "sha256": "89f3837adb405c120c0f74acb9553a0c8f1704a2c930bd4bf169312e2d6dfca7",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/highlight_cut.py",
+        "vendored_file": "modules/vendor/shared/scripts/highlight_cut.py",
+        "sha256": "280373d10b84db1afe2abd0ddfb6e716fc9da357f499c126b0359b5a0389853b",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/reframe.py",
+        "vendored_file": "modules/vendor/shared/scripts/reframe.py",
+        "sha256": "4808ca8bf674c76928d8c9e1566e61e921fae807d4b5b824ec21b9129663232d",
+        "adapter_changes": "none"
+      }
+    ],
+    "owner": "existing content execution/highlights.run selected installed media adapter",
+    "scope": "Original energy/cut/selftest; greedy RMS candidates, ordered segment clips with padding and optional original reframe.",
+    "adapter": "Contained video and segment sources, staged no-overwrite clips/candidates/manifest; actual host tools and original reframe, source SHA and real output stream receipts."
+  },
+  "asr_resources": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/auto-subtitle/SKILL.md",
+        "vendored_file": "modules/vendor/skills/auto-subtitle/SKILL.md",
+        "sha256": "e718686f62effe30740d500f587fd950eea11ecaedb025288e54dce55d1c348f",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/asr.py",
+        "vendored_file": "modules/vendor/shared/scripts/asr.py",
+        "sha256": "f9dddbeae9a148baf5abd8c3e5a0e8bb920f05581b6eee66d77d00b5c0522d2f",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/video_ops.py",
+        "vendored_file": "modules/vendor/shared/scripts/video_ops.py",
+        "sha256": "aa67f3f221b719e665ae318c46e265ce9d107be7ee565293b86a2554894fae26",
+        "adapter_changes": "none"
+      }
+    ],
+    "owner": "existing content execution/asr.run selected installed media adapter",
+    "scope": "Original timed ASR transcribe/info/selftest and subtitle video reuse.",
+    "adapter": "Contained audio/video, staged no-overwrite four formats, silence no_speech. Host-owned local model reference prevents runtime downloads; JSON source corrected to actual input. Original source bytes unchanged."
+  },
+  "subtitle_resources": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/subtitle-translate/SKILL.md",
+        "vendored_file": "modules/vendor/skills/subtitle-translate/SKILL.md",
+        "sha256": "9e19d8a44da30a858afde13e72109d7b1701f9ddf52b8727ed9711d148bac542",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/subtitle_ops.py",
+        "vendored_file": "modules/vendor/shared/scripts/subtitle_ops.py",
+        "sha256": "d190eabc5b21aec49d96584bd42126259b0fb92fc3c491fd32d3364ad98e8203",
+        "adapter_changes": "none"
+      }
+    ],
+    "owner": "existing content execution/subtitles.run installed adapter",
+    "scope": "Full original parse/extract/merge/build/convert/burn/selftest; Agent-authored translations preserve cue correspondence; soft MP4/MKV actual subtitle streams, hard requires libass.",
+    "adapter": "Contained sources/outputs, strict host ownership, staged no-overwrite, actual selected host tools, source/output SHA and MIME match native refs. Runtime corrections isolate ASS Events Format and preserve final empty translation placeholders; vendored bytes unchanged."
+  },
+  "video_chapters_resources": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/video-chapters/SKILL.md",
+        "vendored_file": "modules/vendor/skills/video-chapters/SKILL.md",
+        "sha256": "2af4df61055c537de7e4ef54a6a468b929c49e4f1c21e7cdc88da658fe8714f3",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/asr.py",
+        "vendored_file": "modules/vendor/shared/scripts/asr.py",
+        "sha256": "f9dddbeae9a148baf5abd8c3e5a0e8bb920f05581b6eee66d77d00b5c0522d2f",
+        "adapter_changes": "none"
+      }
+    ],
+    "owner": "Existing native ASR and content/media chapters.write owner",
+    "scope": "Role Agent semantic topic boundaries from real ASR segments; original chapters.txt/chapters.json/transcript.txt, platform format rules.",
+    "adapter": "Source-bound transcript and real video duration, first zero, ten-second spans including final chapter, YouTube three chapters, same workspace and no-overwrite staged publication. Directory format does not certify platform activation."
+  },
+  "multi_voice_resources": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/multi-voice-dubbing/SKILL.md",
+        "vendored_file": "modules/vendor/skills/multi-voice-dubbing/SKILL.md",
+        "sha256": "e64e4b9e78d99518163e69c385da646822bb936ba289fe9d422da301909ca89d",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/multivoice.py",
+        "vendored_file": "modules/vendor/shared/scripts/multivoice.py",
+        "sha256": "3f995902695573a6c2d2550c277112b0aa5063466d48f34953fec1d4da7223d1",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/tts.py",
+        "vendored_file": "modules/vendor/shared/scripts/tts.py",
+        "sha256": "8f55b95a3b1f125960766f0dc9cbcf07d46c67856a2fb02bfd6245e218e88cbd",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/voice_clone.py",
+        "vendored_file": "modules/vendor/shared/scripts/voice_clone.py",
+        "sha256": "02f90564f12ea9509949326ed3faa247d665e0ca16233f945ab454df03f397f3",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/model_registry.py",
+        "vendored_file": "modules/vendor/shared/scripts/model_registry.py",
+        "sha256": "5f56a35018ed81f4b167a3bfbe952a1aca29a65dcff269ab11675d8f9fe38cc9",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/references/voice-casting.md",
+        "vendored_file": "modules/vendor/shared/references/voice-casting.md",
+        "sha256": "8be7dce135669344e8b784301a2b39aeffe6b9dd446daecc2556d6c2752eb62d",
+        "adapter_changes": "none"
+      }
+    ],
+    "owner": "Existing content/native/media dubbing.run installed owner; existing speech helper tool selection",
+    "scope": "Full cast lifecycle, validation/planning, real sequential and grouped timeline dubbing, action-only tracks and original selftest.",
+    "adapter": "Workspace sources/staged versioned exports; actual selected host tools; measured per-line duration and actual resolved voice observations including original clone-fallback null-voice correction; Edge lines honor selected tts.run; speaker-prefix option uses original SRT formatter; JSON shot IDs normalize to original playback IDs; source/output SHA and original strict timeline/closed-provider rules. No global runtime or credential mutation."
+  },
+  "voice_clone_resources": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/voice-clone/SKILL.md",
+        "vendored_file": "modules/vendor/skills/voice-clone/SKILL.md",
+        "sha256": "e14727b4df587818e9154c452580b816a6d5f50ea57f2f4328ba2eb795bffc3f",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/voice_clone.py",
+        "vendored_file": "modules/vendor/shared/scripts/voice_clone.py",
+        "sha256": "02f90564f12ea9509949326ed3faa247d665e0ca16233f945ab454df03f397f3",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/model_registry.py",
+        "vendored_file": "modules/vendor/shared/scripts/model_registry.py",
+        "sha256": "5f56a35018ed81f4b167a3bfbe952a1aca29a65dcff269ab11675d8f9fe38cc9",
+        "adapter_changes": "none"
+      }
+    ],
+    "owner": "Existing voice.clone/content/native/media owner, shared by original multi-voice and closed TTS consumers",
+    "adapter": "Current official MiniMax no-GroupId API; explicit provider; scoped canonical host references without global env mutation; original five-provider clone and enrollment; sample review and source hashes; original emotion mapping; actual codec/duration; atomic no-overwrite exports; selected replacement failure propagates. Public presets do not prove enrollment or natural cloned quality."
+  },
+  "planning_task_resources": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/skill-account-diagnosis/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/skill-account-diagnosis/EASEL-META.md",
+        "sha256": "203b2717e9d2ff08627f3a1de5ba0067ecadb1da294783b3d69942881f791bcc",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-account-diagnosis/SKILL.md",
+        "vendored_file": "modules/vendor/skills/skill-account-diagnosis/SKILL.md",
+        "sha256": "d77c6d7f4de6681c52f4eaaa6ce708a98690c8f0e0e93d15749ae575865be821",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-account-diagnosis/references/diagnosis-framework.md",
+        "vendored_file": "modules/vendor/skills/skill-account-diagnosis/references/diagnosis-framework.md",
+        "sha256": "fd5f70de39541dab3790c014f700fb313abc1e32873d4cc33340b0fe283d9d41",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-audience-profiler/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/skill-audience-profiler/EASEL-META.md",
+        "sha256": "0416abdf4ba87365b914061df2e5471c302eb399f4ce2a7d9ba23aa394756624",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-audience-profiler/SKILL.md",
+        "vendored_file": "modules/vendor/skills/skill-audience-profiler/SKILL.md",
+        "sha256": "4a71ff39bddb7e09a8f56072bde0483056329df050b90713f50fc4662a18b77b",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-audience-profiler/references/profiling-frameworks.md",
+        "vendored_file": "modules/vendor/skills/skill-audience-profiler/references/profiling-frameworks.md",
+        "sha256": "ab2dfa4fe590db6e8bf0bcc519fb730fa39670e8729c723fc25c4930b5e7f523",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-campaign-planner/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/skill-campaign-planner/EASEL-META.md",
+        "sha256": "52a67f1f76c12e28a232089aaabb32a7f490af6fd9cdc0d1acc8c4c90f5011ed",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-campaign-planner/SKILL.md",
+        "vendored_file": "modules/vendor/skills/skill-campaign-planner/SKILL.md",
+        "sha256": "f089e69bc70f4a704c8767764da1aec40d9b9e74fe59a433e4c674237e9af577",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-campaign-planner/references/campaign-frameworks.md",
+        "vendored_file": "modules/vendor/skills/skill-campaign-planner/references/campaign-frameworks.md",
+        "sha256": "71225861bb784dfc0bf5a9d6458b77c3f16e1e5a8727f8ef2b8c631ac68e368d",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-carousel-planner/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/skill-carousel-planner/EASEL-META.md",
+        "sha256": "97f07c6bb6afe3197a0be852771ef34712fa0bc1bd514b33ceb3302ea7ded1aa",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-carousel-planner/SKILL.md",
+        "vendored_file": "modules/vendor/skills/skill-carousel-planner/SKILL.md",
+        "sha256": "f4069cf74addb10c9302592ec39e85e7fc2d83dc95345f50321ac924cd2e5316",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-carousel-planner/references/format-specs.md",
+        "vendored_file": "modules/vendor/skills/skill-carousel-planner/references/format-specs.md",
+        "sha256": "3b6888e98f7c0ee3b5ca6985ca0f5411a129a036fa09e39bd4113ff0ae0a4c09",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-carousel-planner/references/hook-library.md",
+        "vendored_file": "modules/vendor/skills/skill-carousel-planner/references/hook-library.md",
+        "sha256": "ab351f8f0f5d43861856192ea5fff1a175891eb95ae44873afdfbb90519e3551",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-carousel-planner/references/scoring-system.md",
+        "vendored_file": "modules/vendor/skills/skill-carousel-planner/references/scoring-system.md",
+        "sha256": "ace93a356f7ec6805ab9f98e7be28583394ddbce09f88867e255ffc190132802",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-collab-proposal/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/skill-collab-proposal/EASEL-META.md",
+        "sha256": "0b30caa48df0b1664bb79fad8c42d5191c9d3571dae3fb0e487447a8e2414e56",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-collab-proposal/SKILL.md",
+        "vendored_file": "modules/vendor/skills/skill-collab-proposal/SKILL.md",
+        "sha256": "a080f8d0deff7af23c268330bbc82ad96ad8642a3d568f58f142e78f76f688f8",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-collab-proposal/references/kol-pricing-guide.md",
+        "vendored_file": "modules/vendor/skills/skill-collab-proposal/references/kol-pricing-guide.md",
+        "sha256": "db4fc32059c20108bd89afd558d53296c4bcd9f4c33534e6c1007b405ccb4590",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-collab-proposal/references/proposal-templates.md",
+        "vendored_file": "modules/vendor/skills/skill-collab-proposal/references/proposal-templates.md",
+        "sha256": "67a958b73a100e5a6813fbdd71d73e22e3d00b40f76a41e8e8016ad2784c2e71",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-community-ops/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/skill-community-ops/EASEL-META.md",
+        "sha256": "d2fc1ef6d4e7f29ac99d9d064ccfbe142fcd78e3302efdf343914ca3bfc2b3e2",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-community-ops/SKILL.md",
+        "vendored_file": "modules/vendor/skills/skill-community-ops/SKILL.md",
+        "sha256": "8858e2bf657582ed0897289ce757f3d68a6fb3d0c83703a6839817d404e9b119",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-community-ops/references/crisis-grading.md",
+        "vendored_file": "modules/vendor/skills/skill-community-ops/references/crisis-grading.md",
+        "sha256": "d390ade68ca7ce77c499a4f2015eac8e5cb0cf3c02271d6f1f83b33a01c60c55",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-community-ops/references/platform-comment-ecology.md",
+        "vendored_file": "modules/vendor/skills/skill-community-ops/references/platform-comment-ecology.md",
+        "sha256": "5bb21a8901d597ee6042a0334d7614ace05def6f873b9ecc9ec0c286c61a52db",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-community-ops/references/reply-playbook.md",
+        "vendored_file": "modules/vendor/skills/skill-community-ops/references/reply-playbook.md",
+        "sha256": "a07db83d794bbbc710eb7cbe9727aaae1038c2b128ad41cbe2ca3ba1455621e0",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-community-ops/references/topic-mining.md",
+        "vendored_file": "modules/vendor/skills/skill-community-ops/references/topic-mining.md",
+        "sha256": "9bd3645878a50cc80f165c8610b29cb126c0becdbf55d74d6c3557c0b0155dbc",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-competitor-analysis/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/skill-competitor-analysis/EASEL-META.md",
+        "sha256": "b17e9935219027f25d55492c5dd4371611faf5a9003f587d03659a35f14e711c",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-competitor-analysis/SKILL.md",
+        "vendored_file": "modules/vendor/skills/skill-competitor-analysis/SKILL.md",
+        "sha256": "f7326a2f97d824fc0b25541fcb37186cdb64feac1b3227d6ea0fbd77a216bea3",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-competitor-analysis/references/analysis-templates.md",
+        "vendored_file": "modules/vendor/skills/skill-competitor-analysis/references/analysis-templates.md",
+        "sha256": "dddbf9ee82f9c7ff7779835ed9b918a2ab568a7fed68890318c0846eab52856c",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-competitor-analysis/references/data-collection.md",
+        "vendored_file": "modules/vendor/skills/skill-competitor-analysis/references/data-collection.md",
+        "sha256": "6fd9031c651819fc65e418acddab8aa7c0af9e4cd566cfa3fbe51b526ffa3929",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-competitor-analysis/references/viral-patterns.md",
+        "vendored_file": "modules/vendor/skills/skill-competitor-analysis/references/viral-patterns.md",
+        "sha256": "316900b418eeee2128a5eb5a61b458996dedbf3c7157f01995bb3e155af5a2b8",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/hotlist-apis.md",
+        "vendored_file": "modules/vendor/shared/hotlist-apis.md",
+        "sha256": "468cc3292c4dc0d2365f1945d58cb355fcef82dd5b607be01be3c96ee6006b7f",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-content-calendar/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/skill-content-calendar/EASEL-META.md",
+        "sha256": "a10a610b546ceefc94de26cfa19cdae20fd0d1298895f57135e6108e8ca8b0fd",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-content-calendar/SKILL.md",
+        "vendored_file": "modules/vendor/skills/skill-content-calendar/SKILL.md",
+        "sha256": "a53e97724e588cffe7daf1f31122ad0ddec8250683dd31ef7b72c8fa839033bb",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-content-calendar/references/content-mix-guide.md",
+        "vendored_file": "modules/vendor/skills/skill-content-calendar/references/content-mix-guide.md",
+        "sha256": "7783a5e34498cf715e5188db3ae656c0a7ea9ffdc7defcaa81ea88a16097d76c",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/pillar-and-cadence.md",
+        "vendored_file": "modules/vendor/shared/pillar-and-cadence.md",
+        "sha256": "64cc5bd57275607582a6ac611e8ef10145cc3c07e136ddc7964142bfe7855977",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-content-gap-analysis/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/skill-content-gap-analysis/EASEL-META.md",
+        "sha256": "dfd51773d2651e894d951f39457c0eacd3df11bd6dad99a727cb929bcca351b3",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-content-gap-analysis/SKILL.md",
+        "vendored_file": "modules/vendor/skills/skill-content-gap-analysis/SKILL.md",
+        "sha256": "0ff94f5bbae3274dd4f373824360ed544a60ff39653fe41d32a34d900c30dbd8",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-content-gap-analysis/references/demand-signals.md",
+        "vendored_file": "modules/vendor/skills/skill-content-gap-analysis/references/demand-signals.md",
+        "sha256": "dc1dfda521bbae627f605feb27301c0954d9508ce48afff5775dc736802b3a8b",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-content-gap-analysis/references/scoring-model.md",
+        "vendored_file": "modules/vendor/skills/skill-content-gap-analysis/references/scoring-model.md",
+        "sha256": "f5a56c95b9c1829e71db47ad77fa885779868e517e2c0b11c2531bec5a643b8f",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-content-matrix/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/skill-content-matrix/EASEL-META.md",
+        "sha256": "aec55927c4c1e24602343e2befdfda1db50631bac30a041e8fef2ceb8921fee3",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-content-matrix/SKILL.md",
+        "vendored_file": "modules/vendor/skills/skill-content-matrix/SKILL.md",
+        "sha256": "afa2fa959b401789665b83e82dbdb6222e8b6b5bf84ef39d32597deedadac373",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-content-matrix/references/content-formats.md",
+        "vendored_file": "modules/vendor/skills/skill-content-matrix/references/content-formats.md",
+        "sha256": "856221de7f5954e53c60e75ffa846755011503f37537350a38ebe513df27c35f",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scoring-dimensions.md",
+        "vendored_file": "modules/vendor/shared/scoring-dimensions.md",
+        "sha256": "cd795151aa837b754e634a6df94030a7d1b02ed96047679a77e363923b0ac94a",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-content-repurposing/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/skill-content-repurposing/EASEL-META.md",
+        "sha256": "5de3dae6c9ae1c2b8774aeab7e6e6c9b5f8bf389d88c3df75f4687a9bb2245ec",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-content-repurposing/SKILL.md",
+        "vendored_file": "modules/vendor/skills/skill-content-repurposing/SKILL.md",
+        "sha256": "a4bc7efea46141eb3b871a7737b24e34df3c426cef9e66206e4ab123289fce9c",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-content-repurposing/references/conversion-recipes.md",
+        "vendored_file": "modules/vendor/skills/skill-content-repurposing/references/conversion-recipes.md",
+        "sha256": "246fb126f3977b5e8fd5ea3f5e03ea46c7c90567efd307fc2204953df7b461e6",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-content-repurposing/references/platform-specs.md",
+        "vendored_file": "modules/vendor/skills/skill-content-repurposing/references/platform-specs.md",
+        "sha256": "ac98eea5a18b63573b2afbb346fd2db1667c7b0d74616c68e06b6e611843bf11",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-content-strategy/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/skill-content-strategy/EASEL-META.md",
+        "sha256": "4463f6b338ed68db93482e425b510510dbdc26de856a674056aff061d69c8da0",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-content-strategy/SKILL.md",
+        "vendored_file": "modules/vendor/skills/skill-content-strategy/SKILL.md",
+        "sha256": "a9b5e09375cf9ee4f1ba1a2a7e51f53bcad10aa5340f3d247cc47324e8d0e0d6",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-content-strategy/references/strategy-frameworks.md",
+        "vendored_file": "modules/vendor/skills/skill-content-strategy/references/strategy-frameworks.md",
+        "sha256": "2a73c6e74ea453b4c3ff503ba0fdca8a015c5e27bf7a6444bdbf2f1bb3d5d6f9",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-cross-platform-diff/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/skill-cross-platform-diff/EASEL-META.md",
+        "sha256": "94ff163f80972dc71c0394f759cfb3e1b7cb158ce7ab52768b21d325a6573f16",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-cross-platform-diff/SKILL.md",
+        "vendored_file": "modules/vendor/skills/skill-cross-platform-diff/SKILL.md",
+        "sha256": "e33aaa2de4ea9daeb10e0fbeb10358d81a247e22db282cd2aa24c6daed9b3d8f",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-cross-platform-diff/references/platform-traits.md",
+        "vendored_file": "modules/vendor/skills/skill-cross-platform-diff/references/platform-traits.md",
+        "sha256": "69b8ac005bed561486a4f5ebf0ded2fadfdeefbd74485c55a4aa790d8a591a53",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-hook-generator/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/skill-hook-generator/EASEL-META.md",
+        "sha256": "127e3be88709e0e8ce0c2dd69250de96868f2c0e8e4cece4fd2c63b5af2351c5",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-hook-generator/SKILL.md",
+        "vendored_file": "modules/vendor/skills/skill-hook-generator/SKILL.md",
+        "sha256": "37c86328f0cb21e5e03726f3f6396d6e1983e82eb9e6a8813d583df780fbd1b7",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-hook-generator/references/hook-formulas.md",
+        "vendored_file": "modules/vendor/skills/skill-hook-generator/references/hook-formulas.md",
+        "sha256": "e224b92477bc8426f9673c901c51388aad2b3e025a48617630c8901a98ca2cba",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-positioning-analysis/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/skill-positioning-analysis/EASEL-META.md",
+        "sha256": "15a06c0c169ef6a6dcaf223e3fb717a4e1e7c2b187c7e3d7ad876aa21d4a7fd8",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-positioning-analysis/SKILL.md",
+        "vendored_file": "modules/vendor/skills/skill-positioning-analysis/SKILL.md",
+        "sha256": "5514307c88bb82db9a67787899a1b4040f6a35d03389a93a9680fe407a8b436e",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-positioning-analysis/references/positioning-frameworks.md",
+        "vendored_file": "modules/vendor/skills/skill-positioning-analysis/references/positioning-frameworks.md",
+        "sha256": "ac01cd12c6eac36054151f5c92a348fde55a8a0af35a54414e90a44533bdd5b9",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-seo-quality/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/skill-seo-quality/EASEL-META.md",
+        "sha256": "44d5f86344a0baafb2fc3488959075648ccaa80f45ac95e28f948c6df56cf12a",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-seo-quality/SKILL.md",
+        "vendored_file": "modules/vendor/skills/skill-seo-quality/SKILL.md",
+        "sha256": "33786d102a1bca071ffd4256cc6bcc8d0d1a5c58c6903716ca565ab850bc0159",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-seo-quality/references/platform-search.md",
+        "vendored_file": "modules/vendor/skills/skill-seo-quality/references/platform-search.md",
+        "sha256": "f0f47d27fd2165e4555bf08b8c5ae9752f8fa545d160087741193e4fa6780437",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-seo-quality/references/web-blog-seo.md",
+        "vendored_file": "modules/vendor/skills/skill-seo-quality/references/web-blog-seo.md",
+        "sha256": "2944a4838818936e8abd751809c9cc0ceffdc590dad003463cc3777b1338270b",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-strategy-advisor/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/skill-strategy-advisor/EASEL-META.md",
+        "sha256": "c37413e67b169b57b7c63bf3d18ec2fd5c0828c431747697fe8cc700cadfdcea",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-strategy-advisor/SKILL.md",
+        "vendored_file": "modules/vendor/skills/skill-strategy-advisor/SKILL.md",
+        "sha256": "8a8e73323b87c2caa18bda9cd8c91b550250ea9006303e3fe5c78c30637ee7a3",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-strategy-advisor/references/platform-benchmarks.md",
+        "vendored_file": "modules/vendor/skills/skill-strategy-advisor/references/platform-benchmarks.md",
+        "sha256": "9c13945761786c1fb14eb318992236636059fea35e9f9f9d63b24a1d5083156b",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-topic-evaluator/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/skill-topic-evaluator/EASEL-META.md",
+        "sha256": "085910f198cd39525852e04026e897f8f377f56dab3fdeef167800d5beab92c3",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-topic-evaluator/SKILL.md",
+        "vendored_file": "modules/vendor/skills/skill-topic-evaluator/SKILL.md",
+        "sha256": "0e1d24d42650a598842899b38cdf64b609a1a97a3435bd8398b586e1e2f82c98",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-persona-check/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/skill-persona-check/EASEL-META.md",
+        "sha256": "8c7cabefe03b3a78b0e201ec83646e9bb0bdcfff4181286e7c3eeaf33ecf1579",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-persona-check/SKILL.md",
+        "vendored_file": "modules/vendor/skills/skill-persona-check/SKILL.md",
+        "sha256": "ee6e4a9e7137eba47245f1accb9e6f5d85e530a6cd79f0c6701302989a7ec7c7",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-article-outline/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/skill-article-outline/EASEL-META.md",
+        "sha256": "984907b4a362a4479e664614495d3cb90b6ef6f842d9ad853bba3a73f00cd3c1",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-article-outline/SKILL.md",
+        "vendored_file": "modules/vendor/skills/skill-article-outline/SKILL.md",
+        "sha256": "b12d2790f0998b70bbfcb93d017dfbe0ad0f3c974df0ff2b4c8aed32ab4ee54a",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/wordcount.py",
+        "vendored_file": "modules/vendor/wordcount.py",
+        "sha256": "67a5be020d330dd32479907cad8de14b728fd9418b557fd64c5638799c92da0d",
+        "adapter_changes": "none"
+      }
+    ],
+    "owner": "skills.prepare; existing profiles, schedule and text owners",
+    "scope": "20 original planning tasks; preparation only, no publishing or new scheduler"
+  },
+  "attribution_resources": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/roi-calculator/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/roi-calculator/EASEL-META.md",
+        "sha256": "25fce1d6550ca7f766093d877c5fadaabbf4e5a8dd2168d2cd93f583b18969b8",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/roi-calculator/SKILL.md",
+        "vendored_file": "modules/vendor/skills/roi-calculator/SKILL.md",
+        "sha256": "03f7da4a41f333c26c633477ea2d8c93d5760af25d5fe1fe9aaa09e03a474114",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/roi-calculator/references/benchmarks.md",
+        "vendored_file": "modules/vendor/skills/roi-calculator/references/benchmarks.md",
+        "sha256": "75f1d748d149486c7e1b41b25629982bae0dfe9028e930b538981b238058138a",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/roi-calculator/scripts/calc.py",
+        "vendored_file": "modules/vendor/skills/roi-calculator/scripts/calc.py",
+        "sha256": "19401158a55c02866c36e56bc7336aa71630ddc83560b24fe7b99fcbcfd37844",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-post-scorer/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/skill-post-scorer/EASEL-META.md",
+        "sha256": "3574fee074ac876ed38093aba8de9ba219a019588454ab5e116cd1a00869b1d8",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-post-scorer/SKILL.md",
+        "vendored_file": "modules/vendor/skills/skill-post-scorer/SKILL.md",
+        "sha256": "3042e344ee8dd74b0a16cfa273a496946ef20e162f704169caf630971d3eb3da",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-post-scorer/references/fallback-benchmarks.md",
+        "vendored_file": "modules/vendor/skills/skill-post-scorer/references/fallback-benchmarks.md",
+        "sha256": "18d82709a5281d3db58407206ccfa6ae2c184755867e8f0d6d64f8e8385afda0",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-post-scorer/references/scoring-criteria.md",
+        "vendored_file": "modules/vendor/skills/skill-post-scorer/references/scoring-criteria.md",
+        "sha256": "4734ad7466ccbdc3a75f2158133b94afbca719b957581abea4755e39bbb59f4f",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-post-scorer/scripts/score.py",
+        "vendored_file": "modules/vendor/skills/skill-post-scorer/scripts/score.py",
+        "sha256": "8c01d4f95b2f6a5173a270558fb3b31c91c53de8306646e6236ae022b8cd5f84",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-content-postmortem/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/skill-content-postmortem/EASEL-META.md",
+        "sha256": "c01e8fcde595dc91ae51eccae02337e75df930d9f4474a46fc669696add0eeda",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-content-postmortem/SKILL.md",
+        "vendored_file": "modules/vendor/skills/skill-content-postmortem/SKILL.md",
+        "sha256": "12e302fde93ca328dabf61eb0343a3c4d9cb8cd374d4daf8517f1b04c3c96b28",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-content-postmortem/references/postmortem-dimensions.md",
+        "vendored_file": "modules/vendor/skills/skill-content-postmortem/references/postmortem-dimensions.md",
+        "sha256": "e3414b55adc7018cad391092b90bf3dc8b50c27e1f2b1551770d723f40349cc7",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-content-postmortem/scripts/aggregate.py",
+        "vendored_file": "modules/vendor/skills/skill-content-postmortem/scripts/aggregate.py",
+        "sha256": "9ca0e8577d97cf4d280d6daf02fc55ae2d13eee18c4dd4066ffb749c880a6e4b",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-comment-insights/SKILL.md",
+        "vendored_file": "modules/vendor/skills/skill-comment-insights/SKILL.md",
+        "sha256": "cac062ad1ddf1a7c9286226a4296e352b1f6d2666d880f9e2a9ac7a5615fad47",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-comment-insights/scripts/comment_insights.py",
+        "vendored_file": "modules/vendor/skills/skill-comment-insights/scripts/comment_insights.py",
+        "sha256": "d26759c0296d47415abb5449f3ac73da405d40f68b0631c056703a7c1fada24c",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-social-performance-review/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/skill-social-performance-review/EASEL-META.md",
+        "sha256": "7389436a7d94698a48c5e1efd585052c71b1c5ec04c91b391101beb5ad1bb8e1",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-social-performance-review/SKILL.md",
+        "vendored_file": "modules/vendor/skills/skill-social-performance-review/SKILL.md",
+        "sha256": "879037433e797f62d62e52ad793fe55f247be9d787e0f28e0d4d8e4f145d310d",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-social-performance-review/references/analysis-framework.md",
+        "vendored_file": "modules/vendor/skills/skill-social-performance-review/references/analysis-framework.md",
+        "sha256": "aa49e1cc1147e092653fbb36018b9c120372ada489dfc2bf64c4dbbbf47750cd",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-social-performance-review/references/benchmarks.md",
+        "vendored_file": "modules/vendor/skills/skill-social-performance-review/references/benchmarks.md",
+        "sha256": "b9012605d026ceb6a882307a82658746acf19e2d95be9defec853f9d6c688306",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-social-performance-review/references/report-template.md",
+        "vendored_file": "modules/vendor/skills/skill-social-performance-review/references/report-template.md",
+        "sha256": "86a9ab47cc37bc0e4bb06f28f756f408f2c0e247d48dbaab5d9fc8b9600d4aec",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-social-performance-review/scripts/review.py",
+        "vendored_file": "modules/vendor/skills/skill-social-performance-review/scripts/review.py",
+        "sha256": "6f395d421c10ab51c36e9eec9203e74a2da01294038a3bd21c3eb9bf07ed69e5",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/social_stats.py",
+        "vendored_file": "modules/vendor/shared/scripts/social_stats.py",
+        "sha256": "2bc184bfa59ff40aaf9f5e704915662f43714c27330ad0157a2b9626fee9abda",
+        "adapter_changes": "none"
+      }
+    ],
+    "owner": "attribution.run; existing content writer and production records",
+    "scope": "five original offline analyzers; no fetching, account writes, replies or publishing"
+  },
+  "tracking_resources": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/skill-data-tracker/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/skill-data-tracker/EASEL-META.md",
+        "sha256": "5a52b46ae10ddf9b12f2b6a902137460c06981c1362a88258942adb3b9ae44ee",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-data-tracker/SKILL.md",
+        "vendored_file": "modules/vendor/skills/skill-data-tracker/SKILL.md",
+        "sha256": "ecc48db697aef8e2f4e8ac7f863bfbcbbd8f047cd4ff1298b99d546d8604530d",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-data-tracker/scripts/track.py",
+        "vendored_file": "modules/vendor/skills/skill-data-tracker/scripts/track.py",
+        "sha256": "b5d6be3ef054383860f32c87ef5273bbe1a6a1ae62755c39b4ee46b546422901",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/social_stats.py",
+        "vendored_file": "modules/vendor/shared/scripts/social_stats.py",
+        "sha256": "2bc184bfa59ff40aaf9f5e704915662f43714c27330ad0157a2b9626fee9abda",
+        "adapter_changes": "none"
+      }
+    ],
+    "owner": "tracking.run; workspace snapshots and existing production receipts",
+    "scope": "original snapshot/trend/lifecycle/export; no platform fetching or publish events"
+  },
+  "publish_analysis_resources": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/skill-publish-analytics/EASEL-META.md",
+        "vendored_file": "modules/vendor/skills/skill-publish-analytics/EASEL-META.md",
+        "sha256": "f5957e7787387fa724d69c4759349213126b6d5e9477ba3c85ac6c95420728bd",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-publish-analytics/SKILL.md",
+        "vendored_file": "modules/vendor/skills/skill-publish-analytics/SKILL.md",
+        "sha256": "b2ea682a95a92f45f9656da9c7e9d8d3e7a5c42924306f0ec88f519c4e487600",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-publish-analytics/references/follower-log-schema.md",
+        "vendored_file": "modules/vendor/skills/skill-publish-analytics/references/follower-log-schema.md",
+        "sha256": "e0f30eade9efeaa74ffa910ee00adf39f40ed0c4bc9c5f5bcf38b6a7a12a505c",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/openclaw/skill-publish-analytics/scripts/analyze.py",
+        "vendored_file": "modules/vendor/skills/skill-publish-analytics/scripts/analyze.py",
+        "sha256": "478eee27a0383f00c1dd36e5f10f0341fe5602a4b4d3b0a7d0d31661b0d5d9b4",
+        "adapter_changes": "none"
+      },
+      {
+        "source_file": "skills/shared/scripts/social_stats.py",
+        "vendored_file": "modules/vendor/shared/scripts/social_stats.py",
+        "sha256": "2bc184bfa59ff40aaf9f5e704915662f43714c27330ad0157a2b9626fee9abda",
+        "adapter_changes": "none"
+      }
+    ],
+    "owner": "publish-analysis.run; existing content writer and production receipts",
+    "scope": "original time/tags/types/growth/all; read-only sources, no publishing or second event store"
+  },
+  "reusable_task_resources": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/style-transfer/references/style-rules.md",
+        "vendored_file": "modules/vendor/skills/style-transfer/references/style-rules.md",
+        "sha256": "985a1362fda66649bf2cac37d0cad7e081aa1941d32f1998bf1ef1f9d57050dd",
+        "adapter_changes": "none"
+      }
+    ],
+    "owner": "skills.prepare; original shared templates writer and selected native Agent",
+    "scope": "style-transfer original reference; template-library uses existing pristine templates.py via content_bridge, no second INDEX owner"
+  },
+  "asset_catalogue": {
+    "source_file": "skills/openclaw/asset-manager/scripts/assets.py",
+    "vendored_file": "modules/vendor/assets.py",
+    "source_sha256": "33512eafa3896624b1a5cc57a39264c49e6577975798eaaabd1a8d48f8d19fc1",
+    "source_changes": [],
+    "adapter": "modules/content_asset_catalogue.py",
+    "owner": "existing .easel-studio/assets.json and content.lock; original pure detection/filter helpers only, original CLI writers not invoked",
+    "implemented": [
+      "scan",
+      "list",
+      "search",
+      "tag",
+      "report",
+      "physical archive",
+      "inclusive since/until date ranges"
+    ],
+    "pending": [],
+    "task_ready": true,
+    "archive_adapter": "modules/content_asset_archive.py",
+    "archive_protection": "original WorkflowArtifactMetadataStore, NativeChat queue, Store TaskBus/workflow records, production receipts and symlink aliases; preview hash before apply",
+    "acceptance": "task_ready marks source dependencies, not natural completion; source and native+n8n evidence recorded in canonical migration receipts",
+    "filter_semantics": "original filter_entries; date, inclusive since/until, platform, type, all tags and keyword intersect; reverse range empty; invalid dates rejected"
+  },
+  "profile_management": {
+    "files": [
+      {
+        "source_file": "profiles/_template/README.md",
+        "vendored_file": "vendor/shared/profile-templates/README.md",
+        "sha256": "f3a39afe68111a0f311ac5232df6e7dc418dc9e973298163fd46510aaf2f909a",
+        "changes": []
+      },
+      {
+        "source_file": "profiles/_template/audience.md",
+        "vendored_file": "vendor/shared/profile-templates/audience.md",
+        "sha256": "abdf18686b51935f751a1147265005673d7245420f47cd34858316def90765da",
+        "changes": []
+      },
+      {
+        "source_file": "profiles/_template/identity.md",
+        "vendored_file": "vendor/shared/profile-templates/identity.md",
+        "sha256": "0305695ae563feadf579b6d4f374d987a9d71c62d13648474114878fbe35bf04",
+        "changes": []
+      },
+      {
+        "source_file": "profiles/_template/memory.md",
+        "vendored_file": "vendor/shared/profile-templates/memory.md",
+        "sha256": "3b74fc96303f970b785755e698e33aec8b43b7a5016637f9edc7207980fdbc83",
+        "changes": []
+      },
+      {
+        "source_file": "profiles/_template/platforms.md",
+        "vendored_file": "vendor/shared/profile-templates/platforms.md",
+        "sha256": "6fd2c502ec4be9f0c6a9ceea43951422e7da782945c2a1d0393bea722a881bf6",
+        "changes": []
+      },
+      {
+        "source_file": "profiles/_template/preferences.md",
+        "vendored_file": "vendor/shared/profile-templates/preferences.md",
+        "sha256": "e4f5259fc847c2723ae58f065a9011da0420fa89ea4bc1963b0e6e413fb17e44",
+        "changes": []
+      },
+      {
+        "source_file": "profiles/_template/style.md",
+        "vendored_file": "vendor/shared/profile-templates/style.md",
+        "sha256": "dddd6b12a9029824382ef73a12565ebf47e7301d31a649d7a514e950c81fdd75",
+        "changes": []
+      },
+      {
+        "source_file": "skills/openclaw/skill-profile-builder/references/onboarding-questions.md",
+        "vendored_file": "vendor/skills/skill-profile-builder/references/onboarding-questions.md",
+        "sha256": "c7820c4d4866543a39977ef9ab1f102a37dc9e97cdab13640fc5063a67d72a24",
+        "changes": []
+      },
+      {
+        "source_file": "skills/openclaw/skill-profile-builder/references/social-link-analysis.md",
+        "vendored_file": "vendor/skills/skill-profile-builder/references/social-link-analysis.md",
+        "sha256": "0d210b20101bc17d0494756e05c3fb15b02975c8d4e5da5f62b553edc4794ea3",
+        "changes": []
+      },
+      {
+        "source_file": "skills/openclaw/skill-brand-onboarding/references/profile-templates.md",
+        "vendored_file": "vendor/skills/skill-brand-onboarding/references/profile-templates.md",
+        "sha256": "075034fe617fb584a909540ce9320c1f29b048cead5be743f2460be7644294cb",
+        "changes": []
+      }
+    ],
+    "owner": "existing content_profiles/persona ordered Markdown and selection.json/content.lock, independent of ManagedAgent identity",
+    "scope": "original templates/reference resources; create/edit/memory-update/export/diff/list/switch via shared local facade; no scraping, authorization or external publishing inferred"
+  },
+  "calendar_log_management": {
+    "files": [
+      {
+        "source_file": "skills/openclaw/skill-publish-log/scripts/log.py",
+        "vendored_file": "vendor/skills/skill-publish-log/scripts/log.py",
+        "sha256": "a0b44936d3c69db92c369d963fb30d7b1f45cd357f45a6a50e829faf7143efb6",
+        "changes": []
+      },
+      {
+        "source_file": "skills/openclaw/skill-event-calendar/scripts/lunar.py",
+        "vendored_file": "vendor/skills/skill-event-calendar/scripts/lunar.py",
+        "sha256": "d4e2b059b4eb735b20b6a2f88656c4b3657632f8a20e6fd4a77b9c5a7267cff1",
+        "changes": []
+      },
+      {
+        "source_file": "skills/openclaw/skill-event-calendar/references/events-china.md",
+        "vendored_file": "vendor/skills/skill-event-calendar/references/events-china.md",
+        "sha256": "f18e4310417e5e05e0fe51ee107b80a3b033fb1c4b8fd6bad6e3536e3bf29b3b",
+        "changes": []
+      }
+    ],
+    "owner": "existing outputs/_schedule.json and selected original current/legacy publish-log dataset under content.lock",
+    "scope": "original deterministic helpers only; no publisher/account/notification/scheduler process"
+  },
+  "news_skill_task_binding": {
+    "skills": [
+      "skill-rss-aggregator",
+      "skill-news-intelligence",
+      "skill-trending-topics",
+      "skill-trend-rider",
+      "skill-ugc-discovery",
+      "skill-algorithm-updates"
+    ],
+    "existingNewsSourceComparison": [
+      {
+        "file": "news/fetch_news.py",
+        "originalSha256": "b83a39b3c53bf8b0eef17becf536f0221fe1bc95cf16f5826f3b5b82f04d7282",
+        "vendorSha256": "b4b38208c96ef0f4ab267782b235791fc5189836963bec8851c71f87e879180d",
+        "change": "relative package import only"
+      },
+      {
+        "file": "news/daily_briefing.py",
+        "originalSha256": "bca2263c2fc951da80d8f434619886bda7726298f337271d890374fe920ef88c",
+        "vendorSha256": "26dc917108ea1db24e443b76b20560cf8ab1bfc985c706421d033c7d4a5d5b25",
+        "change": "relative package import only"
+      },
+      {
+        "file": "news/rss_parser.py",
+        "originalSha256": "80f7a89cb686d7e63a3eac1c1fc7c1d05be716520c44b9f2fd43d9a4e13829b3",
+        "vendorSha256": "80f7a89cb686d7e63a3eac1c1fc7c1d05be716520c44b9f2fd43d9a4e13829b3",
+        "change": "none"
+      }
+    ],
+    "rssOriginalBytesPreserved": true,
+    "newPristineReferences": [
+      "skills/skill-algorithm-updates/references/algorithm-vocabulary.md",
+      "skills/skill-algorithm-updates/references/platform-sources.md"
+    ],
+    "sharedCollectionOwnerUnchanged": true,
+    "publicCliTaskBinding": true,
+    "freshLiveSourceAndPolicyVerificationComplete": false
+  },
+  "writing_voice_resources": {
+    "skill": "skill-voice-builder",
+    "source_file": "skills/openclaw/skill-voice-builder/SKILL.md",
+    "source_sha256": "22ff695da7fc6085d76156e2e1ebe5feeefe12273db9fda3478ecb17ba0035ea",
+    "vendored_file": "modules/vendor/skills/skill-voice-builder/SKILL.md",
+    "resources": [
+      {
+        "filename": "EASEL-META.md",
+        "sha256": "d8f36e03669953fec99e18d2d5d3848d9d07c0696be2543d94493f87298bb191"
+      },
+      {
+        "filename": "references/interview-questions.md",
+        "sha256": "4d20217197b143f64928299f99ea3e20483544aea44bba07de0d58f0e8150ea9"
+      },
+      {
+        "filename": "references/sample-content.md",
+        "sha256": "0fb36c9f9ede592e80f6aa03814c8f613bc047cb9432f56b7354d4a4ffdf9ebb"
+      },
+      {
+        "filename": "references/voice-analysis-dimensions.md",
+        "sha256": "1085dd946e9c38d37358fa5265dd808c8c87d9573f626314a3e629c906a6e863"
+      }
+    ],
+    "source_changes": [],
+    "adapter": "modules/writing_voice_task.py; existing skills.prepare, native role and execution-workspace authoring; independent about-me.md/voice.md, optional existing profile context; no TTS/model/Agent owner added",
+    "verification_scope": "original resources and read-only profile/preparation components; actual native/n8n acceptance tracked in migration receipt"
+  },
+  "video_article_resources": {
+    "skill": "video-to-article",
+    "source_file": "skills/openclaw/video-to-article/SKILL.md",
+    "source_sha256": "3540fb23de64149dac97beaa66a6a28363664aa782ea1f5e0ca88e8c8ed1ce37",
+    "vendored_file": "modules/vendor/skills/video-to-article/SKILL.md",
+    "resources": [
+      {
+        "filename": "skills/shared/scripts/asr.py",
+        "sha256": "f9dddbeae9a148baf5abd8c3e5a0e8bb920f05581b6eee66d77d00b5c0522d2f"
+      },
+      {
+        "filename": "skills/shared/scripts/video_ops.py",
+        "sha256": "aa67f3f221b719e665ae318c46e265ce9d107be7ee565293b86a2554894fae26"
+      }
+    ],
+    "source_changes": [],
+    "adapter": "modules/video_article_task.py; existing skills.prepare, native role, asr.run and video.run owners; original article, timed JSON/TXT transcripts and content-based frame outputs; no ASR/model/storage/scheduler owner added",
+    "verification_scope": "original resources and read-only profile/preparation components; synthetic-input native/n8n, hidden source preparation and fresh-process artifact reads tracked in migration receipt; natural human speech accuracy and installed application unverified"
+  },
+  "paper_explainer_resources": {
+    "skill": "paper-explainer",
+    "source_file": "skills/openclaw/paper-explainer/SKILL.md",
+    "source_sha256": "5ccf7747707ed8f5d8a06af8e0a1dec061a44d82200d0e98206ec29072df626d",
+    "vendored_file": "modules/vendor/skills/paper-explainer/SKILL.md",
+    "resources": [
+      {
+        "filename": "EASEL-META.md",
+        "sha256": "56e2f3e39dbbaab0cd74a3ae1eaa7bba4a6f51b3d3461b069ea2ab428ad3eced"
+      },
+      {
+        "filename": "references/explain-methodology.md",
+        "sha256": "3d2f75b0b4c85cb772af64d63ae68996e7c5af5d5b591dab1ea6681078d18400"
+      },
+      {
+        "filename": "references/paper-distill-schema.md",
+        "sha256": "cabb616b84549b7148a6b1f135584805e3752c03d12040f83a7bdc82bf185e77"
+      },
+      {
+        "filename": "references/platform-adapt.md",
+        "sha256": "03a2a5cf16f983f0833f2942966a1a87d0fc85bb05c93cf27ff73d4ea67a8e06"
+      },
+      {
+        "filename": "references/slide-design.md",
+        "sha256": "9a0387346256dccfd6f35cc9be66d41edbd3dedd637e61c0e8df9e0941beb910"
+      },
+      {
+        "filename": "references/slide-plan.example.json",
+        "sha256": "8188aa809e6362e60088a39fb020bfab47bae7089c8a6e90b0768d79bd10f409"
+      },
+      {
+        "filename": "references/slide-plan.style-transfer.example.json",
+        "sha256": "223b3c78219b43ced6d61db5a4aa818e723b724f2c03bb8a52a4b18d52789fb6"
+      },
+      {
+        "filename": "references/video-storyboard.md",
+        "sha256": "ce326b7eb72001d879b71ff7f0225b4871a887eeecf2baadbeddc8e187cd8c48"
+      },
+      {
+        "filename": "scripts/paper_ingest.py",
+        "sha256": "a995c2cfa82115271a75f33d08fbf3f5ead4368e05955c5ff938eca4518a7841"
+      },
+      {
+        "filename": "scripts/render_slides.py",
+        "sha256": "656c56c9032527c2680d19476b6047339a3314035fd92f4475edc4f413752b83"
+      }
+    ],
+    "source_changes": [],
+    "reused_card_design_resources": 10,
+    "adapter": "modules/paper_task.py, paper_ingest_host.py and paper_slide_font.py; existing skills.prepare, native role/workspace and media owners; original renderer layout/validation/audit preserved; existing media_fonts CSS fallback added without replacing preferred families; original manifest intent uses existing assets.import/assets.tag owner",
+    "local_parser_scope": "Host wrapper reuses original CLI and disables parent .env discovery. Local parser default clears cloud token in this child only; explicit --cloud-parser requires existing configured MinerU and user selection/upload authorization. No key or parser service owner added.",
+    "verification_scope": "full resources/read-only Profile and hidden source preparation plus real synthetic local PDF extraction and original 3-slide render/audit/font-load components; native scientific distillation, narrated/subtitled final video and n8n business chain remain unverified"
+  },
+  "paper_slides_host_execution": {
+    "capability": "paperslides.run",
+    "native_tool": "easel_paper_slides",
+    "adapter": "modules/content_paper_slides.py; existing media_backends and protected Codex native owner",
+    "original_renderer": "modules/vendor/skills/paper-explainer/scripts/render_slides.py",
+    "source_changes": [],
+    "font_policy": "Reuse existing paper_slide_font/media_fonts official cached provisioning; whole original font/CSS preserved. No subsetting/compression adopted.",
+    "delivery_contract": "PNG slides, original render/audit reports and contact sheet are deliverables. Full-font HTML is retained as a hashed workspace intermediate; it is not claimed as a frozen native artifact when it exceeds the unchanged 16MiB file snapshot boundary.",
+    "verification_scope": "Original three-slide selftest via retained Codex Agent and actual protected n8n owner; validate/render/read-only audit passed, all three PNG hashes equal original local control; scientific paper distillation and narrated/subtitled final video remain pending.",
+    "failed_evidence_preserved": [
+      "V6kQxh: direct native sandbox temporary-directory EPERM",
+      "PujnJp: isolated HOME lacked installed browser cache",
+      "aVKak5: missing delivery links",
+      "v2Nd05: full-font HTML exceeded existing artifact snapshot boundary"
+    ],
+    "accepted_case": "agent-studio-recipe-live-jXDAM5/studio-n8n-workflow-launch-0mXX1D"
+  },
+  "account_catalogue": {
+    "manifest": "modules/vendor/account-platforms.json",
+    "sourceHashes": {
+      "web/app.py": "89fe15db82b04d5bd9bba28018e2fd1913302293aadf3852fdab81f62e3ea965",
+      "skills/shared/scripts/web_publisher.py": "de0db840e62dc6e3e2e7e4a8fa48ab39cfc53271944650b8b3bec3cc4dc194b5",
+      "skills/shared/scripts/douyin_publish.py": "cc15ecc1462d367fea8f0b5afb9387f282433b6d8d49ee6eccfb028dcc6ac1c0",
+      "skills/shared/scripts/weixin_mp_stats.py": "f2e307d052c6e4f34d4f6279e7d4a1da66f9870faa11c3c1ed6ab5789d535f99",
+      "skills/shared/scripts/bili_login.py": "7cc40fd24830680cbf32681475baae0edb0ca410bdcc809c4ba3a2360bab97eb"
+    },
+    "scope": "Public platform and account detection rules only; no browser profiles, cookies, credentials or runtime environment read",
+    "owners": {
+      "browser": "Studio browser session registry and selected-workspace tabs",
+      "xiaohongshu": "shared skill:xhs-auth"
+    }
+  },
+  "profile_baseline": {
+    "source_file": "web/app.py",
+    "source_basis": "local source bytes; hashes authoritative",
+    "source_sha256": "89fe15db82b04d5bd9bba28018e2fd1913302293aadf3852fdab81f62e3ea965",
+    "vendored_file": "modules/vendor/profile_baseline.py",
+    "vendored_sha256": "60fc0bf65773804b52fe44a4d4de4a0a01c18b4b3df57802ecec080ee1aa2581",
+    "functions": {
+      "_form_to_instruction": "803411e61750dee68ea5882bc3a5dc235264ec250adab29dfa8cfcf943fa75d9",
+      "_write_baseline_profile": "9489cffc5fd34711fda7556f28f56e8836e9ca82777f88392c982ff5279f3225"
+    },
+    "source_changes": [],
+    "adapter": "modules/content_profiles.py",
+    "license": "Apache-2.0"
+  }
+}

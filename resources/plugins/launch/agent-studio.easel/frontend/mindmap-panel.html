@@ -1,0 +1,46 @@
+<div id="mindmap-export-panel" hidden>
+  <h3>思维导图 · Mindmap</h3>
+  <p>
+    将工作区 Markdown 大纲生成可展开、折叠和缩放的 HTML，也可导出 PNG。<br />Render a Markdown
+    outline as interactive HTML, with an optional PNG.
+  </p>
+  <div class="grid">
+    <label
+      >大纲路径 · Outline path<input
+        id="mindmap-input"
+        maxlength="4000"
+        placeholder="outputs/topic/outline.md"
+    /></label>
+    <label
+      >HTML 输出路径 · HTML output path<input
+        id="mindmap-output"
+        maxlength="4000"
+        placeholder="outputs/topic/mindmap.html"
+    /></label>
+    <label>标题（可选） · Title (optional)<input id="mindmap-title" maxlength="1000" /></label>
+    <label
+      >背景色 · Background color<input id="mindmap-background" maxlength="80" value="#ffffff"
+    /></label>
+    <label
+      >导出 PNG · Export PNG<select id="mindmap-png">
+        <option value="false">仅 HTML · HTML only</option>
+        <option value="true">HTML 和 PNG · HTML and PNG</option>
+      </select></label
+    >
+  </div>
+  <p>
+    HTML 的交互和 PNG 导出需要联网。PNG 与 HTML 保存在同一目录；请使用未占用的文件名。<br />Interactivity
+    and PNG export require network access. Both files share one directory. Choose an unused
+    filename.
+  </p>
+  <button id="mindmap-render">生成导图 · Render mindmap</button>
+  <p id="mindmap-status" role="status" aria-live="polite"></p>
+  <div id="mindmap-result" hidden>
+    <p id="mindmap-files"></p>
+    <p>
+      成品已保存在工作区。返回项目后，在文件列表中选择「查看文件」。<br />Return to the project and
+      choose View File in the file list.
+    </p>
+    <img id="mindmap-preview" class="preview" alt="思维导图预览 · Mindmap preview" hidden />
+  </div>
+</div>

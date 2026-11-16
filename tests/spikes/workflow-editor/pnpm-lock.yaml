@@ -1,0 +1,968 @@
+lockfileVersion: '9.0'
+
+settings:
+  autoInstallPeers: true
+  excludeLinksFromLockfile: false
+
+importers:
+
+  .:
+    dependencies:
+      '@flowgram.ai/free-layout-editor':
+        specifier: 1.0.14
+        version: 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(styled-components@6.5.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7))
+      '@xyflow/react':
+        specifier: 12.11.5
+        version: 12.11.5(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      react:
+        specifier: 19.2.7
+        version: 19.2.7
+      react-dom:
+        specifier: 19.2.7
+        version: 19.2.7(react@19.2.7)
+
+packages:
+
+  '@dagrejs/graphlib@2.2.2':
+    resolution: {integrity: sha512-CbyGpCDKsiTg/wuk79S7Muoj8mghDGAESWGxcSyhHX5jD35vYMBZochYVFzlHxynpE9unpu6O+4ZuhrLxASsOg==}
+    engines: {node: '>17.0.0'}
+
+  '@emotion/is-prop-valid@1.4.0':
+    resolution: {integrity: sha512-QgD4fyscGcbbKwJmqNvUMSE02OsHUa+lAWKdEUIJKgqe5IwRSKd7+KhibEWdaKwgjLj0DRSHA9biAIqGBk05lw==}
+
+  '@emotion/memoize@0.9.0':
+    resolution: {integrity: sha512-30FAj7/EoJ5mwVPOWhAyCX+FPfMDrVecJAM+Iw9NRoSl4BBAQeqj4cApHHUXOVvIPgLVDsCFoz/hGD+5QQD1GQ==}
+
+  '@flowgram.ai/background-plugin@1.0.14':
+    resolution: {integrity: sha512-pAn0Qm3ePIVgsPi/p9kzcj0V/9W2BEhSO9F1v9+P1q9RHqP/SfB7M8gPkYl4LOCQIYLYTXL1lT8uRKTMslOEzw==}
+    peerDependencies:
+      react: '>=16.8'
+      react-dom: '>=16.8'
+
+  '@flowgram.ai/command@1.0.14':
+    resolution: {integrity: sha512-Vkfohq+q92AhjBF7mjCqZl0WQ2c7e9Ktdwcd0+XSPfO6I148y0yV/f78ckR7S2JAWMWpJPqhMBmy3fE58gt+kQ==}
+    peerDependencies:
+      react: '>=16.8'
+      react-dom: '>=16.8'
+
+  '@flowgram.ai/core@1.0.14':
+    resolution: {integrity: sha512-LcyS6FbAwfYippQeQaM2OH8yq409jqA9DN96w5qyD4qzGIdY1W7dp1A1A0NZgWPKqOqsH+sj6oGtTSuqEyeCnw==}
+    peerDependencies:
+      react: '>=16.8'
+      react-dom: '>=16.8'
+
+  '@flowgram.ai/document@1.0.14':
+    resolution: {integrity: sha512-VutMCmbIUXye3gonMhAFxkAa0ciTnNREMaS42jd8rGNlpmYQA82iSBfo0z1tqiT7qNEdeBCCuXimA4yKZ6Ukbw==}
+
+  '@flowgram.ai/editor@1.0.14':
+    resolution: {integrity: sha512-IcSEa5z+JcIQor6Vbb1Hb05fdY4D8l1pzaFQUeeLde6QrpbtDEZBCjtKJAtXoeuZ1IiOsu2dRKMZjzTHHrIw7A==}
+    peerDependencies:
+      react: '>=16.8'
+      react-dom: '>=16.8'
+
+  '@flowgram.ai/form-core@1.0.14':
+    resolution: {integrity: sha512-CWCwWBPUq13x0h/ohPD9dLC1OAM+IH+UAoLxStqqDjaSKG90oCBoxPjp5aRbhsQdfrH/MsZ61RQya17ySf0nGQ==}
+    peerDependencies:
+      react: '>=16.8'
+      react-dom: '>=16.8'
+
+  '@flowgram.ai/form@1.0.14':
+    resolution: {integrity: sha512-IFr7NmZ533euUi3zFg8+op7Kojw17SGCidysQfmdyeaKb8UK5Os/s9/0Cmb2dA8xkOUNWPp/WTKL1Psk0by6QA==}
+    peerDependencies:
+      react: '>=16.8'
+      react-dom: '>=16.8'
+
+  '@flowgram.ai/free-auto-layout-plugin@1.0.14':
+    resolution: {integrity: sha512-znAmbxUsfNSYrGHdOhPeJj3A8P13rhOrvPGHnQZlQmlsKz9tDIjnpgNQJrRq9puHwrJdS8oAC32EIddtfSBuig==}
+    peerDependencies:
+      react: '>=16.8'
+      react-dom: '>=16.8'
+      styled-components: '>=5'
+
+  '@flowgram.ai/free-history-plugin@1.0.14':
+    resolution: {integrity: sha512-J3WDKcKQN03Ry1kfHlBHj/ykIjv7stO+qVpFCzHAcDrhQGV6fWSJiuhJpt/hbxIuZvElXkw32mcW9wT81pedHA==}
+    peerDependencies:
+      react: '>=16.8'
+      react-dom: '>=16.8'
+
+  '@flowgram.ai/free-hover-plugin@1.0.14':
+    resolution: {integrity: sha512-rOM/bucoevZ3NH4eUljI8F+YAuCx72SH28j+yRbfdkWUZhXM5TKCKJP5R/syRDYNz+4GX+/bgvjUnElmmMdKjA==}
+    peerDependencies:
+      react: '>=16.8'
+      react-dom: '>=16.8'
+
+  '@flowgram.ai/free-layout-core@1.0.14':
+    resolution: {integrity: sha512-N4TOvMeCekkVjOAgL+CpRBI+ga3jdM6l+b/cBc7GRi3WTaU36Ep01fidLF2nMUjMMvlO5E3VfwY9URylGs//sw==}
+    peerDependencies:
+      react: '>=16.8'
+      react-dom: '>=16.8'
+
+  '@flowgram.ai/free-layout-editor@1.0.14':
+    resolution: {integrity: sha512-kczjZs7TxmD9t3YFElCpk2jYkHkPRUQG6GwlXSPxOXtnNc0sJa1oY5RV4z48nsZy3Uf/Kc0g2512hdzbRIU/Iw==}
+    peerDependencies:
+      react: '>=16.8'
+      react-dom: '>=16.8'
+
+  '@flowgram.ai/free-lines-plugin@1.0.14':
+    resolution: {integrity: sha512-OFizYZLjU5juJpmVgLdMqfenkYOH6sayZYm8qHz3YdKxnGEJrg/M6QzCRYl7mV/iclfRZ+g77Huqmt4oaDkLuA==}
+    peerDependencies:
+      react: '>=16.8'
+      react-dom: '>=16.8'
+      styled-components: '>=5'
+
+  '@flowgram.ai/free-stack-plugin@1.0.14':
+    resolution: {integrity: sha512-JX1kGkGIujzNTe3dD0T/brAB09sAodc1NrDJXKr/JGHlYOWuBpKRxMKb0get1v0nS1zTw/H1meWub5TtDmhCBA==}
+    peerDependencies:
+      react: '>=16.8'
+      react-dom: '>=16.8'
+      styled-components: '>=5'
+
+  '@flowgram.ai/history-node-plugin@1.0.14':
+    resolution: {integrity: sha512-s9dPJRyX9mdO+D0ajvNge3B/pF5pC/NdNTmiJm+q62xK405Oe7duEDTAKISPlPlrlAi4vGufDIgvNBbUTaRN2A==}
+    peerDependencies:
+      react: '>=16.8'
+      react-dom: '>=16.8'
+
+  '@flowgram.ai/history@1.0.14':
+    resolution: {integrity: sha512-mga2UIpr4yD0N+c1axZxoONLyHowNcJmPmY29ZiGyMji2mAzJLojuhiTefHAi+gAo74HniYO3uxZP6/jlCAlIg==}
+
+  '@flowgram.ai/i18n-plugin@1.0.14':
+    resolution: {integrity: sha512-IZ1HUvpKeqeDrDwO7zWqKuOAAOzirkPvQuef+ps/qgctDpmKZ+76tEcq28213ZCyMG8TWpWud/26u6o/F98F/A==}
+
+  '@flowgram.ai/i18n@1.0.14':
+    resolution: {integrity: sha512-YCua3j+gThjAH5ro+pwZmc/kjvijAZlZwzt9hx9ZJtHK3yxQ1aeLdyrvbiQNyp2aIRgD/4eTtoGFhoLnVPmjHg==}
+
+  '@flowgram.ai/materials-plugin@1.0.14':
+    resolution: {integrity: sha512-U+o0qKASfAo/adRI6vp5sw0YAtNfQuB416Q9SnKu0MW2wk7l9htEDCAIw9ZLA0Ov2FSps1/OUmjx1RE2/9pRzQ==}
+    peerDependencies:
+      react: '>=16.8'
+      react-dom: '>=16.8'
+
+  '@flowgram.ai/node-core-plugin@1.0.14':
+    resolution: {integrity: sha512-duzwWrSl1RzNqlFveFgLeOPe7Zn4qrL9u9fap8Yv53FAf4AuKhiMBbUk9QBxoH0Dx/0SR5S1Lat+WTr80Cfzhg==}
+    peerDependencies:
+      react: '>=16.8'
+      react-dom: '>=16.8'
+
+  '@flowgram.ai/node-variable-plugin@1.0.14':
+    resolution: {integrity: sha512-2MihToa8VdCd8z8SBbskyQjY55xNcTmdTeujN4Om/VVOyORRFxXLtBVqbW2D0aNvaD/xhxy+G2v/JSZCtDKHUA==}
+    peerDependencies:
+      react: '>=16.8'
+      react-dom: '>=16.8'
+
+  '@flowgram.ai/node@1.0.14':
+    resolution: {integrity: sha512-qCvCZOtqtSCZJBYAuJ2KfhxlDS3g8wckYUu2Tn7KCelxuRQGpocO6WPdmD4NfQ8bxdSf3u+E3LhuVydDe4vu7w==}
+    peerDependencies:
+      react: '>=16.8'
+      react-dom: '>=16.8'
+
+  '@flowgram.ai/playground-react@1.0.14':
+    resolution: {integrity: sha512-rH4kPL1STHjZ1tvFdu3WQuDLLDRdapruzEu5aWaj16hUQPWunfcWPoxS1XhBxc7FVL0mZJIQuQV0/TTuokU3vg==}
+    peerDependencies:
+      react: '>=16.8'
+      react-dom: '>=16.8'
+
+  '@flowgram.ai/reactive@1.0.14':
+    resolution: {integrity: sha512-NdWzwY+D+0+1gW/Kkzpar65cz+Qnw3cOIPGDexDIEtThigdvJ+707wBJUSJoD/PhAByJoX1Hw+PbnqzVN2jn9Q==}
+    peerDependencies:
+      react: '>=16.8'
+      react-dom: '>=16.8'
+
+  '@flowgram.ai/redux-devtool-plugin@1.0.14':
+    resolution: {integrity: sha512-XjfC1i6d3MgojKKbVV29BU8lgRNxzMd9QOOguiQcmlyEiSeEYItT2/uxnYkKBpaI0kRs0H/dAbkqsJ6RMy0p3A==}
+
+  '@flowgram.ai/renderer@1.0.14':
+    resolution: {integrity: sha512-D6y+9mPWV1FKlBkLIcEbIj1NSnTQCNg3eTX3k6o5tmBPIT+tOjW9xHJnkLremPM6buAVq3kr3/NrAdLtfmUkmA==}
+    peerDependencies:
+      react: '>=16.8'
+      react-dom: '>=16.8'
+
+  '@flowgram.ai/select-box-plugin@1.0.14':
+    resolution: {integrity: sha512-/Afv66FQ+PkLqo/jgEePYY8oElMSWVAysU5OQk3n7Zhs1L9rc/Zdt1ddrgnegQhb5zYgBWAPBYF+pZKAVHUk8Q==}
+    peerDependencies:
+      react: '>=16.8'
+      react-dom: '>=16.8'
+
+  '@flowgram.ai/shortcuts-plugin@1.0.14':
+    resolution: {integrity: sha512-6KGkk2Y6iSiM+hUhZACOZxIqQVzNdMmMZMutUUTIBiPF7UyhaE3rEl+g9pDqPoUKbwyWjvDSxAPAvAOoCZTlbg==}
+
+  '@flowgram.ai/utils@1.0.14':
+    resolution: {integrity: sha512-pZbiLxKodPqXs1Oq5o/DH3Y/voNv9wWdYAoVrPEcn7ekJh2LLGPwPVzjW2ag4SQ3Ql0ZA+7GVk7PIn8qLUMwMw==}
+    peerDependencies:
+      react: '>=16.8'
+      react-dom: '>=16.8'
+
+  '@flowgram.ai/variable-core@1.0.14':
+    resolution: {integrity: sha512-iQSwnV/dpjIg7G+ljVLDP/+K/txmwO7gB+4/3YEIxVTOdednW5i+3nLxOw3YKnRciqZfBNqsAe7QrRQrYGwFXA==}
+    peerDependencies:
+      react: '>=16.8'
+      react-dom: '>=16.8'
+
+  '@flowgram.ai/variable-layout@1.0.14':
+    resolution: {integrity: sha512-CFV2+YasFg3HvfhA5IPQvwyejrNhOkqcFBegc+De4HYl6kelWQ926W0+jDEVO2xm5cYfblm/QZZlFKxnFX62bw==}
+
+  '@flowgram.ai/variable-plugin@1.0.14':
+    resolution: {integrity: sha512-M1xQzHWUdRRJ6CUbuXOUgMcWCj8EhyupJJsQSBjnAr2AD6JueJtr3/DTnuIKDIIWY4peCq7uKQOclXPqknND0w==}
+
+  '@inversifyjs/common@1.4.0':
+    resolution: {integrity: sha512-qfRJ/3iOlCL/VfJq8+4o5X4oA14cZSBbpAmHsYj8EsIit1xDndoOl0xKOyglKtQD4u4gdNVxMHx4RWARk/I4QA==}
+
+  '@inversifyjs/core@1.3.5':
+    resolution: {integrity: sha512-B4MFXabhNTAmrfgB+yeD6wd/GIvmvWC6IQ8Rh/j2C3Ix69kmqwz9pr8Jt3E+Nho9aEHOQCZaGmrALgtqRd+oEQ==}
+
+  '@inversifyjs/reflect-metadata-utils@0.2.4':
+    resolution: {integrity: sha512-u95rV3lKfG+NT2Uy/5vNzoDujos8vN8O18SSA5UyhxsGYd4GLQn/eUsGXfOsfa7m34eKrDelTKRUX1m/BcNX5w==}
+    peerDependencies:
+      reflect-metadata: 0.2.2
+
+  '@phosphor/algorithm@1.2.0':
+    resolution: {integrity: sha512-C9+dnjXyU2QAkWCW6QVDGExk4hhwxzAKf5/FIuYlHAI9X5vFv99PYm0EREDxX1PbMuvfFBZhPNu0PvuSDQ7sFA==}
+
+  '@phosphor/collections@1.2.0':
+    resolution: {integrity: sha512-T9/0EjSuY6+ga2LIFRZ0xupciOR3Qnyy8Q95lhGTC0FXZUFwC8fl9e8On6IcwasCszS+1n8dtZUWSIynfgdpzw==}
+
+  '@phosphor/messaging@1.3.0':
+    resolution: {integrity: sha512-k0JE+BTMKlkM335S2AmmJxoYYNRwOdW5jKBqLgjJdGRvUQkM0+2i60ahM45+J23atGJDv9esKUUBINiKHFhLew==}
+
+  '@tweenjs/tween.js@18.6.4':
+    resolution: {integrity: sha512-lB9lMjuqjtuJrx7/kOkqQBtllspPIN+96OvTCeJ2j5FEzinoAXTdAMFnDAQT1KVPRlnYfBrqxtqP66vDM40xxQ==}
+
+  '@types/d3-color@3.1.3':
+    resolution: {integrity: sha512-iO90scth9WAbmgv7ogoq57O9YpKmFBbmoEoCHDB2xMBY0+/KVrqAaCDyCE16dUspeOvIxFFRI+0sEtqDqy2b4A==}
+
+  '@types/d3-drag@3.0.7':
+    resolution: {integrity: sha512-HE3jVKlzU9AaMazNufooRJ5ZpWmLIoc90A37WU2JMmeq28w1FQqCZswHZ3xR+SuxYftzHq6WU6KJHvqxKzTxxQ==}
+
+  '@types/d3-interpolate@3.0.4':
+    resolution: {integrity: sha512-mgLPETlrpVV1YRJIglr4Ez47g7Yxjl1lj7YKsiMCb27VJH9W8NVM6Bb9d8kkpG/uAQS5AmbA48q2IAolKKo1MA==}
+
+  '@types/d3-selection@3.0.11':
+    resolution: {integrity: sha512-bhAXu23DJWsrI45xafYpkQ4NtcKMwWnAC/vKrd2l+nxMFuvOT3XMYTIj2opv8vq8AO5Yh7Qac/nSeP/3zjTK0w==}
+
+  '@types/d3-transition@3.0.9':
+    resolution: {integrity: sha512-uZS5shfxzO3rGlu0cC3bjmMFKsXv+SmZZcgp0KD22ts4uGXp5EVYGzu/0YdwZeKmddhcAccYtREJKkPfXkZuCg==}
+
+  '@types/d3-zoom@3.0.8':
+    resolution: {integrity: sha512-iqMC4/YlFCSlO8+2Ii1GGGliCAY4XdeG748w5vQUbevlbDu0zSjH/+jojorQVBK/se0j6DUFNPBGSqD3YWYnDw==}
+
+  '@xyflow/react@12.11.5':
+    resolution: {integrity: sha512-QqoryGkqEhWBuQN9bZWRKhwr3Uoj9lCGj/tg0NnIWHHEOXV+5c8cYsc7Q9TST63V92lHqcNV9P5cjvJ9ZAmblQ==}
+    peerDependencies:
+      '@types/react': '>=17'
+      '@types/react-dom': '>=17'
+      react: '>=17'
+      react-dom: '>=17'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      '@types/react-dom':
+        optional: true
+
+  '@xyflow/system@0.0.81':
+    resolution: {integrity: sha512-hfbafW4i7uLq7ILok8QWFFm4KMFw22lbZNJHKfHOMSOOoCk5e5m8yfr84UV9NaJajmogWaLVnp2XFU9JQejlqg==}
+
+  bezier-js@6.1.4:
+    resolution: {integrity: sha512-PA0FW9ZpcHbojUCMu28z9Vg/fNkwTj5YhusSAjHHDfHDGLxJ6YUKrAN2vk1fP2MMOxVw4Oko16FMlRGVBGqLKg==}
+
+  bignumber.js@11.1.5:
+    resolution: {integrity: sha512-6WmzCNtUnfKpbozq+hOgWaZMMzORmYBwF1xZScyoIX3QRYWeKTtxxwDOW5tIz7C9BdjkIYHGTcelCLkXg0mndw==}
+
+  classcat@5.0.5:
+    resolution: {integrity: sha512-JhZUT7JFcQy/EzW605k/ktHtncoo9vnyW/2GspNYwFlN1C/WmjuV/xtS04e9SOkL2sTdw0VAZ2UGCcQ9lR6p6w==}
+
+  clsx@1.2.1:
+    resolution: {integrity: sha512-EcR6r5a8bj6pu3ycsa/E/cKVGuTgZJZdsyUYHOksG/UHIiKfjxzRxYJpyVBwYaQeOvghal9fcc4PidlgzugAQg==}
+    engines: {node: '>=6'}
+
+  csstype@3.2.3:
+    resolution: {integrity: sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==}
+
+  d3-color@3.1.0:
+    resolution: {integrity: sha512-zg/chbXyeBtMQ1LbD/WSoW2DpC3I0mpmPdW+ynRTj/x2DAWYrIY7qeZIHidozwV24m4iavr15lNwIwLxRmOxhA==}
+    engines: {node: '>=12'}
+
+  d3-dispatch@3.0.1:
+    resolution: {integrity: sha512-rzUyPU/S7rwUflMyLc1ETDeBj0NRuHKKAcvukozwhshr6g6c5d8zh4c2gQjY2bZ0dXeGLWc1PF174P2tVvKhfg==}
+    engines: {node: '>=12'}
+
+  d3-drag@3.0.0:
+    resolution: {integrity: sha512-pWbUJLdETVA8lQNJecMxoXfH6x+mO2UQo8rSmZ+QqxcbyA3hfeprFgIT//HW2nlHChWeIIMwS2Fq+gEARkhTkg==}
+    engines: {node: '>=12'}
+
+  d3-ease@3.0.1:
+    resolution: {integrity: sha512-wR/XK3D3XcLIZwpbvQwQ5fK+8Ykds1ip7A2Txe0yxncXSdq1L9skcG7blcedkOX+ZcgxGAmLX1FrRGbADwzi0w==}
+    engines: {node: '>=12'}
+
+  d3-interpolate@3.0.1:
+    resolution: {integrity: sha512-3bYs1rOD33uo8aqJfKP3JWPAibgw8Zm2+L9vBKEHJ2Rg+viTR7o5Mmv5mZcieN+FRYaAOWX5SJATX6k1PWz72g==}
+    engines: {node: '>=12'}
+
+  d3-selection@3.0.0:
+    resolution: {integrity: sha512-fmTRWbNMmsmWq6xJV8D19U/gw/bwrHfNXxrIN+HfZgnzqTHp9jOmKMhsTUjXOJnZOdZY9Q28y4yebKzqDKlxlQ==}
+    engines: {node: '>=12'}
+
+  d3-timer@3.0.1:
+    resolution: {integrity: sha512-ndfJ/JxxMd3nw31uyKoY2naivF+r29V+Lc0svZxe1JvvIRmi8hUsrMvdOwgS1o6uBHmiz91geQ0ylPP0aj1VUA==}
+    engines: {node: '>=12'}
+
+  d3-transition@3.0.1:
+    resolution: {integrity: sha512-ApKvfjsSR6tg06xrL434C0WydLr7JewBB3V+/39RMHsaXTOG0zmt/OAXeng5M5LBm0ojmxJrpomQVZ1aPvBL4w==}
+    engines: {node: '>=12'}
+    peerDependencies:
+      d3-selection: 2 - 3
+
+  d3-zoom@3.0.0:
+    resolution: {integrity: sha512-b8AmV3kfQaqWAuacbPuNbL6vahnOJflOhexLzMMNLga62+/nh0JzvJ0aO/5a5MVgUFGS7Hu1P9P03o3fJkDCyw==}
+    engines: {node: '>=12'}
+
+  fast-equals@2.0.4:
+    resolution: {integrity: sha512-caj/ZmjHljPrZtbzJ3kfH5ia/k4mTJe/qSiXAGzxZWRZgsgDV0cvNaQULqUX8t0/JVlzzEdYOwCN5DmzTxoD4w==}
+
+  i18n-js@4.5.3:
+    resolution: {integrity: sha512-5/tT6R9t9qlYqGhxGq9I9Ap3WKUaAMq5aRuO1gqAcUqm6xGbL0jwTAjSFjgbx935BAV8QbEzvQOzE796dUlEfA==}
+
+  inversify@6.2.2:
+    resolution: {integrity: sha512-KB836KHbZ9WrUnB8ax5MtadOwnqQYa+ZJO3KWbPFgcr4RIEnHM621VaqFZzOZd9+U7ln6upt9n0wJei7x2BNqw==}
+    peerDependencies:
+      reflect-metadata: ~0.2.2
+
+  lodash-es@4.18.1:
+    resolution: {integrity: sha512-J8xewKD/Gk22OZbhpOVSwcs60zhd95ESDwezOFuA3/099925PdHJ7OFHNTGtajL3AlZkykD32HykiMo+BIBI8A==}
+
+  lodash@4.18.1:
+    resolution: {integrity: sha512-dMInicTPVE8d1e5otfwmmjlxkZoUpiVLwyeTdUsi/Caj/gfzzblBcCE5sRHV/AsjuCmxWrte2TNGSYuCeCq+0Q==}
+
+  make-plural@7.5.0:
+    resolution: {integrity: sha512-0booA+aVYyVFoR67JBHdfVk0U08HmrBH2FrtmBqBa+NldlqXv/G2Z9VQuQq6Wgp2jDWdybEWGfBkk1cq5264WA==}
+
+  nanoid@5.1.16:
+    resolution: {integrity: sha512-kVrnsrJqMR8+oLJnGEmSWw9BivK5mt7H3FZatVRjrc5wGqFYuBxX1yG7+A7Gi5AefkX6t/oCkizcQgpu0cY1dQ==}
+    engines: {node: ^18 || >=20}
+    hasBin: true
+
+  react-dom@19.2.7:
+    resolution: {integrity: sha512-t0BRVXvbiE/o20Hfw669rLbMCDWtYZLvmJigy2f0MxsXF+71pxhR3xOkspmsO8h3ZlNzyibAmtCa3l4lYKk6gQ==}
+    peerDependencies:
+      react: ^19.2.7
+
+  react@19.2.7:
+    resolution: {integrity: sha512-HNe9WslTbXmFK8o8cmwgAeJFSBvt1bPdHCVKtaaV+WlAN36mpT4hcRpwbf3fY56ar2oIXzsBpOAiIRHAdY0OlQ==}
+    engines: {node: '>=0.10.0'}
+
+  reflect-metadata@0.2.2:
+    resolution: {integrity: sha512-urBwgfrvVP/eAyXx4hluJivBKzuEbSQs9rKWCrCkbSxNv8mxPcUZKeuoF3Uy4mJl3Lwprp6yy5/39VWigZ4K6Q==}
+
+  rxjs@7.8.2:
+    resolution: {integrity: sha512-dhKf903U/PQZY6boNNtAGdWbG85WAbjT/1xYoZIC7FAY0yWapOBQVsVrDl58W86//e1VpMNBtRV4MaXfdMySFA==}
+
+  scheduler@0.27.0:
+    resolution: {integrity: sha512-eNv+WrVbKu1f3vbYJT/xtiF5syA5HPIMtf9IgY/nKg0sWqzAUEvqY/xm7OcZc/qafLx/iO9FgOmeSAp4v5ti/Q==}
+
+  styled-components@6.5.3:
+    resolution: {integrity: sha512-vAX79sfpmUerP9fsTTxoTrBDE0RuO4ahjInyWYoohNgqrdg63Ms4q6FJ/o2Fyity82NU3cujOT8Ewl9TThBdwg==}
+    engines: {node: '>= 16'}
+    peerDependencies:
+      css-to-react-native: '>= 3.2.0'
+      react: '>= 16.8.0'
+      react-dom: '>= 16.8.0'
+      react-native: '>= 0.68.0'
+    peerDependenciesMeta:
+      css-to-react-native:
+        optional: true
+      react-dom:
+        optional: true
+      react-native:
+        optional: true
+
+  stylis@4.3.6:
+    resolution: {integrity: sha512-yQ3rwFWRfwNUY7H5vpU0wfdkNSnvnJinhF9830Swlaxl03zsOjCfmX0ugac+3LtK0lYSgwL/KXc8oYL3mG4YFQ==}
+
+  tslib@2.8.1:
+    resolution: {integrity: sha512-oJFu94HQb+KVduSUQL7wnpmqnfmLsOA/nAh6b6EH0wCEoK0/mPeXU6c3wKDV83MkOuHPRHtSXKKU99IBazS/2w==}
+
+  use-sync-external-store@1.6.0:
+    resolution: {integrity: sha512-Pp6GSwGP/NrPIrxVFAIkOQeyw8lFenOHijQWkUTrDvrF4ALqylP2C/KCkeS9dpUM3KvYRQhna5vt7IL95+ZQ9w==}
+    peerDependencies:
+      react: ^16.8.0 || ^17.0.0 || ^18.0.0 || ^19.0.0
+
+  zustand@4.5.7:
+    resolution: {integrity: sha512-CHOUy7mu3lbD6o6LJLfllpjkzhHXSBlX8B9+qPddUsIfeF5S/UZ5q0kmCsnRqT1UHFQZchNFDDzMbQsuesHWlw==}
+    engines: {node: '>=12.7.0'}
+    peerDependencies:
+      '@types/react': '>=16.8'
+      immer: '>=9.0.6'
+      react: '>=16.8'
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+      immer:
+        optional: true
+      react:
+        optional: true
+
+snapshots:
+
+  '@dagrejs/graphlib@2.2.2': {}
+
+  '@emotion/is-prop-valid@1.4.0':
+    dependencies:
+      '@emotion/memoize': 0.9.0
+
+  '@emotion/memoize@0.9.0': {}
+
+  '@flowgram.ai/background-plugin@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/utils': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      react: 19.2.7
+      react-dom: 19.2.7(react@19.2.7)
+      reflect-metadata: 0.2.2
+
+  '@flowgram.ai/command@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/utils': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      react: 19.2.7
+      react-dom: 19.2.7(react@19.2.7)
+      reflect-metadata: 0.2.2
+
+  '@flowgram.ai/core@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/command': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/utils': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@phosphor/messaging': 1.3.0
+      '@tweenjs/tween.js': 18.6.4
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      lodash-es: 4.18.1
+      nanoid: 5.1.16
+      react: 19.2.7
+      react-dom: 19.2.7(react@19.2.7)
+      reflect-metadata: 0.2.2
+
+  '@flowgram.ai/document@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/utils': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      lodash-es: 4.18.1
+      nanoid: 5.1.16
+      reflect-metadata: 0.2.2
+    transitivePeerDependencies:
+      - react
+      - react-dom
+
+  '@flowgram.ai/editor@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/document': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/form': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/form-core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/history': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/history-node-plugin': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/i18n-plugin': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/materials-plugin': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/node': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/node-core-plugin': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/node-variable-plugin': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/playground-react': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/reactive': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/redux-devtool-plugin': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/renderer': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/shortcuts-plugin': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/utils': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/variable-plugin': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      react: 19.2.7
+      react-dom: 19.2.7(react@19.2.7)
+      reflect-metadata: 0.2.2
+
+  '@flowgram.ai/form-core@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/document': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/utils': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      lodash-es: 4.18.1
+      react: 19.2.7
+      react-dom: 19.2.7(react@19.2.7)
+      reflect-metadata: 0.2.2
+
+  '@flowgram.ai/form@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/reactive': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/utils': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      fast-equals: 2.0.4
+      lodash-es: 4.18.1
+      nanoid: 5.1.16
+      react: 19.2.7
+      react-dom: 19.2.7(react@19.2.7)
+
+  '@flowgram.ai/free-auto-layout-plugin@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(styled-components@6.5.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7))':
+    dependencies:
+      '@dagrejs/graphlib': 2.2.2
+      '@flowgram.ai/core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/document': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/free-layout-core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/utils': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      react: 19.2.7
+      react-dom: 19.2.7(react@19.2.7)
+      reflect-metadata: 0.2.2
+      styled-components: 6.5.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+
+  '@flowgram.ai/free-history-plugin@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/document': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/form-core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/free-layout-core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/history': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/utils': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      lodash-es: 4.18.1
+      react: 19.2.7
+      react-dom: 19.2.7(react@19.2.7)
+      reflect-metadata: 0.2.2
+
+  '@flowgram.ai/free-hover-plugin@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/document': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/free-layout-core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/renderer': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/utils': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      react: 19.2.7
+      react-dom: 19.2.7(react@19.2.7)
+      reflect-metadata: 0.2.2
+
+  '@flowgram.ai/free-layout-core@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/document': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/form-core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/node': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/reactive': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/utils': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      lodash-es: 4.18.1
+      nanoid: 5.1.16
+      react: 19.2.7
+      react-dom: 19.2.7(react@19.2.7)
+      reflect-metadata: 0.2.2
+
+  '@flowgram.ai/free-layout-editor@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(styled-components@6.5.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7))':
+    dependencies:
+      '@flowgram.ai/editor': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/free-auto-layout-plugin': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(styled-components@6.5.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7))
+      '@flowgram.ai/free-history-plugin': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/free-hover-plugin': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/free-layout-core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/free-lines-plugin': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(styled-components@6.5.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7))
+      '@flowgram.ai/free-stack-plugin': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(styled-components@6.5.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7))
+      '@flowgram.ai/history': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/select-box-plugin': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/utils': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      clsx: 1.2.1
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      react: 19.2.7
+      react-dom: 19.2.7(react@19.2.7)
+      reflect-metadata: 0.2.2
+    transitivePeerDependencies:
+      - styled-components
+
+  '@flowgram.ai/free-lines-plugin@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(styled-components@6.5.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7))':
+    dependencies:
+      '@flowgram.ai/core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/free-layout-core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/free-stack-plugin': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(styled-components@6.5.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7))
+      '@flowgram.ai/renderer': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/utils': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      bezier-js: 6.1.4
+      clsx: 1.2.1
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      react: 19.2.7
+      react-dom: 19.2.7(react@19.2.7)
+      reflect-metadata: 0.2.2
+      styled-components: 6.5.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+
+  '@flowgram.ai/free-stack-plugin@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)(styled-components@6.5.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7))':
+    dependencies:
+      '@flowgram.ai/core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/document': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/free-layout-core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/utils': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      lodash-es: 4.18.1
+      react: 19.2.7
+      react-dom: 19.2.7(react@19.2.7)
+      reflect-metadata: 0.2.2
+      styled-components: 6.5.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+
+  '@flowgram.ai/history-node-plugin@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/document': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/form': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/form-core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/history': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/node': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      lodash-es: 4.18.1
+      react: 19.2.7
+      react-dom: 19.2.7(react@19.2.7)
+      reflect-metadata: 0.2.2
+
+  '@flowgram.ai/history@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/utils': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      lodash-es: 4.18.1
+      nanoid: 5.1.16
+      reflect-metadata: 0.2.2
+    transitivePeerDependencies:
+      - react
+      - react-dom
+
+  '@flowgram.ai/i18n-plugin@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/i18n': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+    transitivePeerDependencies:
+      - react
+      - react-dom
+
+  '@flowgram.ai/i18n@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/utils': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      i18n-js: 4.5.3
+    transitivePeerDependencies:
+      - react
+      - react-dom
+
+  '@flowgram.ai/materials-plugin@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/renderer': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      react: 19.2.7
+      react-dom: 19.2.7(react@19.2.7)
+      reflect-metadata: 0.2.2
+
+  '@flowgram.ai/node-core-plugin@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/document': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/form-core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/node': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      react: 19.2.7
+      react-dom: 19.2.7(react@19.2.7)
+      reflect-metadata: 0.2.2
+
+  '@flowgram.ai/node-variable-plugin@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/document': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/form-core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/node': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/utils': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/variable-plugin': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      react: 19.2.7
+      react-dom: 19.2.7(react@19.2.7)
+      reflect-metadata: 0.2.2
+
+  '@flowgram.ai/node@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/document': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/form': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/form-core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/utils': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      lodash-es: 4.18.1
+      nanoid: 5.1.16
+      react: 19.2.7
+      react-dom: 19.2.7(react@19.2.7)
+      reflect-metadata: 0.2.2
+
+  '@flowgram.ai/playground-react@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/background-plugin': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/shortcuts-plugin': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/utils': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      react: 19.2.7
+      react-dom: 19.2.7(react@19.2.7)
+      reflect-metadata: 0.2.2
+
+  '@flowgram.ai/reactive@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/utils': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      react: 19.2.7
+      react-dom: 19.2.7(react@19.2.7)
+
+  '@flowgram.ai/redux-devtool-plugin@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/variable-core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      reflect-metadata: 0.2.2
+    transitivePeerDependencies:
+      - react
+      - react-dom
+
+  '@flowgram.ai/renderer@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/document': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/i18n': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/utils': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      lodash-es: 4.18.1
+      react: 19.2.7
+      react-dom: 19.2.7(react@19.2.7)
+      reflect-metadata: 0.2.2
+
+  '@flowgram.ai/select-box-plugin@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/renderer': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      react: 19.2.7
+      react-dom: 19.2.7(react@19.2.7)
+      reflect-metadata: 0.2.2
+
+  '@flowgram.ai/shortcuts-plugin@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      reflect-metadata: 0.2.2
+    transitivePeerDependencies:
+      - react
+      - react-dom
+
+  '@flowgram.ai/utils@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      clsx: 1.2.1
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      nanoid: 5.1.16
+      react: 19.2.7
+      react-dom: 19.2.7(react@19.2.7)
+      reflect-metadata: 0.2.2
+
+  '@flowgram.ai/variable-core@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/utils': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      fast-equals: 2.0.4
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      lodash-es: 4.18.1
+      nanoid: 5.1.16
+      react: 19.2.7
+      react-dom: 19.2.7(react@19.2.7)
+      reflect-metadata: 0.2.2
+      rxjs: 7.8.2
+
+  '@flowgram.ai/variable-layout@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/document': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/free-layout-core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/variable-core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      reflect-metadata: 0.2.2
+    transitivePeerDependencies:
+      - react
+      - react-dom
+
+  '@flowgram.ai/variable-plugin@1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@flowgram.ai/core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/document': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/variable-core': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      '@flowgram.ai/variable-layout': 1.0.14(react-dom@19.2.7(react@19.2.7))(react@19.2.7)
+      inversify: 6.2.2(reflect-metadata@0.2.2)
+      reflect-metadata: 0.2.2
+    transitivePeerDependencies:
+      - react
+      - react-dom
+
+  '@inversifyjs/common@1.4.0': {}
+
+  '@inversifyjs/core@1.3.5(reflect-metadata@0.2.2)':
+    dependencies:
+      '@inversifyjs/common': 1.4.0
+      '@inversifyjs/reflect-metadata-utils': 0.2.4(reflect-metadata@0.2.2)
+    transitivePeerDependencies:
+      - reflect-metadata
+
+  '@inversifyjs/reflect-metadata-utils@0.2.4(reflect-metadata@0.2.2)':
+    dependencies:
+      reflect-metadata: 0.2.2
+
+  '@phosphor/algorithm@1.2.0': {}
+
+  '@phosphor/collections@1.2.0':
+    dependencies:
+      '@phosphor/algorithm': 1.2.0
+
+  '@phosphor/messaging@1.3.0':
+    dependencies:
+      '@phosphor/algorithm': 1.2.0
+      '@phosphor/collections': 1.2.0
+
+  '@tweenjs/tween.js@18.6.4': {}
+
+  '@types/d3-color@3.1.3': {}
+
+  '@types/d3-drag@3.0.7':
+    dependencies:
+      '@types/d3-selection': 3.0.11
+
+  '@types/d3-interpolate@3.0.4':
+    dependencies:
+      '@types/d3-color': 3.1.3
+
+  '@types/d3-selection@3.0.11': {}
+
+  '@types/d3-transition@3.0.9':
+    dependencies:
+      '@types/d3-selection': 3.0.11
+
+  '@types/d3-zoom@3.0.8':
+    dependencies:
+      '@types/d3-interpolate': 3.0.4
+      '@types/d3-selection': 3.0.11
+
+  '@xyflow/react@12.11.5(react-dom@19.2.7(react@19.2.7))(react@19.2.7)':
+    dependencies:
+      '@xyflow/system': 0.0.81
+      classcat: 5.0.5
+      react: 19.2.7
+      react-dom: 19.2.7(react@19.2.7)
+      zustand: 4.5.7(react@19.2.7)
+    transitivePeerDependencies:
+      - immer
+
+  '@xyflow/system@0.0.81':
+    dependencies:
+      '@types/d3-drag': 3.0.7
+      '@types/d3-interpolate': 3.0.4
+      '@types/d3-selection': 3.0.11
+      '@types/d3-transition': 3.0.9
+      '@types/d3-zoom': 3.0.8
+      d3-drag: 3.0.0
+      d3-interpolate: 3.0.1
+      d3-selection: 3.0.0
+      d3-zoom: 3.0.0
+
+  bezier-js@6.1.4: {}
+
+  bignumber.js@11.1.5: {}
+
+  classcat@5.0.5: {}
+
+  clsx@1.2.1: {}
+
+  csstype@3.2.3: {}
+
+  d3-color@3.1.0: {}
+
+  d3-dispatch@3.0.1: {}
+
+  d3-drag@3.0.0:
+    dependencies:
+      d3-dispatch: 3.0.1
+      d3-selection: 3.0.0
+
+  d3-ease@3.0.1: {}
+
+  d3-interpolate@3.0.1:
+    dependencies:
+      d3-color: 3.1.0
+
+  d3-selection@3.0.0: {}
+
+  d3-timer@3.0.1: {}
+
+  d3-transition@3.0.1(d3-selection@3.0.0):
+    dependencies:
+      d3-color: 3.1.0
+      d3-dispatch: 3.0.1
+      d3-ease: 3.0.1
+      d3-interpolate: 3.0.1
+      d3-selection: 3.0.0
+      d3-timer: 3.0.1
+
+  d3-zoom@3.0.0:
+    dependencies:
+      d3-dispatch: 3.0.1
+      d3-drag: 3.0.0
+      d3-interpolate: 3.0.1
+      d3-selection: 3.0.0
+      d3-transition: 3.0.1(d3-selection@3.0.0)
+
+  fast-equals@2.0.4: {}
+
+  i18n-js@4.5.3:
+    dependencies:
+      bignumber.js: 11.1.5
+      lodash: 4.18.1
+      make-plural: 7.5.0
+
+  inversify@6.2.2(reflect-metadata@0.2.2):
+    dependencies:
+      '@inversifyjs/common': 1.4.0
+      '@inversifyjs/core': 1.3.5(reflect-metadata@0.2.2)
+      reflect-metadata: 0.2.2
+
+  lodash-es@4.18.1: {}
+
+  lodash@4.18.1: {}
+
+  make-plural@7.5.0: {}
+
+  nanoid@5.1.16: {}
+
+  react-dom@19.2.7(react@19.2.7):
+    dependencies:
+      react: 19.2.7
+      scheduler: 0.27.0
+
+  react@19.2.7: {}
+
+  reflect-metadata@0.2.2: {}
+
+  rxjs@7.8.2:
+    dependencies:
+      tslib: 2.8.1
+
+  scheduler@0.27.0: {}
+
+  styled-components@6.5.3(react-dom@19.2.7(react@19.2.7))(react@19.2.7):
+    dependencies:
+      '@emotion/is-prop-valid': 1.4.0
+      csstype: 3.2.3
+      react: 19.2.7
+      stylis: 4.3.6
+    optionalDependencies:
+      react-dom: 19.2.7(react@19.2.7)
+
+  stylis@4.3.6: {}
+
+  tslib@2.8.1: {}
+
+  use-sync-external-store@1.6.0(react@19.2.7):
+    dependencies:
+      react: 19.2.7
+
+  zustand@4.5.7(react@19.2.7):
+    dependencies:
+      use-sync-external-store: 1.6.0(react@19.2.7)
+    optionalDependencies:
+      react: 19.2.7

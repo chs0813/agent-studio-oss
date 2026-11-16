@@ -1,0 +1,68 @@
+<section id="services-panel" hidden>
+  <h2>服务与账号配置 · Services and accounts</h2>
+  <p id="easel-upstream-version" role="status"></p>
+  <p>
+    保存原 Easel 的 API、媒体参数与公众号凭证。密钥存入 Studio 的加密凭证存储，不回显原值。<br />API
+    keys use Studio's encrypted credential storage and are never shown again.
+  </p>
+  <p>
+    “必填项齐全”只表示配置满足原字段规则，服务连接尚未测试。岗位聊天的模型使用所选 Agent 的配置。<br />Complete
+    required fields do not prove connectivity. Chat models remain configured by the selected Agent.
+  </p>
+  <label>功能 · Feature<select id="service-group"></select></label>
+  <div class="actions">
+    <button id="service-refresh">刷新配置 · Refresh</button><span id="service-readiness"></span>
+  </div>
+  <p id="service-status" role="status" aria-live="polite"></p>
+  <div id="service-fields"></div>
+  <h3>媒体依赖检查 · Media prerequisites</h3>
+  <p>
+    仅检查选定功能的本机依赖，不启动 Agent 或加载模型。通过不代表生成质量或服务可用。<br />
+    Checks selected local prerequisites. Does not start agents or load models; production remains
+    untested.
+  </p>
+  <label
+    >检查功能 · Check feature<select id="environment-capability">
+      <option value="audio.run">音频工具 · Audio</option>
+      <option value="audio.mix">混音工具 · Mixing</option>
+      <option value="video.run">视频工具 · Video</option>
+      <option value="shortvideo.run">短视频合成 · Short video</option>
+      <option value="asr.run">ASR 本地供给 · Local ASR</option>
+      <option value="motion.render|hyperframes">HyperFrames</option>
+      <option value="motion.render|remotion">Remotion</option>
+      <option value="video.run,motion.render|remotion">
+        视频流程：已有转录稿 / Remotion · Video workflow: supplied transcript / Remotion
+      </option>
+      <option value="video.run,motion.render,asr.run|remotion">
+        视频流程：需要 ASR / Remotion · Video workflow: local ASR / Remotion
+      </option>
+      <option value="video.run,motion.render|hyperframes">
+        视频流程：已有转录稿 / HyperFrames · Video workflow: supplied transcript / HyperFrames
+      </option>
+      <option value="video.run,motion.render,asr.run|hyperframes">
+        视频流程：需要 ASR / HyperFrames · Video workflow: local ASR / HyperFrames
+      </option>
+    </select></label
+  >
+  <label
+    >ASR 模型名称 · ASR model<input id="environment-model" value="base" maxlength="160"
+  /></label>
+  <div class="actions"><button id="environment-check">检查依赖 · Check prerequisites</button></div>
+  <p id="environment-status" role="status" aria-live="polite"></p>
+  <pre id="environment-result"></pre>
+  <h3>Studio 环境诊断 · Studio doctor</h3>
+  <p>
+    检查当前宿主及已启用的服务。未选用的系统跳过在线检查；按需系统可以空闲，不自动启动。检查通过不证明任务执行或模型路由可用。
+  </p>
+  <label
+    >选用的系统（逗号分隔） · Selected systems
+    <input id="doctor-systems" placeholder="codex,grok" maxlength="120" />
+  </label>
+  <label
+    ><input id="doctor-media" type="checkbox" /> 同时检查上方选定的媒体依赖 · Include selected media
+    prerequisites</label
+  >
+  <div class="actions"><button id="doctor-check">检查 Studio · Check Studio</button></div>
+  <p id="doctor-status" role="status" aria-live="polite"></p>
+  <pre id="doctor-result"></pre>
+</section>

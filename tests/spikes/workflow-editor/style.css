@@ -1,0 +1,73 @@
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+.spike-shell {
+  display: flex;
+  height: 100%;
+  background: var(--background);
+  color: var(--foreground);
+  font: 14px var(--font-sans, sans-serif);
+}
+.spike-shell aside {
+  width: 240px;
+  flex-shrink: 0;
+  padding: 16px;
+  border-right: 1px solid var(--border);
+}
+.spike-shell h1 {
+  font-size: 14px;
+}
+.spike-shell p,
+.spike-shell label {
+  color: var(--muted-foreground);
+  font-size: 12px;
+}
+.spike-shell button,
+.spike-shell input {
+  color: var(--foreground);
+  background: var(--secondary);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 8px;
+  margin: 4px;
+}
+.spike-shell button:focus-visible,
+.spike-shell input:focus-visible {
+  outline: 2px solid var(--ring);
+}
+.spike-shell button:disabled {
+  opacity: 0.5;
+}
+.spike-shell label,
+.spike-shell input {
+  display: block;
+}
+.spike-workspace {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  flex-direction: column;
+}
+.spike-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+}
+.spike-canvas {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.spike-node {
+  width: 150px;
+  min-height: 40px;
+  padding: 8px;
+  background: var(--card);
+  color: var(--card-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}

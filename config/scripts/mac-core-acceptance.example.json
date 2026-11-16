@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "agent-studio-mac-core-acceptance-manifest.v1",
+  "installedAppPath": "/Applications/Agent Studio.app",
+  "isolatedProfilePath": "/tmp/agent-studio-mac-core-profile",
+  "acceptanceRoot": "/tmp/agent-studio-mac-core-profile/acceptance",
+  "receiptPath": "/tmp/agent-studio-mac-core-profile/acceptance/mac-core-receipt.json",
+  "stages": [
+    {
+      "id": "agent-installed-history-and-send",
+      "gate": "agent",
+      "command": "node",
+      "args": ["config/scripts/agent-studio-session-history-acceptance.mjs"],
+      "env": {
+        "SYSTEM": "codex"
+      },
+      "providerExecution": true,
+      "evidencePath": "/tmp/agent-studio-mac-core-profile/acceptance/agent-stage.json"
+    },
+    {
+      "id": "room-cross-provider-authority-and-restart",
+      "gate": "room",
+      "command": "pnpm",
+      "args": [
+        "exec",
+        "jiti",
+        "config/scripts/room-v2-cross-provider-canary.ts",
+        "--execute",
+        "--directory",
+        "/tmp/agent-studio-mac-core-profile/acceptance/room"
+      ],
+      "providerExecution": true,
+      "evidencePath": "/tmp/agent-studio-mac-core-profile/acceptance/room-stage.json"
+    },
+    {
+      "id": "workflow-artifact-approval-consumer-and-recovery",
+      "gate": "workflow",
+      "command": "pnpm",
+      "args": [
+        "exec",
+        "jiti",
+        "config/scripts/native-workflow-business-artifact-canary.ts",
+        "--execute",
+        "--directory",
+        "/tmp/agent-studio-mac-core-profile/acceptance/workflow"
+      ],
+      "providerExecution": true,
+      "evidencePath": "/tmp/agent-studio-mac-core-profile/acceptance/workflow-stage.json"
+    }
+  ]
+}

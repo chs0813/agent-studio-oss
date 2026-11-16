@@ -1,0 +1,493 @@
+[
+  {
+    "filePath": "src/renderer/src/components/automations/automations-page-fixtures.ts",
+    "kind": "object-property:title",
+    "text": "Nightly #1",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/automations/automations-page-fixtures.ts",
+    "kind": "object-property:label",
+    "text": "Hermes",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/sidebar/worktree-card-meta-row.tsx",
+    "kind": "jsx-attribute:label",
+    "text": "sidebar",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/appearance-search.ts",
+    "kind": "object-property:keywords",
+    "text": "语言",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/appearance-search.ts",
+    "kind": "object-property:keywords",
+    "text": "語言",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/appearance-search.ts",
+    "kind": "object-property:keywords",
+    "text": "언어",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/appearance-search.ts",
+    "kind": "object-property:keywords",
+    "text": "言語",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/appearance-search.ts",
+    "kind": "object-property:keywords",
+    "text": "Idioma",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/appearance-search.ts",
+    "kind": "object-property:keywords",
+    "text": "Langue",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/terminal-advanced-platform-search.ts",
+    "kind": "object-property:keywords",
+    "text": "Ghostty",
+    "dynamic": false,
+    "count": 2
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/terminal-advanced-platform-search.ts",
+    "kind": "object-property:keywords",
+    "text": "ghostty",
+    "dynamic": false,
+    "count": 2
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/terminal-pane-appearance-search.ts",
+    "kind": "object-property:keywords",
+    "text": "Ghostty",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/terminal-pane-appearance-search.ts",
+    "kind": "object-property:keywords",
+    "text": "ghostty",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/sessions/ManagedAgentRoleTemplateFields.tsx",
+    "kind": "jsx-text",
+    "text": "SHA256",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Language-independent algorithm name, SI time unit, or percentile notation."
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/StudioDiagnosticSearch.tsx",
+    "kind": "jsx-expression",
+    "text": "ms",
+    "dynamic": true,
+    "count": 3,
+    "reason": "Language-independent algorithm name, SI time unit, or percentile notation."
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/StudioDiagnosticSearch.tsx",
+    "kind": "jsx-expression",
+    "text": "· P95",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Language-independent algorithm name, SI time unit, or percentile notation."
+  },
+  {
+    "filePath": "src/renderer/src/i18n/managed-agent-access-copy.ts",
+    "kind": "object-property:title",
+    "text": "Permissions and capabilities",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Localized fallback dictionary consumed by translate() with the active locale."
+  },
+  {
+    "filePath": "src/renderer/src/i18n/managed-agent-access-copy.ts",
+    "kind": "object-property:title",
+    "text": "权限与能力",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Localized fallback dictionary consumed by translate() with the active locale."
+  },
+  {
+    "filePath": "src/renderer/src/i18n/managed-agent-native-policy-copy.ts",
+    "kind": "object-property:title",
+    "text": "Codex native execution policy",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Localized fallback dictionary consumed by translate() with the active locale."
+  },
+  {
+    "filePath": "src/renderer/src/i18n/managed-agent-native-policy-copy.ts",
+    "kind": "object-property:title",
+    "text": "Codex 原生执行权限",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Localized fallback dictionary consumed by translate() with the active locale."
+  },
+  {
+    "filePath": "src/renderer/src/i18n/managed-agent-profile-copy.ts",
+    "kind": "object-property:title",
+    "text": "Project and role profile",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Localized fallback dictionary consumed by translate() with the active locale."
+  },
+  {
+    "filePath": "src/renderer/src/i18n/managed-agent-profile-copy.ts",
+    "kind": "object-property:title",
+    "text": "项目与岗位档案",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Localized fallback dictionary consumed by translate() with the active locale."
+  },
+  {
+    "filePath": "src/renderer/src/i18n/managed-agent-role-template-copy.ts",
+    "kind": "object-property:title",
+    "text": "Instance role template",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Localized fallback dictionary consumed by translate() with the active locale."
+  },
+  {
+    "filePath": "src/renderer/src/i18n/managed-agent-role-template-copy.ts",
+    "kind": "object-property:title",
+    "text": "实例岗位模板",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Localized fallback dictionary consumed by translate() with the active locale."
+  },
+  {
+    "filePath": "src/renderer/src/web/preload-api/web-native-chat-api.ts",
+    "kind": "object-property:error",
+    "text": "native_chat_queue_remote_unavailable",
+    "dynamic": false,
+    "count": 4,
+    "reason": "Machine-readable native-chat RPC error code; translating it would change the protocol."
+  },
+  {
+    "filePath": "src/renderer/src/components/factory/workshop-n8n-task.ts",
+    "kind": "object-property:title",
+    "text": "Easel",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Upstream Easel product name in the frozen n8n task graph."
+  },
+  {
+    "filePath": "src/renderer/src/i18n/factory-copy.ts",
+    "kind": "object-property:description",
+    "text": "Open a workshop to use its tools in your project.",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Existing bilingual translation dictionary, selected via the locale-aware copy helper."
+  },
+  {
+    "filePath": "src/renderer/src/i18n/factory-copy.ts",
+    "kind": "object-property:description",
+    "text": "打开车间，在项目中使用它提供的工具。",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Existing bilingual translation dictionary, selected via the locale-aware copy helper."
+  },
+  {
+    "filePath": "src/renderer/src/i18n/n8n-review-task-copy.ts",
+    "kind": "object-property:title",
+    "text": "Task title",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Existing bilingual translation dictionary, selected via the locale-aware copy helper."
+  },
+  {
+    "filePath": "src/renderer/src/i18n/n8n-review-task-copy.ts",
+    "kind": "object-property:title",
+    "text": "任务标题",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Existing bilingual translation dictionary, selected via the locale-aware copy helper."
+  },
+  {
+    "filePath": "src/renderer/src/i18n/workshop-workflow-copy.ts",
+    "kind": "object-property:title",
+    "text": "Prepared workshop task",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Existing bilingual translation dictionary, selected via the locale-aware copy helper."
+  },
+  {
+    "filePath": "src/renderer/src/i18n/workshop-workflow-copy.ts",
+    "kind": "object-property:error",
+    "text": "Unable to verify the workflow. Its saved execution reference has been retained.",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Existing bilingual translation dictionary, selected via the locale-aware copy helper."
+  },
+  {
+    "filePath": "src/renderer/src/i18n/workshop-workflow-copy.ts",
+    "kind": "object-property:title",
+    "text": "已准备的车间任务",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Existing bilingual translation dictionary, selected via the locale-aware copy helper."
+  },
+  {
+    "filePath": "src/renderer/src/i18n/workshop-workflow-copy.ts",
+    "kind": "object-property:error",
+    "text": "无法确认工作流，已保留原执行引用供恢复。",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Existing bilingual translation dictionary, selected via the locale-aware copy helper."
+  },
+  {
+    "filePath": "src/renderer/src/components/factory/workshop-n8n-task.ts",
+    "kind": "object-property:title",
+    "text": "Start",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Frozen external-engine graph node label; this pure source generator is also consumed outside the renderer and must not depend on UI locale."
+  },
+  {
+    "filePath": "src/renderer/src/components/factory/workshop-n8n-task.ts",
+    "kind": "object-property:title",
+    "text": "End",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Frozen external-engine graph node label; this pure source generator is also consumed outside the renderer and must not depend on UI locale."
+  },
+  {
+    "filePath": "src/renderer/src/components/automations/AutomationListFilterMenu.tsx",
+    "kind": "object-property:label",
+    "text": "WorkBuddy",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Proper provider name; remains WorkBuddy in every locale."
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/advanced-network-search.ts",
+    "kind": "object-property:keywords",
+    "text": "egress",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Intentional multilingual search aliases following existing settings-search policy."
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/advanced-network-search.ts",
+    "kind": "object-property:keywords",
+    "text": "exit",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Intentional multilingual search aliases following existing settings-search policy."
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/advanced-network-search.ts",
+    "kind": "object-property:keywords",
+    "text": "出口",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Intentional multilingual search aliases following existing settings-search policy."
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/advanced-network-search.ts",
+    "kind": "object-property:keywords",
+    "text": "browser",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Intentional multilingual search aliases following existing settings-search policy."
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/advanced-network-search.ts",
+    "kind": "object-property:keywords",
+    "text": "android",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Intentional multilingual search aliases following existing settings-search policy."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/AgentGatewayUsagePane.tsx",
+    "kind": "jsx-text",
+    "text": "Agent Gateway",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Product name; surrounding labels are localized."
+  },
+  {
+    "filePath": "src/renderer/src/components/stats/StatsPane.tsx",
+    "kind": "object-property:label",
+    "text": "Agent Gateway",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Product name; surrounding labels are localized."
+  },
+  {
+    "filePath": "src/renderer/src/components/workflow-n8n/N8nTemplateMigrationDialog.tsx",
+    "kind": "jsx-text",
+    "text": "s → 65 s",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Language-independent numeric duration notation using SI seconds."
+  },
+  {
+    "filePath": "src/renderer/src/i18n/n8n-template-migration-copy.ts",
+    "kind": "object-property:title",
+    "text": "Template persistence",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Localized English/Chinese fallback dictionary used by n8nTemplateMigrationCopy translate helper."
+  },
+  {
+    "filePath": "src/renderer/src/i18n/n8n-template-migration-copy.ts",
+    "kind": "object-property:error",
+    "text": "Check the original workflow in n8n and refresh this preview before saving again.",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Localized English/Chinese fallback dictionary used by n8nTemplateMigrationCopy translate helper."
+  },
+  {
+    "filePath": "src/renderer/src/i18n/n8n-template-migration-copy.ts",
+    "kind": "object-property:title",
+    "text": "模板持久等待",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Localized English/Chinese fallback dictionary used by n8nTemplateMigrationCopy translate helper."
+  },
+  {
+    "filePath": "src/renderer/src/i18n/n8n-template-migration-copy.ts",
+    "kind": "object-property:error",
+    "text": "请在 n8n 核对原工作流，重新检查模板后再保存。",
+    "dynamic": false,
+    "count": 1,
+    "reason": "Localized English/Chinese fallback dictionary used by n8nTemplateMigrationCopy translate helper."
+  },
+  {
+    "filePath": "src/renderer/src/components/project-extensions/studio-knowledge-approval-callback.ts",
+    "kind": "object-property:error",
+    "text": "unavailable",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/StudioExternalAgentStatus.tsx",
+    "kind": "jsx-attribute:aria-label",
+    "text": "Grok Bot",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/settings/StudioExternalAgentStatus.tsx",
+    "kind": "jsx-text",
+    "text": "Grok Bot",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/studio-ops/DashboardConnectorOperations.tsx",
+    "kind": "jsx-text",
+    "text": "n8n",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/studio-ops/WorkflowNodeHistorySheet.tsx",
+    "kind": "jsx-text",
+    "text": "provider",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/studio-ops/WorkflowNodeHistorySheet.tsx",
+    "kind": "jsx-text",
+    "text": "sessionId",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/studio-ops/WorkflowNodeHistorySheet.tsx",
+    "kind": "jsx-text",
+    "text": "sourceSessionId",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/studio-ops/WorkflowNodeHistorySheet.tsx",
+    "kind": "jsx-text",
+    "text": "agentInstanceId",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/studio-ops/WorkflowNodeHistorySheet.tsx",
+    "kind": "jsx-text",
+    "text": "workspaceId",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/studio-ops/WorkflowNodeHistorySheet.tsx",
+    "kind": "jsx-text",
+    "text": "executionHostId",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/workflow/WorkflowTicketInputFields.tsx",
+    "kind": "jsx-attribute:placeholder",
+    "text": "JSON",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/workflow/WorkflowTicketInputFields.tsx",
+    "kind": "jsx-text",
+    "text": "true",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/workflow/WorkflowTicketInputFields.tsx",
+    "kind": "jsx-text",
+    "text": "false",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/workflow/WorkflowTicketLaunchStatus.tsx",
+    "kind": "jsx-text",
+    "text": "requestId",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/workflow/WorkflowTicketLaunchStatus.tsx",
+    "kind": "jsx-text",
+    "text": "runId",
+    "dynamic": false,
+    "count": 1
+  },
+  {
+    "filePath": "src/renderer/src/components/workflow/WorkflowTicketLaunchStatus.tsx",
+    "kind": "jsx-text",
+    "text": "ticketId",
+    "dynamic": false,
+    "count": 1
+  }
+]

@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "plugins": [
+    {
+      "pluginKey": "stablyai.orca-navigation-shortcuts",
+      "path": "stablyai.orca-navigation-shortcuts",
+      "contentHash": "ce3a146bae9e121a18cb86a710973422be749a25da5a1c21a8911e2e98cc3a77"
+    },
+    {
+      "pluginKey": "agent-studio.easel",
+      "path": "agent-studio.easel",
+      "contentHash": "8084d47e474a7cb899e84abaff6d29291ceffe3ca6f97706170c76396d737bdd"
+    }
+  ]
+}

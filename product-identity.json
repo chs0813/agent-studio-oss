@@ -1,0 +1,14 @@
+{
+  "appId": "com.agentstudio.desktop",
+  "productName": "Agent Studio",
+  "protocolName": "Agent Studio",
+  "protocolScheme": "agent-studio",
+  "artifactPrefix": "agent-studio",
+  "windowsExecutableName": "Agent Studio",
+  "linuxExecutableName": "agent-studio",
+  "userDataDirectoryName": "agent-studio",
+  "legacyAppId": "com.stablyai.orca",
+  "legacyProductName": "Orca",
+  "legacyUserDataDirectoryName": "orca",
+  "legacyProtocolScheme": "orca"
+}

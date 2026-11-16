@@ -1,0 +1,32 @@
+<section id="news-panel" hidden>
+  <h2>新闻研究 · News research</h2>
+  <p>
+    沿用原来源、筛选和简报组合；来源摘要与提取正文需核验后用于内容。Use original sources and
+    briefings; verify source material before publishing.
+  </p>
+  <div class="actions">
+    <label
+      >读取方式 · Mode<select id="news-mode">
+        <option value="sources">选择来源 · Sources</option>
+        <option value="briefing">简报组合 · Briefing</option>
+      </select></label
+    >
+    <label>简报组合 · Profile<select id="news-profile"></select></label>
+    <label
+      >每源条数 · Per source<input id="news-limit" type="number" min="1" max="30" value="10"
+    /></label>
+    <label>关键词（逗号分隔）· Keywords<input id="news-keyword" /></label>
+    <label><input id="news-deep" type="checkbox" />补充正文 · Include article bodies</label>
+  </div>
+  <div id="news-selection" class="actions"></div>
+  <div class="actions">
+    <button id="news-fetch">读取资讯 · Research</button
+    ><button id="news-refresh">上次研究 · Last research</button
+    ><button id="news-export">导出报告 · Export reports</button>
+  </div>
+  <p id="news-status" role="status" aria-live="polite"></p>
+  <p id="news-updated"></p>
+  <p id="news-export-path"></p>
+  <div id="news-sources"></div>
+  <div id="news-groups"></div>
+</section>

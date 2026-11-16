@@ -1,0 +1,1136 @@
+{
+  "groups": [
+    {
+      "skill": "ai-image-gen",
+      "label": "AI 生图",
+      "settings": [],
+      "providers": [
+        {
+          "id": "openai",
+          "name": "OpenAI 兼容 / apimart / 小红书 MaaS",
+          "keys": [
+            {
+              "env": "IMG_API_KEY",
+              "label": "API Key",
+              "required": true,
+              "secret": true,
+              "aliases": ["OPENAI_API_KEY", "API_KEY"],
+              "choices": []
+            },
+            {
+              "env": "IMG_BASE_URL",
+              "label": "API 根地址",
+              "required": true,
+              "secret": false,
+              "aliases": ["OPENAI_BASE_URL", "OPENAI_API_BASE", "BASE_URL"],
+              "choices": []
+            },
+            {
+              "env": "IMG_MODEL",
+              "label": "模型",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "IMG_API_KEY_HEADER",
+              "label": "鉴权头名",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "IMG_API_VERSION",
+              "label": "api-version",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "IMG_NO_PROXY",
+              "label": "内网直连（填 1）",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skill": "ecom-details-image",
+      "label": "电商配图（AI 生图）",
+      "settings": [],
+      "providers": [
+        {
+          "id": "openai",
+          "name": "OpenAI 兼容 / apimart / 小红书 MaaS",
+          "keys": [
+            {
+              "env": "IMG_API_KEY",
+              "label": "API Key",
+              "required": true,
+              "secret": true,
+              "aliases": ["OPENAI_API_KEY", "API_KEY"],
+              "choices": []
+            },
+            {
+              "env": "IMG_BASE_URL",
+              "label": "API 根地址",
+              "required": true,
+              "secret": false,
+              "aliases": ["OPENAI_BASE_URL", "OPENAI_API_BASE", "BASE_URL"],
+              "choices": []
+            },
+            {
+              "env": "IMG_MODEL",
+              "label": "模型",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "IMG_API_KEY_HEADER",
+              "label": "鉴权头名",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "IMG_API_VERSION",
+              "label": "api-version",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "IMG_NO_PROXY",
+              "label": "内网直连（填 1）",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skill": "ai-video-gen",
+      "label": "AI 视频生成",
+      "settings": [
+        {
+          "env": "VIDEO_PROVIDER",
+          "label": "默认视频 provider",
+          "required": false,
+          "secret": false,
+          "aliases": [],
+          "choices": ["dashscope", "ark", "kling", "openai-compatible", "xhs-maas", "agnes"]
+        },
+        {
+          "env": "VIDEO_CAPABILITIES_JSON",
+          "label": "模型能力覆盖 JSON",
+          "required": false,
+          "secret": false,
+          "aliases": [],
+          "choices": []
+        }
+      ],
+      "providers": [
+        {
+          "id": "dashscope",
+          "name": "阿里通义万相 Wan",
+          "keys": [
+            {
+              "env": "DASHSCOPE_API_KEY",
+              "label": "DashScope API Key",
+              "required": true,
+              "secret": true,
+              "aliases": ["DASHSCOPE_KEY", "ALIYUN_API_KEY"],
+              "choices": []
+            },
+            {
+              "env": "DASHSCOPE_VIDEO_MODEL",
+              "label": "视频模型",
+              "required": false,
+              "secret": false,
+              "aliases": ["DASHSCOPE_MODEL"],
+              "choices": []
+            },
+            {
+              "env": "DASHSCOPE_BASE_URL",
+              "label": "根地址",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "ark",
+          "name": "火山引擎 Seedance",
+          "keys": [
+            {
+              "env": "ARK_API_KEY",
+              "label": "Ark API Key",
+              "required": true,
+              "secret": true,
+              "aliases": ["VOLCENGINE_API_KEY", "VOLC_ARK_API_KEY"],
+              "choices": []
+            },
+            {
+              "env": "ARK_MODEL",
+              "label": "视频模型",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "ARK_BASE_URL",
+              "label": "根地址",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "kling",
+          "name": "快手可灵",
+          "keys": [
+            {
+              "env": "KLING_ACCESS_KEY",
+              "label": "Access Key",
+              "required": true,
+              "secret": true,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "KLING_SECRET_KEY",
+              "label": "Secret Key",
+              "required": true,
+              "secret": true,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "KLING_BASE_URL",
+              "label": "根地址",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "openai-compatible",
+          "name": "OpenAI 兼容 /videos",
+          "keys": [
+            {
+              "env": "VIDEO_API_KEY",
+              "label": "API Key",
+              "required": true,
+              "secret": true,
+              "aliases": ["OPENAI_API_KEY", "API_KEY"],
+              "choices": []
+            },
+            {
+              "env": "VIDEO_BASE_URL",
+              "label": "API 根地址",
+              "required": true,
+              "secret": false,
+              "aliases": ["OPENAI_BASE_URL", "BASE_URL"],
+              "choices": []
+            },
+            {
+              "env": "VIDEO_MODEL",
+              "label": "视频模型",
+              "required": false,
+              "secret": false,
+              "aliases": ["VIDEO_MODEL_NAME"],
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "xhs-maas",
+          "name": "小红书 MaaS（happyhorse）",
+          "keys": [
+            {
+              "env": "XHS_MAAS_API_KEY",
+              "label": "MaaS api-key",
+              "required": true,
+              "secret": true,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "XHS_MAAS_VIDEO_BASE",
+              "label": "视频端点根地址",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "XHS_MAAS_T2V_MODEL",
+              "label": "文生视频模型",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "XHS_MAAS_I2V_MODEL",
+              "label": "图生视频模型",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "XHS_MAAS_RESOLUTION",
+              "label": "分辨率",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "agnes",
+          "name": "Agnes Video",
+          "keys": [
+            {
+              "env": "AGNES_API_KEY",
+              "label": "Agnes API Key",
+              "required": true,
+              "secret": true,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "AGNES_BASE_URL",
+              "label": "创建端点根地址",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "AGNES_POLL_BASE",
+              "label": "轮询端点",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "AGNES_MODEL",
+              "label": "视频模型",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "AGNES_SIZE",
+              "label": "分辨率",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skill": "ai-music",
+      "label": "AI 音乐 / BGM",
+      "settings": [
+        {
+          "env": "MUSIC_PROVIDER",
+          "label": "默认音乐 provider",
+          "required": false,
+          "secret": false,
+          "aliases": [],
+          "choices": ["dashscope", "suno-compatible"]
+        }
+      ],
+      "providers": [
+        {
+          "id": "dashscope",
+          "name": "阿里 DashScope",
+          "keys": [
+            {
+              "env": "DASHSCOPE_API_KEY",
+              "label": "DashScope API Key",
+              "required": true,
+              "secret": true,
+              "aliases": ["DASHSCOPE_KEY", "ALIYUN_API_KEY"],
+              "choices": []
+            },
+            {
+              "env": "DASHSCOPE_MUSIC_MODEL",
+              "label": "音乐模型",
+              "required": false,
+              "secret": false,
+              "aliases": ["DASHSCOPE_MODEL"],
+              "choices": []
+            },
+            {
+              "env": "DASHSCOPE_BASE_URL",
+              "label": "根地址",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "suno-compatible",
+          "name": "Suno 类第三方 API",
+          "keys": [
+            {
+              "env": "MUSIC_API_KEY",
+              "label": "API Key",
+              "required": true,
+              "secret": true,
+              "aliases": ["SUNO_API_KEY", "API_KEY"],
+              "choices": []
+            },
+            {
+              "env": "MUSIC_BASE_URL",
+              "label": "API 根地址",
+              "required": true,
+              "secret": false,
+              "aliases": ["SUNO_BASE_URL", "BASE_URL"],
+              "choices": []
+            },
+            {
+              "env": "MUSIC_MODEL",
+              "label": "音乐模型",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skill": "voice-clone",
+      "label": "声音克隆 / 云端 TTS",
+      "settings": [
+        {
+          "env": "VOICE_PROVIDER",
+          "label": "默认语音 provider",
+          "required": false,
+          "secret": false,
+          "aliases": [],
+          "choices": ["dashscope", "minimax", "fish-audio", "openai-compatible", "gemini"]
+        },
+        {
+          "env": "VOICE_NARRATOR_VOICE_ID",
+          "label": "默认旁白 voice-id",
+          "required": false,
+          "secret": false,
+          "aliases": [],
+          "choices": []
+        }
+      ],
+      "providers": [
+        {
+          "id": "dashscope",
+          "name": "阿里 CosyVoice",
+          "keys": [
+            {
+              "env": "DASHSCOPE_API_KEY",
+              "label": "DashScope API Key",
+              "required": true,
+              "secret": true,
+              "aliases": ["DASHSCOPE_KEY", "ALIYUN_API_KEY"],
+              "choices": []
+            },
+            {
+              "env": "DASHSCOPE_TTS_MODEL",
+              "label": "TTS 模型",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "DASHSCOPE_BASE_URL",
+              "label": "根地址",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "minimax",
+          "name": "MiniMax",
+          "keys": [
+            {
+              "env": "MINIMAX_API_KEY",
+              "label": "API Key",
+              "required": true,
+              "secret": true,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "MINIMAX_GROUP_ID",
+              "label": "Group ID",
+              "required": true,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "MINIMAX_MODEL",
+              "label": "TTS 模型",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "MINIMAX_BASE_URL",
+              "label": "根地址",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "fish-audio",
+          "name": "Fish Audio",
+          "keys": [
+            {
+              "env": "FISH_API_KEY",
+              "label": "API Key",
+              "required": true,
+              "secret": true,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "FISH_BASE_URL",
+              "label": "根地址",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "openai-compatible",
+          "name": "OpenAI 兼容 /audio/speech",
+          "keys": [
+            {
+              "env": "VOICE_API_KEY",
+              "label": "API Key",
+              "required": true,
+              "secret": true,
+              "aliases": ["OPENAI_API_KEY", "API_KEY"],
+              "choices": []
+            },
+            {
+              "env": "VOICE_BASE_URL",
+              "label": "API 根地址",
+              "required": true,
+              "secret": false,
+              "aliases": ["OPENAI_BASE_URL", "BASE_URL"],
+              "choices": []
+            },
+            {
+              "env": "VOICE_MODEL",
+              "label": "TTS 模型",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "VOICE_INSTRUCT_MODE",
+              "label": "情感指令模式",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": ["field", "inline"]
+            },
+            {
+              "env": "VOICE_INSTRUCT_DELIM",
+              "label": "内联指令分隔符",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            }
+          ]
+        },
+        {
+          "id": "gemini",
+          "name": "Google Gemini TTS",
+          "keys": [
+            {
+              "env": "GEMINI_API_KEY",
+              "label": "Gemini API Key",
+              "required": true,
+              "secret": true,
+              "aliases": ["GOOGLE_API_KEY", "GOOGLE_GENAI_API_KEY"],
+              "choices": []
+            },
+            {
+              "env": "GEMINI_TTS_MODEL",
+              "label": "TTS 模型",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "GEMINI_VOICE",
+              "label": "预置音色",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "GEMINI_BASE_URL",
+              "label": "根地址",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "GEMINI_TTS_RATE",
+              "label": "采样率",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skill": "short-drama",
+      "label": "AI 短剧（生图必需 + 生视频/云配音可选）",
+      "settings": [],
+      "providers": [
+        {
+          "id": "drama",
+          "name": "关键帧生图（必需）+ 视频生成与闭源配音（可选）",
+          "keys": [
+            {
+              "env": "IMG_API_KEY",
+              "label": "API Key",
+              "required": true,
+              "secret": true,
+              "aliases": ["OPENAI_API_KEY", "API_KEY"],
+              "choices": []
+            },
+            {
+              "env": "IMG_BASE_URL",
+              "label": "API 根地址",
+              "required": true,
+              "secret": false,
+              "aliases": ["OPENAI_BASE_URL", "OPENAI_API_BASE", "BASE_URL"],
+              "choices": []
+            },
+            {
+              "env": "IMG_MODEL",
+              "label": "模型",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "IMG_API_KEY_HEADER",
+              "label": "鉴权头名",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "IMG_API_VERSION",
+              "label": "api-version",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "IMG_NO_PROXY",
+              "label": "内网直连（填 1）",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "VIDEO_PROVIDER",
+              "label": "默认视频 provider",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": ["dashscope", "ark", "kling", "openai-compatible", "xhs-maas", "agnes"]
+            },
+            {
+              "env": "VIDEO_CAPABILITIES_JSON",
+              "label": "模型能力覆盖 JSON",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "DASHSCOPE_API_KEY",
+              "label": "DashScope API Key",
+              "required": false,
+              "secret": true,
+              "aliases": ["DASHSCOPE_KEY", "ALIYUN_API_KEY"],
+              "choices": []
+            },
+            {
+              "env": "DASHSCOPE_VIDEO_MODEL",
+              "label": "视频模型",
+              "required": false,
+              "secret": false,
+              "aliases": ["DASHSCOPE_MODEL"],
+              "choices": []
+            },
+            {
+              "env": "DASHSCOPE_BASE_URL",
+              "label": "根地址",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "ARK_API_KEY",
+              "label": "Ark API Key",
+              "required": false,
+              "secret": true,
+              "aliases": ["VOLCENGINE_API_KEY", "VOLC_ARK_API_KEY"],
+              "choices": []
+            },
+            {
+              "env": "ARK_MODEL",
+              "label": "视频模型",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "ARK_BASE_URL",
+              "label": "根地址",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "KLING_ACCESS_KEY",
+              "label": "Access Key",
+              "required": false,
+              "secret": true,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "KLING_SECRET_KEY",
+              "label": "Secret Key",
+              "required": false,
+              "secret": true,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "KLING_BASE_URL",
+              "label": "根地址",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "VIDEO_API_KEY",
+              "label": "API Key",
+              "required": false,
+              "secret": true,
+              "aliases": ["OPENAI_API_KEY", "API_KEY"],
+              "choices": []
+            },
+            {
+              "env": "VIDEO_BASE_URL",
+              "label": "API 根地址",
+              "required": false,
+              "secret": false,
+              "aliases": ["OPENAI_BASE_URL", "BASE_URL"],
+              "choices": []
+            },
+            {
+              "env": "VIDEO_MODEL",
+              "label": "视频模型",
+              "required": false,
+              "secret": false,
+              "aliases": ["VIDEO_MODEL_NAME"],
+              "choices": []
+            },
+            {
+              "env": "XHS_MAAS_API_KEY",
+              "label": "MaaS api-key",
+              "required": false,
+              "secret": true,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "XHS_MAAS_VIDEO_BASE",
+              "label": "视频端点根地址",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "XHS_MAAS_T2V_MODEL",
+              "label": "文生视频模型",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "XHS_MAAS_I2V_MODEL",
+              "label": "图生视频模型",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "XHS_MAAS_RESOLUTION",
+              "label": "分辨率",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "AGNES_API_KEY",
+              "label": "Agnes API Key",
+              "required": false,
+              "secret": true,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "AGNES_BASE_URL",
+              "label": "创建端点根地址",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "AGNES_POLL_BASE",
+              "label": "轮询端点",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "AGNES_MODEL",
+              "label": "视频模型",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "AGNES_SIZE",
+              "label": "分辨率",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "VOICE_PROVIDER",
+              "label": "默认语音 provider",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": ["dashscope", "minimax", "fish-audio", "openai-compatible", "gemini"]
+            },
+            {
+              "env": "VOICE_NARRATOR_VOICE_ID",
+              "label": "默认旁白 voice-id",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "DASHSCOPE_TTS_MODEL",
+              "label": "TTS 模型",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "MINIMAX_API_KEY",
+              "label": "API Key",
+              "required": false,
+              "secret": true,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "MINIMAX_GROUP_ID",
+              "label": "Group ID",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "MINIMAX_MODEL",
+              "label": "TTS 模型",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "MINIMAX_BASE_URL",
+              "label": "根地址",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "FISH_API_KEY",
+              "label": "API Key",
+              "required": false,
+              "secret": true,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "FISH_BASE_URL",
+              "label": "根地址",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "VOICE_API_KEY",
+              "label": "API Key",
+              "required": false,
+              "secret": true,
+              "aliases": ["OPENAI_API_KEY", "API_KEY"],
+              "choices": []
+            },
+            {
+              "env": "VOICE_BASE_URL",
+              "label": "API 根地址",
+              "required": false,
+              "secret": false,
+              "aliases": ["OPENAI_BASE_URL", "BASE_URL"],
+              "choices": []
+            },
+            {
+              "env": "VOICE_MODEL",
+              "label": "TTS 模型",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "VOICE_INSTRUCT_MODE",
+              "label": "情感指令模式",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": ["field", "inline"]
+            },
+            {
+              "env": "VOICE_INSTRUCT_DELIM",
+              "label": "内联指令分隔符",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "GEMINI_API_KEY",
+              "label": "Gemini API Key",
+              "required": false,
+              "secret": true,
+              "aliases": ["GOOGLE_API_KEY", "GOOGLE_GENAI_API_KEY"],
+              "choices": []
+            },
+            {
+              "env": "GEMINI_TTS_MODEL",
+              "label": "TTS 模型",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "GEMINI_VOICE",
+              "label": "预置音色",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "GEMINI_BASE_URL",
+              "label": "根地址",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "GEMINI_TTS_RATE",
+              "label": "采样率",
+              "required": false,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skill": "paper-explainer",
+      "label": "论文解读（MinerU / 生图 均可选）",
+      "providers": [
+        {
+          "id": "paper",
+          "name": "MinerU 解析(可选, 缺则 pdfplumber) + 封面/概念生图(可选)",
+          "keys": [
+            {
+              "env": "MINERU_API_TOKEN",
+              "label": "MinerU API Token（可选，缺则用 pdfplumber 兜底）",
+              "required": false,
+              "secret": true,
+              "aliases": []
+            },
+            {
+              "env": "IMG_API_KEY",
+              "label": "生图 API Key（可选，用于封面/概念图）",
+              "required": false,
+              "secret": true,
+              "aliases": ["OPENAI_API_KEY", "API_KEY"]
+            },
+            {
+              "env": "IMG_BASE_URL",
+              "label": "生图 API 根地址（可选）",
+              "required": false,
+              "secret": false,
+              "aliases": ["OPENAI_BASE_URL", "OPENAI_API_BASE", "BASE_URL"]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "skill": "skill-wechat-publisher",
+      "label": "公众号 · WeChat Official Account",
+      "providers": [
+        {
+          "id": "wechat-api",
+          "name": "公众号 API 凭证 · WeChat API credentials",
+          "keys": [
+            {
+              "env": "WECHAT_APP_ID",
+              "label": "AppID",
+              "required": true,
+              "secret": false,
+              "aliases": [],
+              "choices": []
+            },
+            {
+              "env": "WECHAT_APP_SECRET",
+              "label": "AppSecret",
+              "required": true,
+              "secret": true,
+              "aliases": [],
+              "choices": []
+            }
+          ]
+        }
+      ],
+      "settings": [
+        {
+          "env": "WECHAT_ACCOUNT_NAME",
+          "label": "账号名称 · Account name",
+          "required": false,
+          "secret": false,
+          "aliases": [],
+          "choices": []
+        },
+        {
+          "env": "WECHAT_AUTHOR",
+          "label": "作者 · Author",
+          "required": false,
+          "secret": false,
+          "aliases": [],
+          "choices": []
+        }
+      ]
+    }
+  ],
+  "placeholderPattern": "replace_me|your[-_]?api[-_]?key|xxx|^\\.{3}$|^<.*>$",
+  "placeholderIgnoreCase": true,
+  "valuePattern": "[A-Za-z0-9_.:/@+\\-=~,%?#\\[\\]]*",
+  "sourceHashes": {
+    "web/app.py": "9985cea493388f427e7f16fc2b1497919d6b275c4e2c630d4cec07787e7f8728",
+    "model_registry.py": "5f56a35018ed81f4b167a3bfbe952a1aca29a65dcff269ab11675d8f9fe38cc9",
+    "skills/builtin/skill-wechat-publisher/scripts/config.py": "4457cfb24632eeff2c3ab8db9c979e4679833e20982c0feb9cde6092bc019f6f"
+  }
+}

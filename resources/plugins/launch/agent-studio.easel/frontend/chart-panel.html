@@ -1,0 +1,43 @@
+<div id="chart-panel" hidden>
+  <h3>图表可视化 · Charts</h3>
+  <p>
+    使用工作区 JSON 中的图表类型、数据和样式生成图片。图表数据将发送至 AntV
+    在线服务，请使用可发送的数据。<br />Render the chart type, data and styles in your workspace
+    JSON. Chart data is sent to the AntV online service.
+  </p>
+  <div class="grid">
+    <label
+      >图表 JSON 路径 · Chart JSON path<input
+        id="chart-input"
+        maxlength="4000"
+        placeholder="data/chart.json"
+    /></label>
+    <label
+      >PNG 输出路径 · PNG output path<input
+        id="chart-output"
+        maxlength="4000"
+        placeholder="outputs/chart.png"
+    /></label>
+  </div>
+  <details>
+    <summary>JSON 示例 · JSON example</summary>
+    <pre>
+{"type":"line","data":[{"time":"Day 1","value":10},{"time":"Day 2","value":14}],"width":600,"height":400}</pre>
+    <p>
+      其他图表类型和字段请参考上方原技能说明。输出路径必须是尚不存在的工作区文件。<br />See the
+      original skill above for other chart types and fields. Choose a new output file in the
+      workspace.
+    </p>
+  </details>
+  <button id="chart-render">生成图表 · Create chart</button>
+  <p id="chart-status" role="status" aria-live="polite"></p>
+  <div id="chart-result" hidden>
+    <p id="chart-details"></p>
+    <pre id="chart-files"></pre>
+    <p>
+      图片和回执已保存到工作区，可在项目文件列表中查看。<br />The image and receipt are saved in the
+      workspace. View them in the project files.
+    </p>
+    <img id="chart-preview" class="preview" alt="图表预览 · Chart preview" hidden />
+  </div>
+</div>

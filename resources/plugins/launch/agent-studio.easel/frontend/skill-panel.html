@@ -1,0 +1,116 @@
+<section id="skills-panel" hidden>
+  <h2>技能库 · Skill library</h2>
+  <p>
+    阅读原 Easel 技能说明，供内容任务使用。技能脚本与外部服务按各项要求配置。<br />Read the original
+    Easel instructions for your content tasks. Scripts and external services require their
+    respective setup.
+  </p>
+  <div class="grid">
+    <label>搜索 · Search<input id="skill-query" maxlength="300" /></label>
+    <label
+      >分类 · Category<select id="skill-layer">
+        <option value="">全部 · All</option>
+        <option value="study">学习 · Study</option>
+        <option value="plan">策划 · Plan</option>
+        <option value="produce">创作 · Produce</option>
+        <option value="publish">发布 · Publish</option>
+        <option value="attribute">归因 · Attribute</option>
+        <option value="general">通用 · General</option>
+        <option value="other">其他 · Other</option>
+      </select></label
+    >
+  </div>
+  <div class="actions">
+    <button id="skill-refresh">搜索 / 刷新 · Search / Refresh</button>
+    <button id="skill-more" hidden>加载更多 · Load more</button>
+    <span id="skill-count"></span>
+  </div>
+  <label>技能 · Skill<select id="skill-list" size="6"></select></label>
+  <p id="skill-status" role="status" aria-live="polite"></p>
+  <p id="skill-description"></p>
+  <p id="skill-api-status" role="status" aria-live="polite"></p>
+  <button id="skill-api-configure" hidden>配置对应服务 · Configure this service</button>
+  <div id="skill-task" hidden>
+    <label
+      >任务内容 · Task input<textarea id="skill-input" rows="6" maxlength="16000"></textarea>
+    </label>
+    <p>
+      使用上方选择的岗位 Agent 处理内容；当前选定画像会随任务提供。<br />Use the selected role Agent
+      and creator profile.
+    </p>
+    <button id="skill-prepare">准备岗位任务 · Prepare role task</button>
+  </div>
+  <pre id="skill-content" style="white-space: pre-wrap; overflow-wrap: anywhere"></pre>
+  <h3>字数与篇幅 · Word count</h3>
+  <p>
+    按原社媒口径统计中文、英文词、数字串和标点。只统计成品正文，报告与代码围栏请分开。<br />Count
+    the finished copy separately from reports or code fences.
+  </p>
+  <label
+    >输入方式 · Input<select id="text-input-mode">
+      <option value="text">粘贴正文 · Paste copy</option>
+      <option value="file">工作区文件 · Workspace file</option>
+    </select></label
+  >
+  <label id="text-draft-field"
+    >正文 · Copy<textarea id="text-draft" rows="6" maxlength="100000"></textarea>
+  </label>
+  <label id="text-path-field" hidden
+    >文件路径 · File path<input id="text-path" maxlength="4000" placeholder="outputs/draft.txt"
+  /></label>
+  <div class="grid">
+    <label
+      >目标 · Target<input id="text-target" type="number" min="0" max="1000000" value="140"
+    /></label>
+    <label
+      >容差 % · Tolerance<input
+        id="text-tolerance"
+        type="number"
+        min="0"
+        max="100"
+        step="0.1"
+        value="5"
+    /></label>
+    <label
+      >校验口径 · Metric<select id="text-metric">
+        <option value="social_count">社媒计数 · Social count</option>
+        <option value="cjk_chars">中文字符 · CJK</option>
+        <option value="no_space_chars">去空白字符 · Without whitespace</option>
+        <option value="total_chars">全部字符 · All characters</option>
+      </select></label
+    >
+  </div>
+  <div class="actions">
+    <button id="text-measure">统计 · Count</button
+    ><button id="text-validate">校验目标 · Check target</button>
+  </div>
+  <p id="text-status" role="status" aria-live="polite"></p>
+  <div id="text-result" hidden>
+    <p id="text-advice"></p>
+    <dl>
+      <dt>社媒计数 · Social count</dt>
+      <dd id="text-count"></dd>
+      <dt>中文字符 · CJK</dt>
+      <dd id="text-cjk"></dd>
+      <dt>英文词 · English words</dt>
+      <dd id="text-words"></dd>
+      <dt>数字串 · Numbers</dt>
+      <dd id="text-numbers"></dd>
+      <dt>标点 · Punctuation</dt>
+      <dd id="text-punctuation"></dd>
+      <dt>全部字符 · All characters</dt>
+      <dd id="text-characters"></dd>
+      <dt>去空白 · Without whitespace</dt>
+      <dd id="text-no-space"></dd>
+      <dt>实际行数 · Lines</dt>
+      <dd id="text-lines"></dd>
+    </dl>
+  </div>
+  <!-- DOCUMENT_PANEL -->
+  <!-- MINDMAP_PANEL -->
+  <!-- INFOGRAPHIC_PANEL -->
+  <!-- DATA_REPORT_PANEL -->
+  <!-- CHART_PANEL -->
+  <!-- IMAGE_ENHANCE_PANEL -->
+  <!-- CARDS_PANEL -->
+</section>

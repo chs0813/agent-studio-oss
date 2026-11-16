@@ -1,0 +1,140 @@
+<section id="profiles-panel" class="stack" hidden>
+  <h2>业务画像 · Profiles</h2>
+  <p>画像供内容任务使用。选择画像后，车间与 Agent 共用这份资料。</p>
+  <label>当前画像<select id="profile-list"></select></label>
+  <div class="actions">
+    <button id="profile-refresh">刷新</button><button id="profile-more" hidden>加载更多</button>
+    <button id="profile-select">用于内容任务</button><button id="profile-delete">删除画像</button>
+  </div>
+  <label>新画像名称<input id="profile-name" placeholder="品牌或业务名称" /></label>
+  <button id="profile-create">创建空白模板</button>
+  <details>
+    <summary>表单建立六维画像 · Profile onboarding</summary>
+    <p>自述先写入基线；链接分析未执行。业务画像与岗位身份分别管理。</p>
+    <label>起号状态<input id="profile-build-accountStage" value="全新起号" /></label>
+    <label>想做的方向<textarea id="profile-build-direction"></textarea></label>
+    <label>为什么做／我的优势<textarea id="profile-build-reason"></textarea></label>
+    <label>运营目标<input id="profile-build-goal" /></label>
+    <label>想产出的形式<input id="profile-build-formats" /></label>
+    <label>喜欢的内容／对标账号<textarea id="profile-build-likes"></textarea></label>
+    <label>期望调性<input id="profile-build-tone" /></label>
+    <label>不做的内容／红线<textarea id="profile-build-avoid"></textarea></label>
+    <fieldset>
+      <legend>运营平台与公开主页链接（选填）</legend>
+      <div>
+        <label><input type="checkbox" data-profile-platform="小红书" />小红书</label>
+        <input type="url" data-profile-link="小红书" aria-label="小红书公开主页" />
+      </div>
+      <div>
+        <label><input type="checkbox" data-profile-platform="抖音" />抖音</label>
+        <input type="url" data-profile-link="抖音" aria-label="抖音公开主页" />
+      </div>
+      <div>
+        <label><input type="checkbox" data-profile-platform="B站" />B站</label>
+        <input type="url" data-profile-link="B站" aria-label="B站公开主页" />
+      </div>
+      <div>
+        <label><input type="checkbox" data-profile-platform="视频号" />视频号</label>
+        <input type="url" data-profile-link="视频号" aria-label="视频号公开主页" />
+      </div>
+      <div>
+        <label><input type="checkbox" data-profile-platform="公众号" />公众号</label>
+        <input type="url" data-profile-link="公众号" aria-label="公众号公开主页" />
+      </div>
+      <div>
+        <label><input type="checkbox" data-profile-platform="微博" />微博</label>
+        <input type="url" data-profile-link="微博" aria-label="微博公开主页" />
+      </div>
+      <div>
+        <label><input type="checkbox" data-profile-platform="知乎" />知乎</label>
+        <input type="url" data-profile-link="知乎" aria-label="知乎公开主页" />
+      </div>
+    </fieldset>
+    <div class="actions">
+      <button id="profile-build-baseline">按表单保存新画像</button>
+      <button id="profile-build-task">准备完善当前画像的岗位草稿</button>
+    </div>
+    <p>
+      创建不会覆盖同名画像或切换当前任务画像。完善草稿只针对当前选择；当前表单作为补充资料，来源不可获取时保留待补充。
+    </p>
+  </details>
+  <label>画像文件<select id="profile-file"></select></label>
+  <label>内容<textarea id="profile-content" spellcheck="false"></textarea></label>
+  <button id="profile-save">保存文件</button>
+  <p id="profile-selection"></p>
+  <p id="profile-status" role="status" aria-live="polite"></p>
+</section>
+<section id="assets-panel" class="stack" hidden>
+  <h2>素材 · Assets</h2>
+  <p>导入图片、视频、音频或文档，保存在当前执行工作区。</p>
+  <label
+    >工作区文件路径<textarea
+      id="asset-paths"
+      placeholder="每行一个文件路径"
+      style="min-height: 80px"
+    ></textarea>
+  </label>
+  <div class="actions">
+    <button id="asset-import">导入工作区文件</button><button id="asset-pick">选择文件导入</button>
+  </div>
+  <label class="check"><input id="asset-archived" type="checkbox" />查看已归档素材</label>
+  <div class="actions">
+    <button id="asset-refresh">刷新</button><button id="asset-more" hidden>加载更多</button>
+  </div>
+  <div id="asset-list" class="list"></div>
+  <h3>原项目文件 · Project files</h3>
+  <p>直接浏览当前工作区 outputs，无需导入或登记。音视频预览上限 64 MiB，编码需由播放器支持。</p>
+  <div class="actions">
+    <button id="output-refresh">浏览项目</button><button id="output-up" disabled>上一级</button>
+  </div>
+  <p id="output-path">outputs</p>
+  <div id="output-list" class="list"></div>
+  <p id="output-status" role="status" aria-live="polite"></p>
+  <div id="output-delete-confirmation" hidden role="group" aria-labelledby="output-delete-target">
+    <p id="output-delete-target"></p>
+    <div class="actions">
+      <button id="output-delete-cancel">取消</button>
+      <button id="output-delete-confirm">确认删除</button>
+    </div>
+  </div>
+  <pre id="asset-detail"></pre>
+  <img id="asset-project-cover" hidden alt="项目封面" />
+  <button id="output-viewer" hidden>在 Studio 中预览</button>
+  <img id="asset-preview" hidden alt="素材预览" />
+  <p id="asset-status" role="status" aria-live="polite"></p>
+</section>
+<section id="templates-panel" class="stack" hidden>
+  <h2>模板 · Templates</h2>
+  <label>已有模板<select id="template-list"></select></label>
+  <div class="actions">
+    <button id="template-refresh">刷新</button><button id="template-more" hidden>加载更多</button
+    ><button id="template-new">新建模板</button>
+  </div>
+  <div class="grid">
+    <label>名称<input id="template-name" /></label>
+    <label
+      >分类<select id="template-category">
+        <option value="general">通用</option>
+        <option value="xiaohongshu">小红书</option>
+        <option value="weibo">微博</option>
+        <option value="douyin">抖音</option>
+        <option value="zhihu">知乎</option>
+        <option value="wechat">微信</option>
+        <option value="x">X</option>
+      </select></label
+    >
+  </div>
+  <label>说明<input id="template-description" /></label>
+  <label
+    >正文<textarea id="template-content" placeholder="使用 {{变量名}} 定义变量"></textarea>
+  </label>
+  <div class="actions">
+    <button id="template-save">保存模板</button><button id="template-delete">删除模板</button>
+  </div>
+  <label>变量值 · JSON<textarea id="template-values" style="min-height: 80px">{}</textarea></label>
+  <label>输出文件路径（可选）<input id="template-output" placeholder="outputs/draft.md" /></label>
+  <button id="template-use">使用模板</button>
+  <p id="template-warning"></p>
+  <pre id="template-result"></pre>
+  <p id="template-status" role="status" aria-live="polite"></p>
+</section>

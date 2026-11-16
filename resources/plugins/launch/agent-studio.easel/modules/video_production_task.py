@@ -1,0 +1,36 @@
+"""Keep original whole-film semantics under existing Studio/n8n execution ownership."""
+from video_task import instructions as video_instructions
+
+
+def instructions(paths):
+    return ('## Studio 整片产线接线与验收边界\n'
+            '输入必须是已有可读原片；没有源片不创建占位成片，不改为一句话生成视频。'
+            '保留原产线顺序：摸底→转录→分场→设计表→脚手架→写码→验证→预览→渲染→交付。'
+            '两道真实人工确认：checkpoint-1设计表通过后才写码；'
+            'checkpoint-2预览通过后才渲全片。未获得确认报告等待，不代替用户填approve。'
+            '八类质量门：帧检、转场、查重、素材台词对位、五件套、排版、时间轴、音频；'
+            '再核对实际音画同步与每场定格帧人审包。缺门、失败、缺产物不能声明全片完成。'
+            '先读原RUNBOOK/INTERFACE和本次选中的效果、素材与质量门源码；'
+            'SDK和字体保留原字节、MIT/OFL及第三方归属，按需读取，不把字体解码成正文。'
+            '原README、VERSION和门数量描述有历史差异，以冻结源码及当前实际检查证据为准。'
+            '不运行原bootstrap、video_pipeline.py、pipeline/run.py、ask.py或门聚合器的任意命令入口，'
+            '不建立原latest-run/run-state/questions/answers或第二编排引擎。'
+            'Studio岗位与n8n拥有启动、等待、审批、恢复和交付状态，业务文件写入新的outputs目录，'
+            '原片、转录稿和历史产物不覆盖；不能从旧SDK状态推断当前任务完成。'
+            '转录优先用已有JSON/SRT/VTT稿，缺稿复用asr.run；模型未供给或无法负荷则记录阻塞，'
+            '先核对本机内存压力和更轻替代，不能执行旧fetch_whisper_model下载large-v3。'
+            '纯视频操作复用video.run；动效复用motion.render选择Remotion或HyperFrames。'
+            '原八类质量门已可用videogates.run检查所选声明、实际素材窗口、音频和画面，必须读取gatesPassed及失败项。'
+            '其对位表和抽帧核验图表复用原算法、宿主工具与共享字体，使用既有制作记录；不运行原门聚合器命令调度。'
+            '原19个Remotion FX已通过合成控制素材的真实导出、完整解码和冷读；人物遮罩需匹配合成尺寸及帧数。'
+            'Remotion精确帧复用motion.frames/easel_motion_frames：指定frames或cuts，切点按span默认4帧前后抽取；'
+            '返回transitionPairs交给videogates.run，按实际gatesPassed返工，不用播放截图代替精确帧。'
+            'HyperFrames按共享渲染说明使用snapshot，保存实际帧清单与切点前后PNG，复用同一videogates.run。'
+            'Remotion原checks.json用frameRecordId+frameChecksPath核验已生成帧，转场门可传transitionThreshold，默认0.06；'
+            '阈值与技术门通过均不是人审放行，仍需既有Studio/n8n审批。'
+            '正常素材视觉效果留待联合测试；原整片九步产线及人审状态尚未全部验收，'
+            '不得用简单FFmpeg剪切冒充原整片包装能力，资源准备成功也不等于制作完成。'
+            '不另配Key；岗位模型沿用当前所选Agent的配置和路由，尊重用户明确选择，不在任务中切换模型或启用其他原生系统；'
+            '音乐用授权下载/导入素材，不付费生成，不对外发布。'
+            '成片、设计表、真实门报告、来源台账、预览与人审包都要返回实际文件路径和SHA。'
+            '\n' + video_instructions(paths))

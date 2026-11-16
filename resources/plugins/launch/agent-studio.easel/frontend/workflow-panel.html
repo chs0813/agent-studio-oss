@@ -1,0 +1,15 @@
+<section id="workflows-panel" class="stack" hidden>
+  <h2>运营流程 · Operating workflows</h2>
+  <p>选择原技能组合，准备任务后交给岗位 Agent 或 n8n 执行。准备草稿不代表流程已完成。</p>
+  <label>流程模板<select id="workflow-list"></select></label>
+  <button id="workflow-refresh">刷新模板</button>
+  <p id="workflow-description"></p>
+  <label
+    >业务目标与已有材料<textarea
+      id="workflow-input"
+      placeholder="平台、目标、原稿或数据路径、已确认限制"
+    ></textarea>
+  </label>
+  <button id="workflow-prepare">准备流程任务</button>
+  <p id="workflow-status" role="status" aria-live="polite"></p>
+</section>

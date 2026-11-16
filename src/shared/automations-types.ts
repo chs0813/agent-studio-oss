@@ -1,0 +1,343 @@
+import type { AutomationRunUsage } from './automation-run-usage-types'
+export type {
+  AutomationRunUsageProvider,
+  AutomationRunUsageStatus,
+  AutomationRunUsageAttribution,
+  AutomationRunUsageUnavailableReason,
+  AutomationRunUsage
+} from './automation-run-usage-types'
+import type { TuiAgent } from './tui-agent'
+import type { SetupDecision } from './worktree/create-types'
+import type { TaskSourceContext, WorkspaceRunContext } from './task-source-context'
+import type { AutomationWorkflowRef, N8nAutomationExecution } from './automation-workflow-ref'
+import type { AutomationNativePreparation } from './automation-native-preparation'
+import type { StudioAutomationAction, StudioAutomationTrigger } from './studio-automation'
+
+export type {
+  AutomationDispatchRequest,
+  AutomationDispatchResult
+} from './automation-dispatch-types'
+
+export type AutomationWorkspaceMode = 'existing' | 'new_per_run'
+export type AutomationExecutionTargetType = 'local' | 'ssh'
+export type AutomationSchedulerOwner = 'local_host_service' | 'ssh_bridge' | 'remote_host_service'
+export type AutomationMissedRunPolicy = 'run_once_within_grace'
+export type AutomationRunStatus =
+  | 'pending'
+  | 'dispatching'
+  | 'dispatched'
+  | 'completed'
+  | 'skipped_precheck'
+  | 'skipped_missed'
+  | 'skipped_unavailable'
+  | 'skipped_needs_interactive_auth'
+  | 'dispatch_failed'
+export type AutomationRunTrigger = 'scheduled' | 'manual' | 'event'
+
+/** Statuses a run can never leave; only these are safe to evict from history. */
+export function isFinalAutomationRunStatus(status: AutomationRunStatus): boolean {
+  return (
+    status === 'completed' ||
+    status === 'dispatch_failed' ||
+    status === 'skipped_precheck' ||
+    status === 'skipped_missed' ||
+    status === 'skipped_unavailable' ||
+    status === 'skipped_needs_interactive_auth'
+  )
+}
+
+export type AutomationSchedulePreset = 'hourly' | 'daily' | 'weekdays' | 'weekly' | 'custom'
+export type AutomationRunOutputSnapshot = {
+  format: 'plain_text'
+  content: string
+  capturedAt: number
+  truncated: boolean
+}
+
+export type AutomationPrecheck = {
+  command: string
+  timeoutSeconds: number
+}
+
+export type AutomationPrecheckResult = {
+  command: string
+  exitCode: number | null
+  timedOut: boolean
+  durationMs: number
+  stdout: string
+  stderr: string
+  stdoutTruncated: boolean
+  stderrTruncated: boolean
+  error: string | null
+  startedAt: number
+  completedAt: number
+}
+
+export type Automation = {
+  action?: StudioAutomationAction
+  trigger?: StudioAutomationTrigger
+  id: string
+  /** Optional client request key used to make cross-authority creates retry-safe. */
+  creationKey?: string
+  name: string
+  prompt: string
+  /** Optional immutable Workflow template binding; terminal prompt records stay unchanged. */
+  workflowRef?: AutomationWorkflowRef | null
+  precheck: AutomationPrecheck | null
+  /** Retained provider-only definitions require an explicit directory target before native dispatch. */
+  agentId?: TuiAgent
+  managedAgentId?: string
+  /** Why: runContext carries the logical project + host setup identity for
+   *  multi-host projects; projectId remains only as the legacy repo-id storage
+   *  field for pre-host-context automations.
+   *  @deprecated Use runContext.projectId/runContext.repoId or
+   *  getAutomationRunRepoId(). */
+  runContext?: WorkspaceRunContext | null
+  /** Why: task/provider data can come from a different host/account than the
+   *  workspace run target, so automations persist it separately. */
+  sourceContext?: TaskSourceContext | null
+  /** @deprecated Legacy repo-id compatibility field. New code should persist
+   *  runContext and use getAutomationRunRepoId() for fallback reads. */
+  projectId: string
+  executionTargetType: AutomationExecutionTargetType
+  executionTargetId: string
+  /** Why: pins the SSH registration incarnation this record was attached to, so a
+   *  removed-and-re-added target reusing the id can't silently adopt it. Absent on
+   *  local records, on legacy records, and on orphans whose target is gone. */
+  executionTargetGeneration?: number
+  schedulerOwner: AutomationSchedulerOwner
+  workspaceMode: AutomationWorkspaceMode
+  workspaceId: string | null
+  baseBranch: string | null
+  setupDecision?: SetupDecision
+  reuseSession: boolean
+  timezone: string
+  rrule: string
+  dtstart: number
+  enabled: boolean
+  nextRunAt: number
+  lastRunAt?: number
+  missedRunPolicy: AutomationMissedRunPolicy
+  missedRunGraceMinutes: number
+  createdAt: number
+  updatedAt: number
+}
+
+export type AutomationRun = {
+  action?: StudioAutomationAction
+  eventKey?: string
+  ticketId?: string | null
+  id: string
+  automationId: string
+  runContext?: WorkspaceRunContext | null
+  sourceContext?: TaskSourceContext | null
+  title: string
+  scheduledFor: number
+  status: AutomationRunStatus
+  trigger: AutomationRunTrigger
+  workspaceId: string | null
+  /** Why: run history must remain understandable after the backing workspace
+   *  is deleted and its live metadata is gone. */
+  workspaceDisplayName?: string | null
+  sessionKind: 'terminal' | 'workflow' | 'native'
+  /** Frozen direct-task inputs; the native queue owns the accepted turn. */
+  nativeTarget?: {
+    managedAgentId: string
+    prompt: string
+    precheck: AutomationPrecheck | null
+    reuseSession: boolean
+  }
+  nativeQueueItemId?: string | null
+  /** Workflow execution identity when sessionKind is workflow. */
+  workflowRunId?: string | null
+  /** Reference to original n8n state; the automation row owns only trigger history. */
+  n8nExecution?: N8nAutomationExecution | null
+  /** Frozen preparation for new n8n runs; absent on retained runs from older hosts. */
+  nativePreparation?: AutomationNativePreparation
+  chatSessionId: string | null
+  terminalSessionId: string | null
+  /** Why: a terminal tab can later point at a different pane/PTY. Automation
+   *  run reopening must target the pane that actually executed the run. */
+  terminalPaneKey: string | null
+  terminalPtyId: string | null
+  outputSnapshot: AutomationRunOutputSnapshot | null
+  precheckResult: AutomationPrecheckResult | null
+  usage: AutomationRunUsage | null
+  error: string | null
+  startedAt: number | null
+  dispatchedAt: number | null
+  createdAt: number
+  /** Why: run titles must stay unique once retention prunes old runs, so the
+   *  number can no longer be derived from how many runs are currently kept. */
+  runNumber?: number
+  /** Why: a target that cannot resolve refuses every occurrence, so consecutive
+   *  identical refusals fold into this record instead of one row each. Counts the
+   *  occurrences the record stands for; absent means one. */
+  occurrenceCount?: number
+  /** `scheduledFor` of the most recently folded occurrence; absent until one folds. */
+  lastOccurrenceAt?: number
+}
+
+/** A bounded history response; older hosts may continue returning `runs` only. */
+export type AutomationRunsPage = {
+  runs: AutomationRun[]
+  nextCursor: string | null
+}
+
+export type AutomationCreateInput = {
+  action?: StudioAutomationAction
+  trigger?: StudioAutomationTrigger
+  /** Optional idempotency key; repeated creates return the original record. */
+  creationKey?: string
+  name: string
+  prompt: string
+  workflowRef?: AutomationWorkflowRef | null
+  precheck?: AutomationPrecheck | null
+  /** Legacy import compatibility; public direct-task authoring selects managedAgentId. */
+  agentId?: TuiAgent
+  managedAgentId?: string
+  runContext?: WorkspaceRunContext | null
+  sourceContext?: TaskSourceContext | null
+  /** @deprecated Legacy repo-id compatibility field required for older stored
+   *  automations and clients. Pair it with runContext for new writes. */
+  projectId: string
+  workspaceMode: AutomationWorkspaceMode
+  workspaceId?: string | null
+  baseBranch?: string | null
+  setupDecision?: SetupDecision
+  reuseSession?: boolean
+  timezone: string
+  rrule: string
+  dtstart: number
+  enabled?: boolean
+  missedRunGraceMinutes?: number
+}
+
+export type AutomationUpdateInput = Partial<
+  Pick<
+    Automation,
+    | 'action'
+    | 'trigger'
+    | 'name'
+    | 'prompt'
+    | 'workflowRef'
+    | 'precheck'
+    | 'agentId'
+    | 'runContext'
+    | 'sourceContext'
+    | 'projectId'
+    | 'workspaceMode'
+    | 'workspaceId'
+    | 'baseBranch'
+    | 'setupDecision'
+    | 'reuseSession'
+    | 'timezone'
+    | 'rrule'
+    | 'dtstart'
+    | 'enabled'
+    | 'missedRunGraceMinutes'
+  >
+> & { managedAgentId?: string | null }
+
+export type ExternalAutomationProvider = 'hermes' | 'openclaw'
+export type ExternalAutomationManagerStatus = 'available' | 'unavailable'
+export type ExternalAutomationAction = 'pause' | 'resume' | 'run' | 'delete'
+export type ExternalAutomationRunStatus = 'completed' | 'failed' | 'unknown'
+
+export type ExternalAutomationTarget =
+  | {
+      type: 'local'
+    }
+  | {
+      type: 'ssh'
+      connectionId: string
+    }
+
+export type ExternalAutomationJob = {
+  id: string
+  managerId: string
+  provider: ExternalAutomationProvider
+  name: string
+  schedule: string
+  rawSchedule: string | null
+  enabled: boolean
+  state: string
+  prompt: string | null
+  promptPreview: string
+  nextRunAt: string | null
+  lastRunAt: string | null
+  lastStatus: string | null
+  lastError: string | null
+  workdir: string | null
+  runCount: number
+  runCountSaturated?: true
+  runs: ExternalAutomationRun[]
+}
+
+export type ExternalAutomationRun = {
+  id: string
+  managerId: string
+  provider: ExternalAutomationProvider
+  jobId: string
+  runAt: string | null
+  status: ExternalAutomationRunStatus
+  outputPreview: string | null
+  outputContent: string | null
+  error: string | null
+  outputPath: string | null
+}
+
+export type ExternalAutomationRunsPage = {
+  managerId: string
+  provider: ExternalAutomationProvider
+  target: ExternalAutomationTarget
+  jobId: string
+  page: number
+  pageSize: number
+  total: number
+  totalSaturated?: true
+  runs: ExternalAutomationRun[]
+}
+
+export type ExternalAutomationRunsInput = {
+  managerId: string
+  provider: ExternalAutomationProvider
+  target: ExternalAutomationTarget
+  jobId: string
+  page: number
+  pageSize: number
+}
+
+export type ExternalAutomationCreateInput = {
+  managerId: string
+  provider: ExternalAutomationProvider
+  target: ExternalAutomationTarget
+  name: string
+  prompt: string
+  schedule: string
+  workdir: string | null
+}
+
+export type ExternalAutomationUpdateInput = ExternalAutomationCreateInput & {
+  jobId: string
+}
+
+export type ExternalAutomationManager = {
+  id: string
+  provider: ExternalAutomationProvider
+  label: string
+  targetLabel: string
+  target: ExternalAutomationTarget
+  status: ExternalAutomationManagerStatus
+  error: string | null
+  canManage: boolean
+  jobs: ExternalAutomationJob[]
+}
+
+export type ExternalAutomationActionInput = {
+  managerId: string
+  provider: ExternalAutomationProvider
+  target: ExternalAutomationTarget
+  jobId: string
+  action: ExternalAutomationAction
+}

@@ -1,0 +1,21 @@
+<div id="data-report-panel" hidden>
+  <h3>数据报告 · Data report</h3>
+  <p>先分析 CSV、JSON 或 XLSX 的真实数据，再生成带图表的离线报告。<br />Analyze your dataset, then create an offline report with charts.</p>
+  <div class="grid">
+    <label>数据路径 · Dataset path<input id="data-report-input" maxlength="4000" placeholder="data/sales.csv" /></label>
+    <label>HTML 输出路径 · HTML output path<input id="data-report-output" maxlength="4000" placeholder="outputs/sales/report.html" /></label>
+    <label>标题（可选） · Title (optional)<input id="data-report-title" maxlength="1000" /></label>
+    <label>导出长图 · Export long image<select id="data-report-png"><option value="false">仅 HTML · HTML only</option><option value="true">HTML 和 PNG · HTML and PNG</option></select></label>
+    <label>KPI 列（可选，每行一列） · KPI columns (optional)<textarea id="data-report-kpi" maxlength="4000" rows="3"></textarea></label>
+    <label>主色（可选） · Main color (optional)<input id="data-report-color" maxlength="7" placeholder="#4C72B0" /></label>
+  </div>
+  <label>洞察（可选，3–5 条，每行一条） · Insights (optional, 3–5)<textarea id="data-report-insights" maxlength="10004" rows="4" placeholder="依据下方统计写出洞察 · Use the statistics below"></textarea></label>
+  <div class="actions"><button id="data-report-analyze">分析数据 · Analyze</button><button id="data-report-render">生成报告 · Create report</button></div>
+  <p id="data-report-status" role="status" aria-live="polite"></p>
+  <pre id="data-report-overview" hidden></pre>
+  <div id="data-report-result" hidden>
+    <p id="data-report-files"></p>
+    <p>报告已保存到工作区，可离线打开；在项目文件列表中选择「查看文件」。<br />The report is saved in your workspace. Choose View File in the project to open it offline.</p>
+    <img id="data-report-preview" class="preview" alt="数据报告预览 · Data report preview" hidden />
+  </div>
+</div>

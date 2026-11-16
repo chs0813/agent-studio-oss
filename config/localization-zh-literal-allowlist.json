@@ -1,0 +1,1181 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "key": "agentStudio.systemList.px",
+      "value": "px"
+    },
+    {
+      "key": "agentStudio.workflow.sha256",
+      "value": "SHA-256"
+    },
+    {
+      "key": "agentStudio.workflow.v2.version",
+      "value": "{{lifecycle}} · v{{version}}"
+    },
+    {
+      "key": "auto.components.automations.AutomationDetail.51a470b966",
+      "value": "ssh"
+    },
+    {
+      "key": "auto.components.automations.AutomationPrecheckFields.99a577306c",
+      "value": "gh pr list --json number -q '.[0].number'"
+    },
+    {
+      "key": "auto.components.crash.report.CrashReportDialog.835037edc9",
+      "value": "· Orca"
+    },
+    {
+      "key": "auto.components.editor.RichMarkdownCodeBlock.4daed43ae3",
+      "value": "C++"
+    },
+    {
+      "key": "auto.components.editor.RichMarkdownCodeBlock.78eba32de4",
+      "value": "JSON"
+    },
+    {
+      "key": "auto.components.editor.RichMarkdownCodeBlock.a209c57063",
+      "value": "JavaScript"
+    },
+    {
+      "key": "auto.components.editor.RichMarkdownCodeBlock.d01f55be57",
+      "value": "Shell"
+    },
+    {
+      "key": "auto.components.editor.UntitledFileRenameDialog.2d7d39dc63",
+      "value": ".md"
+    },
+    {
+      "key": "auto.components.feature.wall.agents.orchestration.StatusesPage.2f549fc0ba",
+      "value": "src/auth/session.test.ts"
+    },
+    {
+      "key": "auto.components.feature.wall.BrowserAnimatedVisual.051c97d15a",
+      "value": ".pp-card[data-card=\"starter\"] .pp-cta"
+    },
+    {
+      "key": "auto.components.feature.wall.BrowserAnimatedVisual.1bec24acc1",
+      "value": "@keyframes browserFlash { 0% { opacity: 0; } 20% { opacity: 0.85; } 100% { opacity: 0; } } @keyframes browserTabIn { from { opacity: 0; transform: translateY(-2px); } to { opacity: 1; transform: none; } } @keyframes browserViewIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }"
+    },
+    {
+      "key": "auto.components.feature.wall.BrowserAnimatedVisual.d8856b604a",
+      "value": "div.pricing-grid > div.card.starter:nth-of-type(1) > a.cta"
+    },
+    {
+      "key": "auto.components.feature.wall.FeatureTourPreview.04d54d50ec",
+      "value": "Orca · zsh"
+    },
+    {
+      "key": "auto.components.feature.wall.FeatureTourPreview.0688842445",
+      "value": "GH #1799"
+    },
+    {
+      "key": "auto.components.feature.wall.FeatureTourPreview.b1f17bcc74",
+      "value": "PR 1/3"
+    },
+    {
+      "key": "auto.components.feature.wall.FeatureTourPreview.cfdfd4d6b4",
+      "value": "PR 2/3"
+    },
+    {
+      "key": "auto.components.feature.wall.FeatureTourPreview.ec4a73f5e6",
+      "value": "PR 3/3"
+    },
+    {
+      "key": "auto.components.feature.wall.FeatureTourPreview.fc0cc0b267",
+      "value": "GH #1842"
+    },
+    {
+      "key": "auto.components.feature.wall.WorkbenchAnimatedVisual.623881d72e",
+      "value": "checkout.spec.ts"
+    },
+    {
+      "key": "auto.components.feature.wall.WorkbenchAnimatedVisual.b85eab49dd",
+      "value": "src/auth/session.ts"
+    },
+    {
+      "key": "auto.components.github.github.rate.limit.display.01f7323e58",
+      "value": "GraphQL API"
+    },
+    {
+      "key": "auto.components.github.github.rate.limit.display.c392c749a6",
+      "value": "REST API"
+    },
+    {
+      "key": "auto.components.github.PRFilterDropdowns.19bb6f115f",
+      "value": "reviewed-by"
+    },
+    {
+      "key": "auto.components.github.PRFilterSections.3ce4d5e96e",
+      "value": "PR"
+    },
+    {
+      "key": "auto.components.github.project.ProjectCell.d0d0e13a5a",
+      "value": "PR"
+    },
+    {
+      "key": "auto.components.github.project.ProjectCell.ffeff79861",
+      "value": "PULL_REQUEST"
+    },
+    {
+      "key": "auto.components.github.project.ProjectRow.c3b81ddea2",
+      "value": "DRAFT_ISSUE"
+    },
+    {
+      "key": "auto.components.GitHubItemDialog.03d7216d62",
+      "value": "{{value0}} PR #{{value1}}？"
+    },
+    {
+      "key": "auto.components.GitHubItemDialog.136542c9ba",
+      "value": ":L{{value0}}"
+    },
+    {
+      "key": "auto.components.GitHubItemDialog.68796dafa0",
+      "value": "PR"
+    },
+    {
+      "key": "auto.components.GitHubItemDialog.924c2fe05e",
+      "value": "destructive"
+    },
+    {
+      "key": "auto.components.GitHubItemDialog.bd7be7b1fd",
+      "value": "comment L"
+    },
+    {
+      "key": "auto.components.GitHubItemDialog.d1c0dad471",
+      "value": "-L{{value0}}"
+    },
+    {
+      "key": "auto.components.gitlab.gitlab.rate.limit.display.0a891e8935",
+      "value": "REST API"
+    },
+    {
+      "key": "auto.components.jira.connect.dialog.17787d6e4b",
+      "value": "Atlassian Cloud"
+    },
+    {
+      "key": "auto.components.jira.connect.dialog.e91b9a4073",
+      "value": "you@example.com"
+    },
+    {
+      "key": "auto.components.Landing.6ca6ff404e",
+      "value": "ORCA"
+    },
+    {
+      "key": "auto.components.linear.api.key.dialog.edec49dfae",
+      "value": "lin_api_..."
+    },
+    {
+      "key": "auto.components.mobile.MobileHero.5410d55d79",
+      "value": "Orca Mobile"
+    },
+    {
+      "key": "auto.components.mobile.slides.HomeSlide.19c212e25e",
+      "value": "MacBook Pro"
+    },
+    {
+      "key": "auto.components.mobile.slides.HomeSlide.d047197480",
+      "value": "GitHub · Linear"
+    },
+    {
+      "key": "auto.components.mobile.slides.TerminalSlide.817090af40",
+      "value": "Ctrl+C"
+    },
+    {
+      "key": "auto.components.mobile.slides.TerminalSlide.d39445686a",
+      "value": "src/transport/host-store.test.ts"
+    },
+    {
+      "key": "auto.components.mobile.slides.WorktreeListSlide.b4271864bd",
+      "value": "MacBook Pro"
+    },
+    {
+      "key": "auto.components.new.workspace.SmartWorkspaceNameField.69ce292138",
+      "value": "Linear"
+    },
+    {
+      "key": "auto.components.new.workspace.SmartWorkspaceNameField.9c004911c3",
+      "value": "GitLab"
+    },
+    {
+      "key": "auto.components.NewWorkspaceComposerCard.23bb365554",
+      "value": "orca.yaml"
+    },
+    {
+      "key": "auto.components.NewWorkspaceComposerCard.branchNamePlaceholder",
+      "value": "feature/my-branch"
+    },
+    {
+      "key": "auto.components.NewWorkspaceComposerCard.cloneDestinationPlaceholder",
+      "value": "/parent/directory/on/host"
+    },
+    {
+      "key": "auto.components.NewWorkspaceComposerCard.setupHostExistingFolderPlaceholder",
+      "value": "/path/to/project/on/host"
+    },
+    {
+      "key": "auto.components.orca.profiles.org.members.invite.placeholder",
+      "value": "teammate@example.com"
+    },
+    {
+      "key": "auto.components.PullRequestPage.19f19560d5",
+      "value": "destructive"
+    },
+    {
+      "key": "auto.components.PullRequestPage.34b9f7c264",
+      "value": ":L{{value0}}"
+    },
+    {
+      "key": "auto.components.PullRequestPage.791ddede19",
+      "value": "comment L"
+    },
+    {
+      "key": "auto.components.PullRequestPage.84fc40769a",
+      "value": "-L{{value0}}"
+    },
+    {
+      "key": "auto.components.PullRequestPage.aae99c6c04",
+      "value": "PR"
+    },
+    {
+      "key": "auto.components.PullRequestPage.eec3706a6a",
+      "value": "{{value0}} PR #{{value1}}？"
+    },
+    {
+      "key": "auto.components.QuickOpen.95fccbae88",
+      "value": "Esc"
+    },
+    {
+      "key": "auto.components.repo.repo.icon.31826b712e",
+      "value": "API"
+    },
+    {
+      "key": "auto.components.repo.RepoCombobox.3639fd9da2",
+      "value": "SSH"
+    },
+    {
+      "key": "auto.components.right.sidebar.ChecksPanel.e56c42122e",
+      "value": "destructive"
+    },
+    {
+      "key": "auto.components.right.sidebar.HostedReviewActions.59b4dccf70",
+      "value": "destructive"
+    },
+    {
+      "key": "auto.components.right.sidebar.PortsPanel.57d930fa45",
+      "value": "PID"
+    },
+    {
+      "key": "auto.components.right.sidebar.useFileDeletion.a76c74f105",
+      "value": "destructive"
+    },
+    {
+      "key": "auto.components.settings.accounts.search.421c6be25e",
+      "value": "ID"
+    },
+    {
+      "key": "auto.components.settings.accounts.search.61f7d1fcbe",
+      "value": "Cookie"
+    },
+    {
+      "key": "auto.components.settings.accounts.search.8630464352",
+      "value": "CLI"
+    },
+    {
+      "key": "auto.components.settings.accounts.search.8dcbef1856",
+      "value": "opencode"
+    },
+    {
+      "key": "auto.components.settings.accounts.search.933deaf732",
+      "value": "OAuth"
+    },
+    {
+      "key": "auto.components.settings.accounts.search.b0a4e8c6d9",
+      "value": "OAuth"
+    },
+    {
+      "key": "auto.components.settings.accounts.search.c1b5f9d7e0",
+      "value": "xai"
+    },
+    {
+      "key": "auto.components.settings.accounts.search.d2c6a0e8f1",
+      "value": "grok"
+    },
+    {
+      "key": "auto.components.settings.AccountsPane.566d9a99ab",
+      "value": "_token=…; minimax_group_id_v2=…"
+    },
+    {
+      "key": "auto.components.settings.AccountsPane.5d63bbfbec",
+      "value": "MiniMax"
+    },
+    {
+      "key": "auto.components.settings.AccountsPane.8951c5309f",
+      "value": "auth=Fe26.2**…"
+    },
+    {
+      "key": "auto.components.settings.AccountsPane.922b51e02d",
+      "value": "Fe26.2**…"
+    },
+    {
+      "key": "auto.components.settings.AccountsPane.ae3b21eb6c",
+      "value": "opencode.ai/workspace/wrk_…/go"
+    },
+    {
+      "key": "auto.components.settings.advanced.search.4383251647",
+      "value": "VPN"
+    },
+    {
+      "key": "auto.components.settings.advanced.search.48a1c8f534",
+      "value": "http"
+    },
+    {
+      "key": "auto.components.settings.advanced.search.4b4ae4345a",
+      "value": "http2"
+    },
+    {
+      "key": "auto.components.settings.advanced.search.621233008b",
+      "value": "http/1.1"
+    },
+    {
+      "key": "auto.components.settings.advanced.search.a0f71bd909",
+      "value": "http/2"
+    },
+    {
+      "key": "auto.components.settings.advanced.search.f8ff125ebe",
+      "value": "http1"
+    },
+    {
+      "key": "auto.components.settings.agents.search.e2b7c0dcd7",
+      "value": "GitHub"
+    },
+    {
+      "key": "auto.components.settings.AgentsPane.agentPermissionsYolo",
+      "value": "Yolo"
+    },
+    {
+      "key": "auto.components.settings.appearance.search.1f2880a9d5",
+      "value": "orca"
+    },
+    {
+      "key": "auto.components.settings.appearance.search.2ee4810f38",
+      "value": "GitHub"
+    },
+    {
+      "key": "auto.components.settings.appearance.search.6b846424cc",
+      "value": "Linear"
+    },
+    {
+      "key": "auto.components.settings.appearance.search.6ecad74eb3",
+      "value": "SSH"
+    },
+    {
+      "key": "auto.components.settings.appearance.search.a9d56852eb",
+      "value": "opencode"
+    },
+    {
+      "key": "auto.components.settings.appearance.search.antigravityKeyword",
+      "value": "antigravity"
+    },
+    {
+      "key": "auto.components.settings.appearance.search.bce3ac317a",
+      "value": "git"
+    },
+    {
+      "key": "auto.components.settings.appearance.search.c5b9f8d1e3",
+      "value": "xai"
+    },
+    {
+      "key": "auto.components.settings.appearance.search.d16378a88f",
+      "value": "minimax"
+    },
+    {
+      "key": "auto.components.settings.appearance.search.d6c0a9e2f4",
+      "value": "grok"
+    },
+    {
+      "key": "auto.components.settings.appearance.search.d77537b580",
+      "value": "opencode-go"
+    },
+    {
+      "key": "auto.components.settings.appearance.search.d9e7cef86f",
+      "value": "Cookie"
+    },
+    {
+      "key": "auto.components.settings.AutoRenameBranchFromWorkSetting.2ee2779c05",
+      "value": "{firstPrompt}"
+    },
+    {
+      "key": "auto.components.settings.AutoRenameBranchFromWorkSetting.a4fa380b67",
+      "value": "{assistantMessage}"
+    },
+    {
+      "key": "auto.components.settings.AutoRenameBranchFromWorkSetting.c71770c455",
+      "value": "{basePrompt}"
+    },
+    {
+      "key": "auto.components.settings.BaseRefPicker.b468f46726",
+      "value": "upstream/main"
+    },
+    {
+      "key": "auto.components.settings.browser.use.search.7e0dcb257a",
+      "value": "Shell"
+    },
+    {
+      "key": "auto.components.settings.browser.use.search.85fab5e12c",
+      "value": "CLI"
+    },
+    {
+      "key": "auto.components.settings.browser.use.search.f5b8fdddf5",
+      "value": "orca-cli"
+    },
+    {
+      "key": "auto.components.settings.browser.use.search.ff05cbc344",
+      "value": "orca"
+    },
+    {
+      "key": "auto.components.settings.cli.source.control.integration.cards.2a6b359e75",
+      "value": "glab"
+    },
+    {
+      "key": "auto.components.settings.cli.source.control.integration.cards.707180d09c",
+      "value": "glab auth login"
+    },
+    {
+      "key": "auto.components.settings.cli.source.control.integration.cards.8d90249d22",
+      "value": "gh auth login"
+    },
+    {
+      "key": "auto.components.settings.cli.source.control.integration.cards.a47f71e357",
+      "value": "CLI."
+    },
+    {
+      "key": "auto.components.settings.CliSection.c5c0f2641d",
+      "value": "Orca CLI"
+    },
+    {
+      "key": "auto.components.settings.commit.message.ai.search.57c851a68c",
+      "value": "CLI"
+    },
+    {
+      "key": "auto.components.settings.commit.message.ai.search.b261c88609",
+      "value": "PR"
+    },
+    {
+      "key": "auto.components.settings.CommitMessageAiPane.02bab6542c",
+      "value": "PR"
+    },
+    {
+      "key": "auto.components.settings.CommitMessageAiPane.b8b6fd55b4",
+      "value": "{prompt}"
+    },
+    {
+      "key": "auto.components.settings.DefaultWindowsProjectRuntimeSetting.windows",
+      "value": "Windows"
+    },
+    {
+      "key": "auto.components.settings.developer.permissions.search.0c13b249e3",
+      "value": "TCC"
+    },
+    {
+      "key": "auto.components.settings.developer.permissions.search.1e6e27b202",
+      "value": "ffmpeg"
+    },
+    {
+      "key": "auto.components.settings.developer.permissions.search.c4a4a02ea4",
+      "value": "USB"
+    },
+    {
+      "key": "auto.components.settings.DevToolsPane.orcaCloud",
+      "value": "Orca Cloud"
+    },
+    {
+      "key": "auto.components.settings.experimental.search.nativeChat.grok",
+      "value": "grok"
+    },
+    {
+      "key": "auto.components.settings.general.search.06ea5a69a6",
+      "value": "GitHub"
+    },
+    {
+      "key": "auto.components.settings.general.search.0cb3d94f00",
+      "value": "cursor"
+    },
+    {
+      "key": "auto.components.settings.general.search.327e3fa70d",
+      "value": "Orca CLI"
+    },
+    {
+      "key": "auto.components.settings.general.search.585beac3f8",
+      "value": "TTL"
+    },
+    {
+      "key": "auto.components.settings.general.search.5d9ba08673",
+      "value": "copilot"
+    },
+    {
+      "key": "auto.components.settings.general.search.68d03d9980",
+      "value": "VS Code"
+    },
+    {
+      "key": "auto.components.settings.general.search.882c4896fd",
+      "value": "opencode"
+    },
+    {
+      "key": "auto.components.settings.general.search.8f03d44672",
+      "value": "http_proxy"
+    },
+    {
+      "key": "auto.components.settings.general.search.924a660a78",
+      "value": "CLI"
+    },
+    {
+      "key": "auto.components.settings.general.search.9b0bc30160",
+      "value": "pi"
+    },
+    {
+      "key": "auto.components.settings.general.search.aea7d2cccb",
+      "value": "openclaude"
+    },
+    {
+      "key": "auto.components.settings.general.search.b9096a44cf",
+      "value": "https_proxy"
+    },
+    {
+      "key": "auto.components.settings.general.search.c61b14be7c",
+      "value": "grok"
+    },
+    {
+      "key": "auto.components.settings.GeneralEditorSettingsSection.a5db1d3975",
+      "value": "ms"
+    },
+    {
+      "key": "auto.components.settings.git.search.4808f065b3",
+      "value": "GitLab"
+    },
+    {
+      "key": "auto.components.settings.git.search.564942ffc5",
+      "value": "origin/main"
+    },
+    {
+      "key": "auto.components.settings.git.search.61eab13403",
+      "value": "orca"
+    },
+    {
+      "key": "auto.components.settings.git.search.6bdea421bb",
+      "value": "PR"
+    },
+    {
+      "key": "auto.components.settings.git.search.d088806071",
+      "value": "GitHub"
+    },
+    {
+      "key": "auto.components.settings.git.search.originMaster",
+      "value": "origin/master"
+    },
+    {
+      "key": "auto.components.settings.GitPane.32dca11189",
+      "value": "github"
+    },
+    {
+      "key": "auto.components.settings.GitPane.8a527d48e3",
+      "value": "GitLab"
+    },
+    {
+      "key": "auto.components.settings.GitPane.b4ef5428a7",
+      "value": "PR"
+    },
+    {
+      "key": "auto.components.settings.GitPane.d072a12995",
+      "value": "git diff main...HEAD"
+    },
+    {
+      "key": "auto.components.settings.GitPane.e71ce09c42",
+      "value": "orca"
+    },
+    {
+      "key": "auto.components.settings.GrokAccountsSection.a1b2c3d4e5",
+      "value": "Grok (xAI)"
+    },
+    {
+      "key": "auto.components.settings.input.search.71905435dd",
+      "value": "x11"
+    },
+    {
+      "key": "auto.components.settings.integrations.search.03a7b275be",
+      "value": "ADO"
+    },
+    {
+      "key": "auto.components.settings.integrations.search.129fc59aa8",
+      "value": "Gitea"
+    },
+    {
+      "key": "auto.components.settings.integrations.search.581844769a",
+      "value": "MR"
+    },
+    {
+      "key": "auto.components.settings.integrations.search.7319e3015b",
+      "value": "Linear"
+    },
+    {
+      "key": "auto.components.settings.integrations.search.7345b7c3e6",
+      "value": "Atlassian"
+    },
+    {
+      "key": "auto.components.settings.integrations.search.b40cbe5de4",
+      "value": "glab"
+    },
+    {
+      "key": "auto.components.settings.integrations.search.b79c21bd42",
+      "value": "GitHub"
+    },
+    {
+      "key": "auto.components.settings.integrations.search.b939695c69",
+      "value": "GitLab"
+    },
+    {
+      "key": "auto.components.settings.integrations.search.e1263dd748",
+      "value": "Jira"
+    },
+    {
+      "key": "auto.components.settings.IntegrationsPane.44cde4aa01",
+      "value": "ORCA_BITBUCKET_API_TOKEN"
+    },
+    {
+      "key": "auto.components.settings.IntegrationsPane.4ab9b96925",
+      "value": "Gitea"
+    },
+    {
+      "key": "auto.components.settings.IntegrationsPane.5ee6ef6405",
+      "value": "ORCA_AZURE_DEVOPS_TOKEN"
+    },
+    {
+      "key": "auto.components.settings.IntegrationsPane.5efce6953d",
+      "value": "Azure DevOps"
+    },
+    {
+      "key": "auto.components.settings.IntegrationsPane.6193444689",
+      "value": "ORCA_GITEA_API_BASE_URL"
+    },
+    {
+      "key": "auto.components.settings.IntegrationsPane.6e0ff3403e",
+      "value": "ORCA_BITBUCKET_ACCESS_TOKEN"
+    },
+    {
+      "key": "auto.components.settings.IntegrationsPane.8f960935c1",
+      "value": "ORCA_AZURE_DEVOPS_ACCESS_TOKEN"
+    },
+    {
+      "key": "auto.components.settings.IntegrationsPane.ae6b7f5f40",
+      "value": "ORCA_AZURE_DEVOPS_API_BASE_URL"
+    },
+    {
+      "key": "auto.components.settings.IntegrationsPane.b8a7efb3f6",
+      "value": "ORCA_BITBUCKET_EMAIL"
+    },
+    {
+      "key": "auto.components.settings.IntegrationsPane.e678d89e8c",
+      "value": "ORCA_GITEA_TOKEN"
+    },
+    {
+      "key": "auto.components.settings.McpConfigSection.9ee215caf6",
+      "value": ".mcp.json"
+    },
+    {
+      "key": "auto.components.settings.mobile.emulator.search.3211e7acf9",
+      "value": "xcrun"
+    },
+    {
+      "key": "auto.components.settings.mobile.emulator.search.49727355a3",
+      "value": "iPhone"
+    },
+    {
+      "key": "auto.components.settings.mobile.emulator.search.7c5a8a2bee",
+      "value": "Xcode"
+    },
+    {
+      "key": "auto.components.settings.mobile.emulator.search.bec7231663",
+      "value": "iPad"
+    },
+    {
+      "key": "auto.components.settings.mobile.emulator.search.d4b7833894",
+      "value": "Orca CLI"
+    },
+    {
+      "key": "auto.components.settings.mobile.pane.search.1f70d63998",
+      "value": "ip"
+    },
+    {
+      "key": "auto.components.settings.mobile.pane.search.3c1807a81a",
+      "value": "qr"
+    },
+    {
+      "key": "auto.components.settings.mobile.pane.search.87711f4b8f",
+      "value": "VPN"
+    },
+    {
+      "key": "auto.components.settings.mobile.settings.search.87816d1c59",
+      "value": "qr"
+    },
+    {
+      "key": "auto.components.settings.MobileEmulatorSdkStatus.027cbf668a",
+      "value": "Android SDK"
+    },
+    {
+      "key": "auto.components.settings.MobileRelayBetaAvailability.androidApk",
+      "value": "Android APK"
+    },
+    {
+      "key": "auto.components.settings.MobileRelayBetaAvailability.testFlight",
+      "value": "TestFlight"
+    },
+    {
+      "key": "auto.components.settings.notifications.search.5362074f19",
+      "value": "mp3"
+    },
+    {
+      "key": "auto.components.settings.OpenInMenuSetting.810ef39b56",
+      "value": "cursor"
+    },
+    {
+      "key": "auto.components.settings.privacy.search.69637f4dc4",
+      "value": "orca_telemetry_disabled"
+    },
+    {
+      "key": "auto.components.settings.ProjectWindowsRuntimeSetting.windows",
+      "value": "Windows"
+    },
+    {
+      "key": "auto.components.settings.ProviderHostScopeControl.scope_label",
+      "value": "{{value0}}：{{value1}}"
+    },
+    {
+      "key": "auto.components.settings.quick.commands.search.b949a7c0a0",
+      "value": "pnpm"
+    },
+    {
+      "key": "auto.components.settings.QuickCommandsPane.44923dd982",
+      "value": "destructive"
+    },
+    {
+      "key": "auto.components.settings.repository.search.26f42fe773",
+      "value": ".cursor/mcp.json"
+    },
+    {
+      "key": "auto.components.settings.repository.search.343f0a508c",
+      "value": "MCP"
+    },
+    {
+      "key": "auto.components.settings.repository.search.603c68b68c",
+      "value": "orca.yaml"
+    },
+    {
+      "key": "auto.components.settings.repository.search.8068d8d0f1",
+      "value": "PR"
+    },
+    {
+      "key": "auto.components.settings.repository.search.9dc60d7f6d",
+      "value": "GitHub"
+    },
+    {
+      "key": "auto.components.settings.repository.search.apfs",
+      "value": "apfs"
+    },
+    {
+      "key": "auto.components.settings.repository.search.d73fb47b45",
+      "value": ".claude/mcp.json"
+    },
+    {
+      "key": "auto.components.settings.repository.search.db11b337c4",
+      "value": ".claude.json"
+    },
+    {
+      "key": "auto.components.settings.repository.search.e760e3fae7",
+      "value": ".mcp.json"
+    },
+    {
+      "key": "auto.components.settings.repository.search.eec3995dc6",
+      "value": "Git AI Author"
+    },
+    {
+      "key": "auto.components.settings.repository.search.ssh",
+      "value": "ssh"
+    },
+    {
+      "key": "auto.components.settings.repository.search.vm",
+      "value": "vm"
+    },
+    {
+      "key": "auto.components.settings.RepositoryHooksSection.39da2ae12f",
+      "value": "orca.yaml"
+    },
+    {
+      "key": "auto.components.settings.RepositoryHooksSection.c85c2c88a2",
+      "value": "{{artifact_url}}"
+    },
+    {
+      "key": "auto.components.settings.RepositoryIconPicker.03ca1a4e9b",
+      "value": "example.com"
+    },
+    {
+      "key": "auto.components.settings.RepositoryPane.cloneDestinationPlaceholder",
+      "value": "/destination/on/host"
+    },
+    {
+      "key": "auto.components.settings.RepositoryPane.setupExistingFolderPathPlaceholder",
+      "value": "/path/to/project/on/host"
+    },
+    {
+      "key": "auto.components.settings.RuntimeEnvironmentsPane.960e901ae4",
+      "value": "orca serve --pairing-address <host>"
+    },
+    {
+      "key": "auto.components.settings.Settings.2309068a6f",
+      "value": "destructive"
+    },
+    {
+      "key": "auto.components.settings.SettingsSidebar.e0900f83e7",
+      "value": "SSH"
+    },
+    {
+      "key": "auto.components.settings.shortcuts.search.f1adebbe8c",
+      "value": "Shell"
+    },
+    {
+      "key": "auto.components.settings.ShortcutsPane.d8c988dab4",
+      "value": "~/.orca/keybindings.json"
+    },
+    {
+      "key": "auto.components.settings.ssh.search.7efd17e816",
+      "value": "SSH"
+    },
+    {
+      "key": "auto.components.settings.SshTargetForm.11bcb4507a",
+      "value": "bastion.example.com"
+    },
+    {
+      "key": "auto.components.settings.tasks.search.11f001cdd4",
+      "value": "GitLab"
+    },
+    {
+      "key": "auto.components.settings.tasks.search.412ec3c702",
+      "value": "Linear"
+    },
+    {
+      "key": "auto.components.settings.tasks.search.5430396e11",
+      "value": "Jira"
+    },
+    {
+      "key": "auto.components.settings.tasks.search.c10ac2125e",
+      "value": "GitHub"
+    },
+    {
+      "key": "auto.components.settings.terminal.clipboard.search.043b32faa1",
+      "value": "SSH"
+    },
+    {
+      "key": "auto.components.settings.terminal.clipboard.search.737cef6de1",
+      "value": "x11"
+    },
+    {
+      "key": "auto.components.settings.terminal.search.warp_import.keyword_warp",
+      "value": "warp"
+    },
+    {
+      "key": "auto.components.settings.terminal.windows.search.07ec155fb6",
+      "value": "bash.exe"
+    },
+    {
+      "key": "auto.components.settings.terminal.windows.search.591912177b",
+      "value": "Git Bash"
+    },
+    {
+      "key": "auto.components.settings.terminal.windows.search.768613e483",
+      "value": "PowerShell 7"
+    },
+    {
+      "key": "auto.components.settings.terminal.windows.search.7c7056940a",
+      "value": "Shell"
+    },
+    {
+      "key": "auto.components.settings.TerminalPane.87e678a8af",
+      "value": "Windows Shell"
+    },
+    {
+      "key": "auto.components.settings.TerminalPane.96be03b8eb",
+      "value": "PowerShell 7+"
+    },
+    {
+      "key": "auto.components.settings.TerminalPane.d26174e1dd",
+      "value": "Windows PowerShell"
+    },
+    {
+      "key": "auto.components.settings.TerminalPane.scrollSpeed.tui",
+      "value": "TUI"
+    },
+    {
+      "key": "auto.components.settings.token.source.control.integration.cards.186a6689df",
+      "value": "ORCA_AZURE_DEVOPS_API_BASE_URL"
+    },
+    {
+      "key": "auto.components.settings.token.source.control.integration.cards.19416c874c",
+      "value": "ORCA_BITBUCKET_API_TOKEN"
+    },
+    {
+      "key": "auto.components.settings.token.source.control.integration.cards.48842720d2",
+      "value": "ORCA_AZURE_DEVOPS_TOKEN"
+    },
+    {
+      "key": "auto.components.settings.token.source.control.integration.cards.63a7f47392",
+      "value": "ORCA_BITBUCKET_EMAIL"
+    },
+    {
+      "key": "auto.components.settings.token.source.control.integration.cards.6d5c2a3005",
+      "value": "ORCA_GITEA_TOKEN"
+    },
+    {
+      "key": "auto.components.settings.token.source.control.integration.cards.709057ad91",
+      "value": "ORCA_GITEA_API_BASE_URL"
+    },
+    {
+      "key": "auto.components.settings.token.source.control.integration.cards.e63fe8f627",
+      "value": "ORCA_BITBUCKET_ACCESS_TOKEN"
+    },
+    {
+      "key": "auto.components.settings.token.source.control.integration.cards.fbfd237f5e",
+      "value": "ORCA_AZURE_DEVOPS_ACCESS_TOKEN"
+    },
+    {
+      "key": "auto.components.settings.VoicePane.91980ce124",
+      "value": "{{value0}} MB"
+    },
+    {
+      "key": "auto.components.sidebar.AddRemoteHostDialog.pairingCommand",
+      "value": "orca serve --pairing-address <host>"
+    },
+    {
+      "key": "auto.components.sidebar.AddRemoteHostDialog.sshHostPlaceholder",
+      "value": "deploy@server:22"
+    },
+    {
+      "key": "auto.components.sidebar.AddRemoteHostDialog.usernamePlaceholder",
+      "value": "deploy"
+    },
+    {
+      "key": "auto.components.sidebar.AddRepoHostSelector.ssh",
+      "value": "SSH"
+    },
+    {
+      "key": "auto.components.sidebar.OrcaYamlTrustDialog.79afc6772b",
+      "value": "orca.yaml"
+    },
+    {
+      "key": "auto.components.sidebar.SetupScriptPromptCardViews.8f6be51aa1",
+      "value": "orca.yaml"
+    },
+    {
+      "key": "auto.components.sidebar.SidebarFeedbackDialog.c9e5ea0791",
+      "value": "GitHub："
+    },
+    {
+      "key": "auto.components.sidebar.SidebarFilter.81ded53722",
+      "value": "SSH"
+    },
+    {
+      "key": "auto.components.sidebar.SidebarNav.1b5c41caee",
+      "value": "Orca Mobile"
+    },
+    {
+      "key": "auto.components.sidebar.SidebarRepositoryFilterSection.2656053db4",
+      "value": "SSH"
+    },
+    {
+      "key": "auto.components.sidebar.SidebarSettingsHelpMenu.c4f8e1b72a",
+      "value": "X"
+    },
+    {
+      "key": "auto.components.sidebar.SidebarWorkspaceOptionsMenu.0f9b959b31",
+      "value": "PR"
+    },
+    {
+      "key": "auto.components.sidebar.WorktreeCardMeta.5e982e6128",
+      "value": "Linear {{value0}}"
+    },
+    {
+      "key": "auto.components.sidebar.WorktreeCardMetadataStatusBadges.29df45afa2",
+      "value": "MR"
+    },
+    {
+      "key": "auto.components.sidebar.WorktreeCardReviewDetailSection.reviewHeader",
+      "value": "{{value0}} #{{value1}}"
+    },
+    {
+      "key": "auto.components.stats.GrokUsagePane.h9i0j1k2l3",
+      "value": "• {{value0}}"
+    },
+    {
+      "key": "auto.components.stats.share.card.utils.19f4b4dc75",
+      "value": "github.com/stablyai/orca"
+    },
+    {
+      "key": "auto.components.stats.ShareUsageCard.0eb31e79ee",
+      "value": "Orca IDE"
+    },
+    {
+      "key": "auto.components.stats.stats.search.6953af58e6",
+      "value": "opencode"
+    },
+    {
+      "key": "auto.components.stats.stats.search.9f2a3b4c5d",
+      "value": "xai"
+    },
+    {
+      "key": "auto.components.stats.stats.search.ef8bbf7739",
+      "value": "PR"
+    },
+    {
+      "key": "auto.components.stats.stats.search.f8a1b2c3d4",
+      "value": "grok"
+    },
+    {
+      "key": "auto.components.status.bar.StatusBar.3d79122c3f",
+      "value": "kimi"
+    },
+    {
+      "key": "auto.components.status.bar.StatusBar.54e8d6bb2d",
+      "value": "Fable"
+    },
+    {
+      "key": "auto.components.status.bar.StatusBar.a79c64f87e",
+      "value": "Fable"
+    },
+    {
+      "key": "auto.components.status.bar.StatusBar.d7a0668acc",
+      "value": "opencode-go"
+    },
+    {
+      "key": "auto.components.status.bar.tooltip.a79c64f87e",
+      "value": "Fable"
+    },
+    {
+      "key": "auto.components.tab.bar.tab.create.menu.options.44caaf7b36",
+      "value": "md"
+    },
+    {
+      "key": "auto.components.tab.bar.tab.create.menu.options.7ecdc5ef08",
+      "value": "iPad"
+    },
+    {
+      "key": "auto.components.tab.bar.tab.create.menu.options.8a580f88cf",
+      "value": "iPhone"
+    },
+    {
+      "key": "auto.components.tab.bar.tab.create.menu.options.9630dd5494",
+      "value": "Shell"
+    },
+    {
+      "key": "auto.components.tab.bar.TabBarQuickCommandsButton.c781f992e4",
+      "value": "destructive"
+    },
+    {
+      "key": "auto.components.TaskPage.137e2a8a01",
+      "value": "PR"
+    },
+    {
+      "key": "auto.components.TaskPage.171b7739d8",
+      "value": "mrs"
+    },
+    {
+      "key": "auto.components.TaskPage.2007e14d95",
+      "value": "GitLab"
+    },
+    {
+      "key": "auto.components.TaskPage.38139edb52",
+      "value": "github"
+    },
+    {
+      "key": "auto.components.TaskPage.3d93316bb0",
+      "value": "PR"
+    },
+    {
+      "key": "auto.components.TaskPage.4645a7814f",
+      "value": "Jira"
+    },
+    {
+      "key": "auto.components.TaskPage.844dc193c7",
+      "value": "{{value0}} PR #{{value1}}？"
+    },
+    {
+      "key": "auto.components.TaskPage.93d5f21fc1",
+      "value": "PR"
+    },
+    {
+      "key": "auto.components.TaskPage.9ae151b26b",
+      "value": "Linear"
+    },
+    {
+      "key": "auto.components.TaskPage.a0544fb653",
+      "value": "MR !{{value0}}"
+    },
+    {
+      "key": "auto.components.TaskPage.bbec4717ee",
+      "value": "mr"
+    },
+    {
+      "key": "auto.components.TaskPage.e224d76876",
+      "value": "MR"
+    },
+    {
+      "key": "auto.components.TaskPage.eb10c32872",
+      "value": "ID"
+    },
+    {
+      "key": "auto.components.terminal.quick.commands.TerminalQuickCommandDialog.79af0c0841",
+      "value": "npm run dev"
+    },
+    {
+      "key": "auto.components.ui.repo.multi.combobox.286ce70256",
+      "value": "SSH"
+    },
+    {
+      "key": "auto.hooks.useSettingsNavigationMetadata.devSearchKeywordSonner",
+      "value": "sonner"
+    },
+    {
+      "key": "auto.i18n.hostedReview.copy.c4e8f1a2b9",
+      "value": "MR"
+    },
+    {
+      "key": "auto.i18n.hostedReview.copy.f0a4b8c2d1",
+      "value": "PR"
+    },
+    {
+      "key": "auto.lib.worktree.palette.search.ca40ffcbec",
+      "value": "PR"
+    },
+    {
+      "key": "auto.web.web.runtime.environment.07f788de83",
+      "value": "WebSocket"
+    },
+    {
+      "key": "components.native-chat.composer.pillAccessibleName",
+      "value": "{{value0}} {{value1}}"
+    },
+    {
+      "key": "components.workspace.cleanup.presentation.githubPullRequestNumber",
+      "value": "PR #{{value0}}"
+    },
+    {
+      "key": "components.workspace.cleanup.presentation.gitlabMergeRequestNumber",
+      "value": "MR #{{value0}}"
+    },
+    {
+      "key": "worktreeJumpPalette.matchLabel.mr",
+      "value": "MR"
+    },
+    {
+      "key": "worktreeJumpPalette.matchLabel.pr",
+      "value": "PR"
+    }
+  ]
+}
