@@ -16,6 +16,8 @@ const requireFromProject = createRequire(join(projectDir, 'package.json'))
 const PACKAGED_RUNTIME_PACKAGE_ROOTS = [
   '@anthropic-ai/claude-agent-sdk',
   '@electron-toolkit/utils',
+  // Feishu support-group long connection; its axios/protobufjs/ws closure is copied with it.
+  '@larksuiteoapi/node-sdk',
   '@linear/sdk',
   '@parcel/watcher',
   'electron-updater',

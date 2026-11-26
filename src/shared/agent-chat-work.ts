@@ -23,6 +23,8 @@ export type AgentChatWorkItem = {
 
 const SUBAGENT_TOOLS = new Set(['Task', 'Agent', 'spawn_agent'])
 const MAX_ITEMS = 12
+/** Matches the main process's limit: a call silent longer than this is no longer shown running. */
+const OUTLIVED_RECENT_MS = 30 * 60_000
 
 function record(input: unknown): Record<string, unknown> {
   return typeof input === 'object' && input !== null
@@ -59,7 +61,49 @@ function backgroundEnds(
   return ends
 }
 
-export function deriveAgentChatWork(messages: readonly NativeChatMessage[]): AgentChatWorkItem[] {
+/**
+ * Calls still running after their turn moved on: the agent answered after starting them, or a
+ * later turn began. Why: Antigravity runs a long command in the background and ends its turn
+ * "waiting for task-4070"; nothing showed that command, so the idle chat looked abandoned.
+ */
+function outlivedCalls(messages: readonly NativeChatMessage[], now: number): Set<string> {
+  const ended = new Set<string>()
+  const running = new Map<string, string | undefined>()
+  const outlived = new Set<string>()
+  for (const message of messages) {
+    for (const block of message.blocks) {
+      if (block.type === 'tool-result' && block.callId) {
+        ended.add(block.callId)
+      } else if (block.type === 'tool-call' && block.callId && block.state !== 'running') {
+        ended.add(block.callId)
+      }
+    }
+  }
+  for (const message of messages) {
+    const narrates = message.role === 'assistant' && message.blocks.some((b) => b.type === 'text')
+    for (const [callId, turnId] of running) {
+      if (turnId !== message.turnId || narrates) {
+        outlived.add(callId)
+        running.delete(callId)
+      }
+    }
+    for (const block of message.blocks) {
+      const recent = message.timestamp !== null && now - message.timestamp < OUTLIVED_RECENT_MS
+      if (block.type === 'tool-call' && block.callId && block.state === 'running' && recent) {
+        if (!ended.has(block.callId)) {
+          running.set(block.callId, message.turnId)
+        }
+      }
+    }
+  }
+  return outlived
+}
+
+export function deriveAgentChatWork(
+  messages: readonly NativeChatMessage[],
+  now = Date.now()
+): AgentChatWorkItem[] {
+  const outlived = outlivedCalls(messages, now)
   const results = new Map<string, boolean>()
   // A sub-agent started in the background answers at once; its result only says it launched.
   const launched = new Set<string>()
@@ -110,6 +154,14 @@ export function deriveAgentChatWork(messages: readonly NativeChatMessage[]): Age
           kind: 'command',
           title: text(input.description) ?? text(input.command)?.slice(0, 80) ?? block.name,
           state: ended ?? (state === 'failed' ? 'failed' : 'started'),
+          startedAt: message.timestamp
+        })
+      } else if (block.callId && outlived.has(block.callId)) {
+        items.push({
+          id,
+          kind: 'command',
+          title: text(input.description) ?? text(input.command)?.slice(0, 80) ?? block.name,
+          state: 'running',
           startedAt: message.timestamp
         })
       }

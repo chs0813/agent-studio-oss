@@ -4,6 +4,7 @@ import {
 } from '../../shared/native-chat-message-queue'
 import type { StudioAgentActivity } from '../../shared/studio-agent-activity'
 import { projectNativeChatQueueSnapshot } from '../native-chat/native-chat-queue-activity'
+import { claimNativeChatSessionsForAgents } from '../native-chat/native-chat-session-agent-claim'
 import {
   readStudioAgentActivityCandidates,
   resolveActivitySource,
@@ -150,8 +151,9 @@ export class StudioActivityProjection {
       }
     }
     if (queuedPatch) {
+      const claim = claimNativeChatSessionsForAgents(resolveActivitySource(load.agents))
       for (const snapshot of this.patches.values()) {
-        const next = projectNativeChatQueueSnapshot(snapshot)
+        const next = projectNativeChatQueueSnapshot(snapshot, claim)
         if (next) {
           this.sessionRows.set(nativeChatQueueScopeKey(snapshot), next)
         }

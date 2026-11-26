@@ -1,9 +1,5 @@
 import type { NativeSessionBinding } from '../../shared/native-session-adapter-types'
-import type {
-  NativeQuotaIdentity,
-  NativeSessionExecutionState
-} from '../../shared/native-session-adapter-types'
-import type { NativeChatQuotaHold } from '../native-chat/native-chat-quota-store'
+import type { NativeSessionExecutionState } from '../../shared/native-session-adapter-types'
 import type { WakeRequest } from '../../shared/agent-studio/collaboration-kernel-types'
 import type { RoomV2Event } from '../../shared/room-v2-types'
 import type { CollaborationKernelRepository } from '../collaboration-kernel/collaboration-kernel-repository'
@@ -28,7 +24,6 @@ export type RoomNativeDeliveryDependencies = {
   }>
   subscribeTick?: (listener: () => void, interval: () => number) => () => void
   capturePermissions?: (roomId: string, agentId: string) => StudioPermissionContext | undefined
-  getQuotaHold?: (identity: NativeQuotaIdentity) => NativeChatQuotaHold | null
   repository: RoomV2Repository
   kernel: CollaborationKernelRepository
   coordinator: CollaborationWakeCoordinator
@@ -42,7 +37,6 @@ export type RoomNativeDeliveryDependencies = {
 }
 
 export type ActiveRoomDelivery = {
-  readQuotaIdentity?: () => NativeQuotaIdentity | undefined
   permissions?: StudioPermissionContext
   event: RoomV2Event
   request: WakeRequest

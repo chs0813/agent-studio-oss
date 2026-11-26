@@ -3,6 +3,11 @@ import type {
   NativeSessionBinding,
   NativeSessionEvent
 } from '../../shared/native-session-adapter-types'
+import {
+  CODEX_TOOL_ITEM_TYPES,
+  codexReasoningText,
+  codexToolItemMessage
+} from './codex-thread-item-message'
 
 function record(value: unknown): value is Record<string, unknown> {
   return Boolean(value && typeof value === 'object' && !Array.isArray(value))
@@ -57,57 +62,35 @@ export function codexStreamItem(
   if (method === 'item/reasoning/summaryTextDelta' || method === 'item/reasoning/textDelta') {
     const part = method === 'item/reasoning/summaryTextDelta' ? 'summary' : 'content'
     const index = part === 'summary' ? params.summaryIndex : params.contentIndex
-    const partId = `${id}:${part}:${typeof index === 'number' ? index : 0}`
-    const textKey = `${key}:${partId}`
-    const next = `${values.get(textKey) ?? ''}${typeof params.delta === 'string' ? params.delta : ''}`
-    values.set(textKey, next)
-    return { ...base, id: partId, role: 'reasoning', blocks: [{ type: 'text', text: next }] }
+    const parts = reasoningParts(values.get(`${key}:reasoning`))
+    const at = typeof index === 'number' && index >= 0 ? index : 0
+    parts[part][at] =
+      `${parts[part][at] ?? ''}${typeof params.delta === 'string' ? params.delta : ''}`
+    values.set(`${key}:reasoning`, JSON.stringify(parts))
+    const text = codexReasoningText(parts)
+    // The rollout records this item once under its provider id; streaming under the
+    // same id lets that record replace this row instead of sitting beside it.
+    return text ? { ...base, id, role: 'reasoning', blocks: [{ type: 'text', text }] } : null
   }
   if (item?.type === 'reasoning') {
-    // Summary parts have independent identities in the delta protocol.
+    // Completed reasoning is emitted by emitCodexReasoningSnapshots.
     return null
   }
-  if (!item || !['commandExecution', 'fileChange', 'mcpToolCall'].includes(String(item.type))) {
+  const itemType = item?.type
+  if (!item || !CODEX_TOOL_ITEM_TYPES.some((type) => type === itemType)) {
     return null
   }
   values.set(`${key}:tool`, JSON.stringify(item))
-  const failed =
-    item.status === 'failed' ||
-    item.status === 'declined' ||
-    (typeof item.exitCode === 'number' && item.exitCode !== 0)
-  const completed = method === 'item/completed'
-  const output = item.aggregatedOutput ?? item.result ?? item.error
-  return {
-    ...base,
-    id,
-    role: 'tool',
-    blocks: [
-      {
-        type: 'tool-call',
-        callId: id,
-        name:
-          item.type === 'commandExecution'
-            ? 'shell'
-            : item.type === 'fileChange'
-              ? 'edit'
-              : typeof item.tool === 'string'
-                ? item.tool
-                : 'mcp',
-        input: item.command ?? item.changes ?? item.arguments ?? {},
-        state: failed ? 'failed' : completed ? 'completed' : 'running'
-      },
-      ...(output == null
-        ? []
-        : [
-            {
-              type: 'tool-result' as const,
-              callId: id,
-              output: typeof output === 'string' ? output : JSON.stringify(output),
-              isError: failed
-            }
-          ])
-    ]
-  }
+  return codexToolItemMessage(item, method === 'item/completed', { ...base, id })
+}
+
+function reasoningParts(raw: string | undefined): { summary: string[]; content: string[] } {
+  const parsed: unknown = JSON.parse(raw ?? 'null')
+  const strings = (value: unknown): string[] =>
+    Array.isArray(value) ? value.map((entry) => (typeof entry === 'string' ? entry : '')) : []
+  return record(parsed)
+    ? { summary: strings(parsed.summary), content: strings(parsed.content) }
+    : { summary: [], content: [] }
 }
 
 export function codexReasoningSnapshots(
@@ -118,26 +101,24 @@ export function codexReasoningSnapshots(
   if (item?.type !== 'reasoning' || typeof item.id !== 'string') {
     return []
   }
-  const itemId = item.id
-  return ['summary', 'content'].flatMap((part) => {
-    const parts = item[part]
-    return Array.isArray(parts)
-      ? parts.flatMap((text, index) =>
-          typeof text === 'string' && text
-            ? [
-                {
-                  id: `${itemId}:${part}:${index}`,
-                  role: 'reasoning' as const,
-                  blocks: [{ type: 'text' as const, text }],
-                  source: 'hook' as const,
-                  timestamp: Date.now(),
-                  turnId
-                }
-              ]
-            : []
-        )
-      : []
+  const strings = (value: unknown): string[] =>
+    Array.isArray(value) ? value.filter((entry): entry is string => typeof entry === 'string') : []
+  const text = codexReasoningText({
+    summary: strings(item.summary),
+    content: strings(item.content)
   })
+  return text
+    ? [
+        {
+          id: item.id,
+          role: 'reasoning',
+          blocks: [{ type: 'text', text }],
+          source: 'hook',
+          timestamp: Date.now(),
+          turnId
+        }
+      ]
+    : []
 }
 
 export function emitCodexReasoningSnapshots(

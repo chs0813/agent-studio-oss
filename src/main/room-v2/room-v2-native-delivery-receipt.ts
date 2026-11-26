@@ -3,7 +3,6 @@ import type { WakeReceipt, WakeRequest } from '../../shared/agent-studio/collabo
 import type { RoomBusyDeliveryQueue } from './room-v2-busy-delivery-queue'
 import type { roomNativeRecordWriters } from './room-v2-native-delivery-records'
 import type { RoomV2Repository } from './room-v2-repository'
-import { resolveSupersededQuotaAttention } from './room-v2-quota-hold'
 import { STUDIO_AGENT_WAKE_BUDGET_EXCEEDED } from '../collaboration-kernel/studio-agent-wake-budget'
 
 type Settlement = {
@@ -22,7 +21,7 @@ type Settlement = {
  * later attempt; other refusals before any provider effect are undelivered messages.
  */
 export function settleRoomDeliveryReceipt(input: Settlement): void {
-  const { repository, records, busy, now, event, request, receipt, previousAttemptId } = input
+  const { repository, records, busy, event, request, receipt } = input
   // The send call can finish before or after the final event; never regress the Room projection.
   const recorded = repository
     .listDeliveries(event.id)
@@ -52,13 +51,5 @@ export function settleRoomDeliveryReceipt(input: Settlement): void {
     records.undelivered(event, request, receipt.reason ?? 'room_native_wake_not_executed')
   } else if (!recorded) {
     records.writeDelivery(event, request, 'unknown', 'room_native_wake_not_executed')
-  }
-  if (previousAttemptId) {
-    resolveSupersededQuotaAttention(
-      repository,
-      event.roomId,
-      previousAttemptId,
-      now().toISOString()
-    )
   }
 }

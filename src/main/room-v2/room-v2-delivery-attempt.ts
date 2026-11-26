@@ -1,7 +1,4 @@
-import {
-  NATIVE_HISTORY_RETRY_NOTICE,
-  QUOTA_CONTINUATION_TEXT
-} from '../../shared/native-chat-message-queue'
+import { NATIVE_HISTORY_RETRY_NOTICE } from '../../shared/native-chat-message-queue'
 import { isDeepStrictEqual } from 'node:util'
 import type { WakeRequest } from '../../shared/agent-studio/collaboration-kernel-types'
 import type { RoomV2Delivery, RoomV2Event } from '../../shared/room-v2-types'
@@ -10,7 +7,6 @@ import { isTemporaryRoomDeliveryFailure } from './room-v2-delivery-failure-polic
 
 /** Holds that provably never reached a provider; a new attempt of the same message is safe. */
 export const RETRYABLE_UNSTARTED_HOLDS: ReadonlySet<string> = new Set([
-  'quota_exhausted',
   // The member was busy with another turn, or still being set up; the message waited for it.
   'room_target_busy',
   'room_member_not_ready',
@@ -25,8 +21,8 @@ export const RETRYABLE_UNSTARTED_HOLDS: ReadonlySet<string> = new Set([
   'room_wake_coalesce'
 ])
 
-/** Retry lineage stays on the same message; started quota holds send a continuation. */
-export function quotaRetryRequest(
+/** Retry lineage stays on the same message; only an attempt that never started is resent. */
+export function heldRetryRequest(
   event: RoomV2Event,
   deliveries: readonly RoomV2Delivery[],
   previousAttemptId: string,
@@ -48,14 +44,8 @@ export function quotaRetryRequest(
   const unstarted =
     previous?.executionState === 'not_started' ||
     (previous?.executionState === undefined &&
-      previous?.reason !== 'quota_exhausted' &&
       !previous?.nativeTurnId &&
       !previous?.nativeSessionRef)
-  const interrupted =
-    previous?.reason === 'quota_exhausted' &&
-    previous.executionState === 'started' &&
-    previous.nativeSessionRef &&
-    previous.nativeTurnId
   if (
     !previous ||
     (previous.batchDeliveryId && !batchClaimed) ||
@@ -66,9 +56,9 @@ export function quotaRetryRequest(
           (isTemporaryRoomDeliveryFailure(previous.reason) &&
             previous.executionState === 'not_started')
         ) ||
-        (!unstarted && !interrupted)))
+        !unstarted))
   ) {
-    throw new Error('room_quota_retry_execution_unconfirmed')
+    throw new Error('room_held_retry_execution_unconfirmed')
   }
   return wakeRequest(event, { previousAttemptId, createdAt: successor?.attemptCreatedAt ?? now })
 }
@@ -93,7 +83,7 @@ export function matchesRoomDeliveryAttempt(
   }
   try {
     return sameStoredRequest(
-      quotaRetryRequest(event, deliveries, delivery.previousAttemptId, delivery.attemptCreatedAt),
+      heldRetryRequest(event, deliveries, delivery.previousAttemptId, delivery.attemptCreatedAt),
       request
     )
   } catch {
@@ -108,25 +98,6 @@ function sameStoredRequest(expected: WakeRequest, stored: WakeRequest): boolean 
     return isDeepStrictEqual(rest, stored)
   }
   return isDeepStrictEqual(expected, stored)
-}
-
-/** Follow the same message's attempt lineage so even a refused continuation stays a continuation. */
-export function quotaContinuationText(
-  deliveries: readonly RoomV2Delivery[],
-  previousAttemptId?: string,
-  sessionId?: string
-): string | undefined {
-  let previous = deliveries.find((item) => item.attemptId === previousAttemptId)
-  while (previous) {
-    if (previous.reason === 'quota_exhausted' && previous.executionState === 'started') {
-      if (sessionId && sessionId !== previous.nativeSessionRef) {
-        throw new Error('room_quota_continuation_session_changed')
-      }
-      return QUOTA_CONTINUATION_TEXT
-    }
-    previous = deliveries.find((item) => item.attemptId === previous?.previousAttemptId)
-  }
-  return undefined
 }
 
 export function roomHistoryRetryNotice(

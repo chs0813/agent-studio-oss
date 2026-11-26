@@ -109,7 +109,7 @@ function createWebPreloadApi(): Partial<PreloadApi> {
       getSnapshot: async () => ({
         revision: 0,
         items: [],
-        unavailableSources: ['rooms', 'native', 'tickets', 'hooks', 'quota']
+        unavailableSources: ['rooms', 'native', 'tickets', 'hooks']
       }),
       onChanged: () => () => {}
     },
@@ -118,7 +118,7 @@ function createWebPreloadApi(): Partial<PreloadApi> {
     worktrees: createWorktreesApi(),
     fs: createFileApi(),
     git: createGitApi(),
-    browser: createBrowserApi(),
+    browser: { ...createBrowserApi(), onAgentActivity: () => () => {} },
     emulator: createEmulatorApi(),
     gh: createGitHubApi(),
     gl: createGitLabApi(),

@@ -20,6 +20,11 @@ import {
   toHostReadableTranscriptPath,
   wslCodexSessionsDirs
 } from './host-readable-transcript-path'
+import {
+  isCompressedJsonlPath,
+  transcriptStem,
+  withoutCompressedTwins
+} from './compressed-transcript'
 import { findWslCodexSessionPath } from './wsl-codex-session-path-scan'
 import { wslTranscriptFsRefusal, type WslTranscriptFsError } from './wsl-transcript-fs-gate'
 import { proveClaudeTranscriptBranch } from '../claude/claude-transcript-branch-proof'
@@ -291,9 +296,13 @@ async function findCodexRolloutInDirs(
     // missing/unreadable root, and a sync probe would block the main thread on a
     // `\\wsl.localhost` root whose distro is stopped.
     const scanOptions = {
-      extensions: new Set(['.jsonl']),
+      // Codex compresses rollouts it no longer writes to `….jsonl.zst`.
+      extensions: new Set(['.jsonl', '.zst']),
       filePredicate: (path: string): boolean => {
-        const name = basename(path, extname(path))
+        if (extname(path) === '.zst' && !isCompressedJsonlPath(path)) {
+          return false
+        }
+        const name = transcriptStem(basename(path))
         return name === sessionId || name.endsWith(`-${sessionId}`)
       }
     }
@@ -301,11 +310,12 @@ async function findCodexRolloutInDirs(
     try {
       const files = isWslRoot
         ? await findWslCodexSessionPath(sessionsDir, sessionId, signal)
-        : (
+        : withoutCompressedTwins(
             await walkSessionFiles(sessionsDir, 'codex', [], {
               ...scanOptions,
               signal
-            })
+            }),
+            (path) => path
           )[0]
       if (files) {
         return files

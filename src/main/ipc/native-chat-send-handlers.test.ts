@@ -40,8 +40,6 @@ function setup(launchModel = 'agent-gateway-auto', agent = 'grok') {
     resolveExternalUnknown: vi.fn(),
     reviewExternalUnknown: vi.fn().mockResolvedValue('unverifiable'),
     abortActive: vi.fn(),
-    recoverQuota: vi.fn().mockResolvedValue(false),
-    previewQuotaRecovery: vi.fn().mockResolvedValue({ items: [] }),
     steerQueued: vi.fn()
   }
   registerNativeChatSendHandlers(
@@ -122,7 +120,9 @@ describe('Studio binding model admission at the send consumer', () => {
         cwd: request.cwd,
         model: 'agent-gateway-auto'
       },
-      text: request.text
+      text: request.text,
+      // Typed in this chat: only these may be merged into a reply the person started.
+      operatorSent: true
     })
   })
 

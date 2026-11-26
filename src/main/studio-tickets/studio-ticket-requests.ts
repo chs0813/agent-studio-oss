@@ -109,7 +109,11 @@ export class StudioTicketRequests {
   requestHire(caller: Agent, input: unknown): StudioTicket {
     const unit = this.unitLedBy(caller, null, 'studio_hire_not_a_department_lead')
     const request = hireRequestFromSubmission(this.deps.organization(), caller.agentId, input)
-    const tank = this.thinkTank()
+    // With the approval owner present a hire is the user's decision (it is irreversible), so it
+    // stays in the requester's own Room; only the legacy path asks the think tank's moderator.
+    const tank = this.approvalPort
+      ? { unit, roomId: caller.roomId, leadAgentId: caller.agentId }
+      : this.thinkTank()
     const ticket = this.create(caller, tank, {
       kind: 'hire',
       hire: request,
@@ -128,7 +132,9 @@ export class StudioTicketRequests {
         `${unit.name}经理申请招聘常驻员工：${request.postName}（${request.system}）`,
         `理由：${request.reason}`,
         hireRouteLine(request),
-        `[请判断这项工作是否会反复出现、是否值得常驻员工，临时子代理能否解决。用 studio_decide_hire 决定（ticketId: ${ticket.ticketId}，approve: true/false，note 写理由）]`
+        this.approvalPort
+          ? '[已提交用户审批，批准后自动招聘并入群]'
+          : `[请判断这项工作是否会反复出现、是否值得常驻员工，临时子代理能否解决。用 studio_decide_hire 决定（ticketId: ${ticket.ticketId}，approve: true/false，note 写理由）]`
       ].join('\n')
     )
     this.approvalPort?.request(ticket)

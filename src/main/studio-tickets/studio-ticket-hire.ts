@@ -28,7 +28,8 @@ const SYSTEM_LABEL = {
   codex: 'Codex',
   grok: 'Grok',
   hermes: 'Hermes',
-  antigravity: 'Antigravity'
+  antigravity: 'Antigravity',
+  opencode: 'OpenCode'
 } as const
 
 /**
@@ -54,9 +55,11 @@ export async function hireStaff(
   if (hire.vacantPostId && !vacantPost) {
     throw new Error('studio_hire_vacant_post_invalid')
   }
-  const unit = before.organizationUnits?.find((entry) =>
-    vacantPost ? entry.id === vacantPost.organizationUnitId : entry.roomId === requesterRoomId
-  )
+  const units = before.organizationUnits ?? []
+  const unit = vacantPost
+    ? units.find((entry) => entry.id === vacantPost.organizationUnitId)
+    : (units.find((entry) => entry.roomId === requesterRoomId) ??
+      units.find((entry) => entry.kind !== 'group' && entry.id === ticket.unitId))
   if (!manager || !unit) {
     throw new Error('studio_hire_department_unavailable')
   }
@@ -119,8 +122,9 @@ export async function hireStaff(
       )
     : undefined
   const scope = parseWorkspaceKey(manager.workspaceId)
+  // A project department's hires work in the project directory with everyone else.
   const repository =
-    scope?.type === 'folder' || vacantPost
+    scope?.type === 'folder' || vacantPost || unit.projectId
       ? null
       : splitWorktreeId(scope?.type === 'worktree' ? scope.worktreeId : manager.workspaceId)
   const agent = await deps.createAgent({

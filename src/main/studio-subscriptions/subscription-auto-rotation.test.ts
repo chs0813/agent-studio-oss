@@ -28,7 +28,8 @@ const account = (id: string): ClaudeManagedAccountSummary => ({
 function fixture(options: {
   active: string
   used: Record<string, number>
-  held?: boolean
+  held?: boolean | 'login'
+  signedOut?: string[]
   busy?: boolean
   parameters?: StudioRuntimeParameters
   unread?: string[]
@@ -52,7 +53,11 @@ function fixture(options: {
       .filter((id) => id !== active)
       .map((id) => ({
         accountId: id,
-        rateLimits: options.unread?.includes(id) ? null : usage(options.used[id] ?? 0),
+        rateLimits: options.signedOut?.includes(id)
+          ? { ...usage(0), status: 'error', error: 'No credentials', loginUnusable: true }
+          : options.unread?.includes(id)
+            ? null
+            : usage(options.used[id] ?? 0),
         updatedAt: now,
         isFetching: false
       })),
@@ -81,7 +86,8 @@ function fixture(options: {
     refreshInactiveUsage,
     currentIdentity: async () => identity,
     busy: () => options.busy === true,
-    heldIdentities: () => (options.held ? [identity] : []),
+    refusedIdentities: () =>
+      options.held ? [{ identity, kind: options.held === 'login' ? 'login' : 'quota' }] : [],
     parameters: () => options.parameters,
     events: () => ({ append }),
     now: () => clock
@@ -201,5 +207,31 @@ it('records a wait reason without switching when every account refused or has no
   expect(f.select).not.toHaveBeenCalled()
   expect(f.append).toHaveBeenCalledWith(
     expect.objectContaining({ state: 'wait', reason: 'subscription_threshold_no_candidate' })
+  )
+})
+
+// Why: 11-18 11:31 a quota refusal rotated every Claude session onto an account whose stored
+// sign-in had expired and could not be renewed; all of them then failed to authenticate.
+it('never signs in an account whose stored login cannot renew, even as a last resort', async () => {
+  const f = fixture({ active: 'a', used: { a: 100 }, held: true, signedOut: ['b', 'c'] })
+  expect(await f.rotation.tick()).toBe(false)
+  expect(f.select).not.toHaveBeenCalled()
+  expect(f.append).toHaveBeenCalledWith(
+    expect.objectContaining({ state: 'wait', reason: 'subscription_candidates_signed_out' })
+  )
+})
+
+it('skips a signed-out account and takes the next one that can sign in', async () => {
+  const f = fixture({ active: 'a', used: { a: 100, c: 20 }, held: true, signedOut: ['b'] })
+  expect(await f.rotation.tick()).toBe(true)
+  expect(f.select).toHaveBeenCalledWith('c')
+})
+
+it('moves off an account the provider refused for an expired sign-in', async () => {
+  const f = fixture({ active: 'a', used: { a: 10, b: 20, c: 30 }, held: 'login' })
+  expect(await f.rotation.tick()).toBe(true)
+  expect(f.select).toHaveBeenCalledWith('b')
+  expect(f.append).toHaveBeenCalledWith(
+    expect.objectContaining({ state: 'rotate', reason: 'subscription_login_refused' })
   )
 })

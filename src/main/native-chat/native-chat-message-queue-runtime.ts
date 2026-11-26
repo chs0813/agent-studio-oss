@@ -1,4 +1,3 @@
-import { probeClaudeQuotaRecovery } from '../native-session/claude-quota-recovery-probe'
 import { app, BrowserWindow } from 'electron'
 import { isDirectory } from './native-chat-working-folder'
 import path from 'node:path'
@@ -45,7 +44,6 @@ export function createNativeChatMessageQueue(
   const queue = new NativeChatMessageQueue({
     databasePath: path.join(getCanonicalUserDataPath(), 'native-chat-message-queue.sqlite'),
     adapters,
-    probeQuotaRecovery: probeClaudeQuotaRecovery,
     workingFolderExists: isDirectory
   })
   const unsubscribe = queue.subscribeAll((snapshot) => {

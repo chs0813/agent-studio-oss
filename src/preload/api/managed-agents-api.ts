@@ -17,6 +17,13 @@ import type {
 } from '../../shared/managed-agent-directory-types'
 import type { ManagedAgentOrganizationWrite } from '../../shared/managed-agent-organization-types'
 import type { ModelTierTable, SystemModelChoices } from '../../shared/studio-model-tiers'
+import type {
+  StudioAgentSettings,
+  StudioAgentSettingsSystem,
+  StudioAgentSettingsWrite,
+  StudioAgentSessionSettings,
+  StudioAgentSessionSettingsWrite
+} from '../../shared/studio-agent-settings'
 import type { WorkBuddyExpert } from '../../shared/workbuddy-expert'
 import type { StudioApprovalPolicyWrite } from '../../shared/studio-approval-policy'
 import type {
@@ -28,6 +35,11 @@ import type { StudioTierEffect } from '../../shared/studio-config-effect'
 
 export type ManagedAgentsApi = {
   permissionCatalog?: () => Promise<StudioPermissionCatalogEntry[]>
+  /** Move every Agent seated in a project department to the project's directory. */
+  bindProjectDirectory?: (value: { unitId: string }) => Promise<{
+    bound: string[]
+    failed: { agentId: string; reason: string }[]
+  }>
   migrateWorkspace?: (
     value: StudioAgentWorkspaceMigration
   ) => Promise<StudioAgentWorkspaceMigrationResult>
@@ -60,6 +72,16 @@ export type ManagedAgentsApi = {
   modelObservations?: (agentId: string) => Promise<StudioModelObservation[]>
   /** Saved `agent:<id>:model`, or null when the Agent has no saved model. */
   savedModel?: (agentId: string) => Promise<string | null>
+  /** The Agent's model, thinking level and permission, shared by all its sessions. */
+  agentSettings?: (
+    agentId: string,
+    system: StudioAgentSettingsSystem
+  ) => Promise<StudioAgentSettings>
+  saveAgentSettings?: (write: StudioAgentSettingsWrite) => Promise<StudioAgentSettings>
+  /** Other systems: the model and thinking level in the Agent's native session picker. */
+  agentSessionSettings?: (agentId: string) => Promise<StudioAgentSessionSettings | null>
+  /** Resolves with how many of the Agent's conversations could not be changed. */
+  saveAgentSessionSettings?: (write: StudioAgentSessionSettingsWrite) => Promise<number>
   /** Expected, saved and actually-run tier with its effect state (saved … drift). */
   configEffect?: (agentId: string) => Promise<StudioTierEffect>
   clearPostModelOverrides?: (input: {

@@ -1,3 +1,4 @@
+import { structuredBrowserSessionId } from '../../shared/structured-browser-session-env'
 import { createConnection } from 'node:net'
 import { randomUUID } from 'node:crypto'
 import { findTransport, type RuntimeMetadata } from '../../shared/runtime-bootstrap'
@@ -195,6 +196,7 @@ export async function sendRequest<TResult>(
           authToken: metadata.authToken,
           method,
           params,
+          agentSessionId: method.startsWith('browser.') ? structuredBrowserSessionId() : undefined,
           orchestrationCapability: envelope?.orchestrationCapability,
           orchestrationContractVersion: envelope?.orchestrationContractVersion,
           orchestrationRequestId: envelope?.orchestrationRequestId,

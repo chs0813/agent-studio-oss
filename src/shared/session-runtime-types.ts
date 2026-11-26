@@ -15,7 +15,8 @@ export const RUNTIME_SYSTEMS = [
   'codex',
   'grok',
   'workbuddy',
-  'antigravity'
+  'antigravity',
+  'opencode'
 ] as const
 export type RuntimeSystem = (typeof RUNTIME_SYSTEMS)[number]
 
@@ -26,7 +27,8 @@ export const RUNTIME_SYSTEM_LABELS: Record<RuntimeSystem, string> = {
   codex: 'Codex',
   grok: 'Grok',
   workbuddy: 'WorkBuddy',
-  antigravity: 'Antigravity'
+  antigravity: 'Antigravity',
+  opencode: 'OpenCode'
 }
 
 export function isRuntimeSystem(value: unknown): value is RuntimeSystem {

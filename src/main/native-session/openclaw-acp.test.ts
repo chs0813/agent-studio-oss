@@ -130,8 +130,21 @@ describe('OpenClawAcpSessionAdapter', () => {
       expect(spawnProcess).toHaveBeenCalledWith(
         expect.any(String),
         expect.arrayContaining(['--session', 'agent:main:durable-conversation']),
-        expect.any(Object)
+        expect.objectContaining({
+          env: expect.objectContaining({
+            ORCA_AGENT_SESSION_ID: 'agent:main:durable-conversation',
+            OPENCLAW_HIDE_BANNER: '1',
+            OPENCLAW_SUPPRESS_NOTES: '1'
+          })
+        })
       )
+      const spawned = spawnProcess.mock.calls as unknown as [
+        string,
+        string[],
+        { env?: NodeJS.ProcessEnv }
+      ][]
+      expect(spawned[0]?.[2].env?.OPENCLAW_BROWSER_HEADLESS).toBeUndefined()
+      expect(spawned[0]?.[2].env?.OPENCLAW_SKIP_BROWSER_CONTROL_SERVER).toBeUndefined()
     } finally {
       await adapter.close()
       await rm(root, { recursive: true, force: true })

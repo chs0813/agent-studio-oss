@@ -1,5 +1,4 @@
 import type { StudioReportedModel } from '../../shared/studio-usage'
-import { nudgeQuotaRecovery } from '../studio-ops/quota-recovery-nudge'
 import { registerRoomV2RecoveryHandlers } from './room-v2-recovery'
 import { ipcMain, webContents, type IpcMainInvokeEvent, type WebContents } from 'electron'
 
@@ -62,8 +61,6 @@ type RoomV2RuntimeBoundary = Pick<
       | 'reviewNativeRecovery'
       | 'recoverNativeReply'
       | 'abandonNativeDelivery'
-      | 'previewQuotaRecovery'
-      | 'resumeQuotaDelivery'
       | 'repairDeliveryAttention'
     >
   >
@@ -154,6 +151,11 @@ export function registerRoomV2Handlers(
       request.agentId,
       request.sessionId
     )
+  })
+  ipcMain.handle('roomV2:listConversationOwners', (event) => {
+    requireTrustedBrowserRenderer(event)
+    requireReady()
+    return runtime.repository.listConversationOwners()
   })
   registerRoomV2RoomListHandlers(runtime, requireReady)
   registerRoomV2DecisionHandlers(runtime, requireReady)
@@ -290,7 +292,6 @@ export function registerRoomV2Handlers(
     requireTrustedBrowserRenderer(event)
     requireReady()
     const request = RoomV2DeliverMessageRequestSchema.parse({ event: input, targetAgentId })
-    nudgeQuotaRecovery()
     return request.targetAgentId
       ? runtime.deliver(request.event, request.targetAgentId)
       : runtime.deliver(request.event)

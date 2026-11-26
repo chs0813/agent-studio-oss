@@ -10,6 +10,9 @@ import {
 } from '../../shared/runtime-navigation'
 import type { RuntimeMobileSessionTabsResult } from '../../shared/runtime-types'
 import type { WorkspaceSessionState } from '../../shared/workspace-session-state-types'
+import { ipcMain } from 'electron'
+import { FLOATING_TERMINAL_WORKTREE_ID } from '../../shared/constants'
+import { runWithBrowserAgentSession } from './rpc/rpc-active-browser-agent'
 import { OrcaRuntimeService } from './orca-runtime'
 import { setRuntimeBrowserCommandsFactory } from './runtime-browser-commands-factory'
 
@@ -224,6 +227,54 @@ describe('browser.tabCreate caller navigation', () => {
       expect(bystander.at(-1)?.activeTabId).toBe(expected.bystander)
     }
   )
+
+  it('sends the initiating chat and floating workspace to the desktop browser IPC', async () => {
+    const { runtime } = createPairedRuntime()
+    const webContents = {
+      send: vi.fn((channel: string, payload: { requestId: string }) => {
+        if (channel === 'browser:requestTabCreate') {
+          const reply = vi
+            .mocked(ipcMain.on)
+            .mock.calls.findLast(([event]) => event === 'browser:tabCreateReply')?.[1]
+          if (!reply) {
+            throw new Error('Missing tab creation reply handler')
+          }
+          Reflect.apply(reply, null, [
+            { sender: webContents },
+            { ...payload, browserPageId: 'chat-page' }
+          ])
+        }
+      })
+    }
+    const window = { webContents }
+    Object.assign(runtime, {
+      getAvailableAuthoritativeWindow: () => window,
+      getAuthoritativeWindow: () => window
+    })
+
+    await expect(
+      runWithBrowserAgentSession(
+        {
+          id: 'request',
+          authToken: 'fixture',
+          method: 'browser.tabCreate',
+          agentSessionId: 'chat-id'
+        },
+        () =>
+          runtime.browserTabCreate({
+            worktree: `id:${FLOATING_TERMINAL_WORKTREE_ID}`,
+            waitForRegistration: false
+          })
+      )
+    ).resolves.toEqual({ browserPageId: 'chat-page' })
+    expect(webContents.send).toHaveBeenCalledWith(
+      'browser:requestTabCreate',
+      expect.objectContaining({
+        worktreeId: FLOATING_TERMINAL_WORKTREE_ID,
+        agentSessionId: 'chat-id'
+      })
+    )
+  })
 
   it('defaults an origin-less paired create to caller-local selection', async () => {
     const { runtime, caller, bystander, sharedActiveTabId } = createPairedRuntime()

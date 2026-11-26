@@ -37,10 +37,6 @@ export function createWebNativeChatApi(): NativeChatApi {
       throw new Error('native_chat_queue_remote_unavailable')
     },
     cancelQueued: async () => ({ ok: false, error: QUEUE_UNAVAILABLE }),
-    previewQuotaRecovery: async () => {
-      throw new Error(QUEUE_UNAVAILABLE)
-    },
-    recoverQuota: async () => ({ ok: false, error: QUEUE_UNAVAILABLE }),
     steerQueued: async () => ({ ok: false, error: QUEUE_UNAVAILABLE }),
     retryQueued: async () => ({ ok: false, error: QUEUE_UNAVAILABLE }),
     resolveUnknown: async () => ({ ok: false, error: QUEUE_UNAVAILABLE }),

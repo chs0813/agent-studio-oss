@@ -4,8 +4,6 @@ import type { NativeChatQueueItem } from '../../shared/native-chat-message-queue
 import { nativeChatQueueScopeKey } from '../../shared/native-chat-message-queue'
 import { nativeChatQueueItemId } from './native-chat-message-queue-identity'
 import { findNativeQueueAttempt } from './native-chat-message-queue-attempt'
-import { NativeChatMessageQueueStore } from './native-chat-message-queue-store'
-import { retryNativeQueueItem } from './native-chat-message-queue-admission'
 
 const sha = (text: string) => `sha256:${createHash('sha256').update(text).digest('hex')}`
 function fixture() {
@@ -75,55 +73,4 @@ describe('verified Easel business failure attempt lineage', () => {
     ordinary.text = original.text
     expect(findNativeQueueAttempt(original, [original, ordinary])).toEqual(ordinary)
   })
-})
-
-it('follows a confirmed quota refusal even without an executed turn, preserving message origin', () => {
-  const { original: base, child: next } = fixture()
-  const origin = {
-    kind: 'agent_direct',
-    fromAgentId: 'a',
-    fromName: 'A',
-    dmId: 'dm-1',
-    direction: 'request'
-  } as const
-  const original: NativeChatQueueItem = {
-    ...base,
-    status: 'failed',
-    errorCode: 'quota_exhausted',
-    failureKind: 'not_sent',
-    turnId: undefined,
-    origin,
-    createdAt: '2026-10-31T00:00:00Z',
-    updatedAt: '2026-10-31T00:00:00Z'
-  }
-  const child: NativeChatQueueItem = { ...next, text: original.text, easelRetry: undefined, origin }
-  expect(findNativeQueueAttempt(original, [original, child])).toEqual(child)
-  expect(() =>
-    findNativeQueueAttempt(original, [
-      original,
-      { ...child, origin: { ...origin, fromAgentId: 'other' } }
-    ])
-  ).toThrow('lineage_conflict')
-  const store = new NativeChatMessageQueueStore(':memory:')
-  store.insert(nativeChatQueueScopeKey(original), original)
-  try {
-    const result = retryNativeQueueItem({
-      store,
-      scope: original,
-      itemId: original.id,
-      mode: 'new_attempt',
-      requeue: () => {
-        throw new Error('must preserve refused attempt')
-      },
-      enqueueAttempt: (input, parentId) => {
-        expect(input.origin).toEqual(origin)
-        expect(parentId).toBe(original.id)
-        return child
-      }
-    })
-    expect(result.id).not.toBe(original.id)
-    expect(store.get(original.id)?.status).toBe('failed')
-  } finally {
-    store.close()
-  }
 })

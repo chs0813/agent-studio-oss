@@ -174,6 +174,9 @@ export async function finalizeClaudeSessionParseState(
   // Finalize a snapshot: the live state (and its preview array) may keep
   // accumulating appended lines after this session object is handed out.
   const snapshot = cloneClaudeSessionParseState(state)
+  if (isClaudeSummaryHelperPrompt(snapshot.firstUserTitle)) {
+    return null
+  }
   // Why: a user-set custom-title (accumulator.title) wins, but Claude's generated
   // session name (ai-title) should outrank the raw first prompt when present.
   snapshot.accumulator.fallbackTitle =
@@ -193,6 +196,16 @@ export async function finalizeClaudeSessionParseState(
     )
   }
   return finalizeSession(snapshot.accumulator, platform, options)
+}
+
+// Why: plugin hooks (ECC pre-compact/session-end) summarize a session with a one-shot
+// `claude -p`, which Claude persists as its own session in the same project. It is machinery,
+// not a conversation anyone started, so the session directory must not list it.
+const CLAUDE_SUMMARY_HELPER_PROMPT =
+  'Below is a conversation log from a Claude Code coding session.'
+
+export function isClaudeSummaryHelperPrompt(title: string | null | undefined): boolean {
+  return Boolean(title?.trimStart().startsWith(CLAUDE_SUMMARY_HELPER_PROMPT))
 }
 
 export function createClaudeSessionResumeState(

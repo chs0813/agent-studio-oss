@@ -1,5 +1,6 @@
 import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
+import { pendingLoadingToast } from '@/lib/pending-loading-toast'
 import { rememberSelectedRoom } from '../rooms/room-workspace-cache'
 import { setPendingRoomFocus } from '../studio-ops/studio-pending-room-focus'
 import { useAppStore } from '@/store'
@@ -9,6 +10,7 @@ import type { AgentProviderSessionMetadata } from '../../../../shared/agent-sess
 import type { SessionAgent } from '../../../../shared/session-agent'
 import type { TerminalTab } from '../../../../shared/terminal-tab-types'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../shared/constants'
+import { isRetiredProviderSession } from '../../../../shared/managed-agent-retired-sessions'
 
 const AGENT_CHAT_SESSION_PREFIX = 'agent-chat:'
 
@@ -61,16 +63,27 @@ export function buildAgentChatSessionTab(target: AgentChatSessionTarget): Termin
 
 /** Shows a local provider-run chat on the sessions page without creating a terminal tab. */
 export async function openAgentChatSession(target: AgentChatSessionTarget): Promise<boolean> {
-  const notice = toast.loading(translate('common.loading', 'Loading...'))
+  const done = pendingLoadingToast(translate('common.loading', 'Loading...'))
   let primary: AgentChatSessionTarget = target
   try {
     const instances = await window.api.managedAgents.list()
     const candidates = instances.filter((entry) =>
       target.managedAgentId
         ? entry.id === target.managedAgentId
-        : entry.system === target.agent && entry.providerSession?.id === target.providerSession.id
+        : entry.system === target.agent &&
+          (entry.providerSession?.id === target.providerSession.id ||
+            isRetiredProviderSession(entry, target.providerSession.id))
     )
     const registered = candidates.length === 1 ? candidates[0] : undefined
+    if (registered && isRetiredProviderSession(registered, target.providerSession.id)) {
+      toast.message(
+        translate(
+          'agentStudio.sessionPage.retiredSessionOpenedCurrent',
+          'That session was renewed; opened {{name}}’s current session instead.',
+          { name: registered.displayName }
+        )
+      )
+    }
     if (registered) {
       if (registered.system !== target.agent) {
         throw new Error('managed_agent_primary_session_unavailable')
@@ -130,7 +143,7 @@ export async function openAgentChatSession(target: AgentChatSessionTarget): Prom
     )
     return false
   } finally {
-    toast.dismiss(notice)
+    done()
   }
   const store = useAppStore.getState()
   // A project chat brings its project's file and Git tools along, as its tab did.

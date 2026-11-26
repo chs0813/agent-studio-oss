@@ -94,7 +94,7 @@ describe('session-runtime IPC contract', () => {
     expect(typeof result.correlation_id).toBe('string')
     expect((result.correlation_id as string).startsWith('runtime-discover')).toBe(true)
     const identities = result.identities as { system: string }[]
-    expect(identities.length).toBe(7)
+    expect(identities.length).toBe(8)
     expect(identities.map((i) => i.system).sort()).toEqual([
       'antigravity',
       'claude',
@@ -102,6 +102,7 @@ describe('session-runtime IPC contract', () => {
       'grok',
       'hermes',
       'openclaw',
+      'opencode',
       'workbuddy'
     ])
   })
@@ -198,7 +199,8 @@ describe('session-runtime IPC contract', () => {
       'codex',
       'grok',
       'workbuddy',
-      'antigravity'
+      'antigravity',
+      'opencode'
     ] as const
     for (const sys of systems) {
       expect(result).toHaveProperty(sys)
@@ -228,7 +230,8 @@ describe('session-runtime IPC contract', () => {
       'codex',
       'grok',
       'workbuddy',
-      'antigravity'
+      'antigravity',
+      'opencode'
     ])
   })
 
@@ -254,7 +257,8 @@ describe('shared/session-runtime-types', () => {
       'codex',
       'grok',
       'workbuddy',
-      'antigravity'
+      'antigravity',
+      'opencode'
     ])
   })
 })

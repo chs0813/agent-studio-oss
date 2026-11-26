@@ -69,10 +69,16 @@ export function roomNativeRecordWriters(
   }
   const writeTerminalFailure = (active: ActiveRoomDelivery, frame: NativeSessionEvent): boolean => {
     const lifecycle = frame.lifecycle
-    if (!frame.terminalFailure || !lifecycle || lifecycle.state === 'working') {
+    // A quota stop is a plain failure: the provider's own limit message is the notice.
+    const reason = frame.quotaExhausted ? 'quota_exhausted' : 'room_native_turn_failed'
+    if (
+      !(frame.terminalFailure || frame.quotaExhausted) ||
+      lifecycle?.state === 'working' ||
+      (!lifecycle && !frame.quotaExhausted)
+    ) {
       return false
     }
-    const turnId = lifecycle.turnId
+    const turnId = lifecycle?.turnId ?? active.turn.turnId
     record(
       active.request,
       'failed',
@@ -80,11 +86,11 @@ export function roomNativeRecordWriters(
         transport: 'native_session',
         runtimeId: active.opened.runtimeSessionId,
         sessionId: active.opened.binding.sessionId,
-        turnId
+        ...(turnId ? { turnId } : {})
       },
-      'room_native_turn_failed'
+      reason
     )
-    writeDelivery(active.event, active.request, 'failed', 'room_native_turn_failed')
+    writeDelivery(active.event, active.request, 'failed', reason)
     return true
   }
   const unknown = (

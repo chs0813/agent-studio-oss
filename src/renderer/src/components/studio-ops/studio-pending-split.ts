@@ -10,7 +10,7 @@ export function isSystemFaultAction(item: StudioPendingAction): boolean {
   if (target.kind === 'room_attention') {
     return target.category === 'delivery_failed' || target.category === 'held'
   }
-  return target.kind === 'quota' || target.kind === 'automation'
+  return target.kind === 'automation'
 }
 
 export function splitPendingActions(items: readonly StudioPendingAction[]): {

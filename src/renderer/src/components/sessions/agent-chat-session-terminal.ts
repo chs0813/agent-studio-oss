@@ -9,6 +9,7 @@ import { AI_VAULT_AGENTS, type AiVaultAgent } from '../../../../shared/ai-vault-
 import { activateAgentChatSurface } from './agent-session-directory-helpers'
 import { launchManagedAgent } from './managed-agent-launch'
 import { readManagedAgentInstances } from './managed-agent-registry'
+import { isActiveNativeChatQueueStatus } from '../../../../shared/native-chat-message-queue'
 
 function resumableAgent(agent: TerminalTab['launchAgent']): AiVaultAgent | null {
   const known = AI_VAULT_AGENTS.find((entry) => entry === agent)
@@ -36,7 +37,7 @@ async function isProviderTurnRunning(
     })
     return (
       queue.blockedReason === 'external_working' ||
-      queue.items.some((item) => ['dispatching', 'submitted', 'working'].includes(item.status))
+      queue.items.some((item) => isActiveNativeChatQueueStatus(item.status))
     )
   } catch {
     // Without a queue reading (web client, older host) the terminal opens as before.

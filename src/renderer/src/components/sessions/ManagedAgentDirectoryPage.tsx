@@ -4,7 +4,11 @@ import { ScrollArea } from '@/components/ui/scroll-area'
 import { cn } from '@/lib/utils'
 import { translateProjectExtension as copy } from '@/i18n/project-extension-copy'
 import { organizationCopy as orgCopy } from '@/i18n/managed-agent-organization-copy'
-import { ManagedAgentDirectoryIdentity } from './ManagedAgentDirectoryIdentity'
+import {
+  ManagedAgentDirectoryAdvanced,
+  ManagedAgentDirectoryIdentity
+} from './ManagedAgentDirectoryIdentity'
+import { structureCopy } from '@/i18n/managed-agent-structure-copy'
 import { ManagedAgentProfileEditor } from './ManagedAgentProfileEditor'
 import { ManagedAgentOrganizationWorkspace } from './ManagedAgentOrganizationWorkspace'
 import { ManagedAgentStructureCanvas } from './ManagedAgentStructureCanvas'
@@ -109,25 +113,35 @@ export function ManagedAgentDirectoryPage(): React.JSX.Element | null {
                   {orgCopy('outside')}
                 </p>
               )}
-              <ManagedAgentDirectoryIdentity key="identity" instance={selected} />
-              <ManagedAgentProfileEditor
-                key="profile"
-                agentId={selected.id}
-                system={selected.system}
-              />
-              <ManagedAgentOrganizationProfileRelations
-                key="relationships"
-                agentId={selected.id}
-                instances={managedInstances}
+              <ManagedAgentDirectoryIdentity
+                key="identity"
+                instance={selected}
                 snapshot={governance.snapshot}
-                scope={directory.scope}
-                disabled={directory.organizationEditing}
-                onViewProject={(projectId) => {
-                  directory.setQuery('')
-                  directory.setScope(projectId === null ? 'unassigned' : { projectId })
-                  directory.setView('graph')
-                }}
               />
+              <details className="border-t border-border" data-agent-directory-advanced-toggle>
+                <summary className="cursor-pointer px-5 py-3 text-sm text-muted-foreground">
+                  {structureCopy('advanced')}
+                </summary>
+                <ManagedAgentDirectoryAdvanced key="advanced" instance={selected} />
+                <ManagedAgentProfileEditor
+                  key="profile"
+                  agentId={selected.id}
+                  system={selected.system}
+                />
+                <ManagedAgentOrganizationProfileRelations
+                  key="relationships"
+                  agentId={selected.id}
+                  instances={managedInstances}
+                  snapshot={governance.snapshot}
+                  scope={directory.scope}
+                  disabled={directory.organizationEditing}
+                  onViewProject={(projectId) => {
+                    directory.setQuery('')
+                    directory.setScope(projectId === null ? 'unassigned' : { projectId })
+                    directory.setView('graph')
+                  }}
+                />
+              </details>
             </div>
           ) : (
             <p className="p-5 text-sm text-muted-foreground">{copy('directorySelect')}</p>

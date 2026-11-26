@@ -149,8 +149,10 @@ describe('turn history presentation', () => {
     expect(screen.getByText('The change is ready.')).toBeInTheDocument()
     expect(screen.queryByText('Updating the files.')).toBeNull()
     // The folded turn is labelled by how long it ran, not by a separate details row.
-    const details = screen.getByRole('button', { name: 'Worked for 3s' })
-    expect(screen.queryByRole('button', { name: /Processed \d+ steps/ })).toBeNull()
+    // Same accessible name as the live status button, which this row stands in for.
+    const details = screen.getByRole('button', { name: 'Toggle turn details' })
+    expect(details).toHaveTextContent('Worked for 3s')
+    expect(screen.queryByText(/Processed \d+ steps/)).toBeNull()
     fireEvent.click(details)
     expect(screen.getByText('Updating the files.')).toBeInTheDocument()
     expect(screen.getByText('The change is ready.')).toBeInTheDocument()

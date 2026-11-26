@@ -50,9 +50,30 @@ export class ManagedAgentModelSettings {
     }
   }
 
+  /**
+   * The Agent's execution permission: Claude's permission mode or Codex's sandbox.
+   * Why one owner: the organization dialog, the chat composer and the session panel all
+   * change it, and each must see what the others wrote.
+   */
+  permission(binding: NativeSessionBinding, system: 'claude' | 'codex'): string | undefined {
+    const key = permissionKey(binding, system)
+    return key ? this.get(key) : undefined
+  }
+
+  setPermission(binding: NativeSessionBinding, system: 'claude' | 'codex', value: string): void {
+    const key = permissionKey(binding, system)
+    if (key) {
+      this.set(key, value)
+    }
+  }
+
   /** Persist a model or thinking-level pick. Changing the model clears the saved level. */
   rememberPick(binding: NativeSessionBinding, id: string, value: unknown): void {
     if (typeof value !== 'string') {
+      return
+    }
+    if (id === 'sandboxMode') {
+      this.setPermission(binding, 'codex', value)
       return
     }
     if (id === 'model') {
@@ -95,8 +116,6 @@ export class ManagedAgentModelSettings {
 export class ClaudeAgentSessionSettings {
   private readonly memory = new Map<string, string>()
   private sessions: StringStore | null = null
-  /** Kept apart from per-session choices so their size cap never drops an Agent's setting. */
-  private agents: StringStore | null = null
   private models = new ManagedAgentModelSettings()
 
   /** Per-session modes in `modesFile`; Agent settings in a sibling file. */
@@ -115,17 +134,20 @@ export class ClaudeAgentSessionSettings {
 
   persistTo(sessions: StringStore, agents: StringStore): void {
     this.sessions = sessions
-    this.agents = agents
+    // Kept apart from per-session choices so their size cap never drops an Agent's setting.
     this.models.persistTo(agents)
   }
 
   permissionMode(binding: NativeSessionBinding): string | undefined {
-    const agent = agentKey(binding)
-    return (agent ? this.get(agent) : undefined) ?? this.get(binding.sessionId)
+    return this.models.permission(binding, 'claude') ?? this.get(binding.sessionId)
   }
 
   setPermissionMode(binding: NativeSessionBinding, mode: string): void {
-    this.set(agentKey(binding) ?? binding.sessionId, mode)
+    if (agentKey(binding)) {
+      this.models.setPermission(binding, 'claude', mode)
+      return
+    }
+    this.set(binding.sessionId, mode)
   }
 
   /** The Agent's chosen model and thinking level; nothing for a session outside an Agent. */
@@ -138,17 +160,19 @@ export class ClaudeAgentSessionSettings {
   }
 
   private get(key: string): string | undefined {
-    return this.memory.get(key) ?? this.storeFor(key)?.get(key)
+    return this.memory.get(key) ?? this.sessions?.get(key)
   }
 
   private set(key: string, value: string): void {
     this.memory.set(key, value)
-    this.storeFor(key)?.set(key, value)
+    this.sessions?.set(key, value)
   }
+}
 
-  private storeFor(key: string): StringStore | null {
-    return key.startsWith('agent:') ? this.agents : this.sessions
-  }
+/** Claude keeps its historical `agent:<id>` key; Codex's sandbox sits beside the model keys. */
+function permissionKey(binding: NativeSessionBinding, system: 'claude' | 'codex'): string | null {
+  const agent = agentKey(binding)
+  return agent ? (system === 'claude' ? agent : `${agent}:sandbox`) : null
 }
 
 function agentKey(binding: NativeSessionBinding): string | null {

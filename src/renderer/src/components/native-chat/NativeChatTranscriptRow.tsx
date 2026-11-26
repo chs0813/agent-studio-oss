@@ -123,6 +123,12 @@ export const NativeChatTranscriptRow = memo(function NativeChatTranscriptRow({
           type="button"
           data-native-chat-turn-details
           className="flex min-h-8 w-full items-center gap-1 border-b border-border text-left text-sm text-muted-foreground hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          // Why: a turn already settled when the chat loaded draws this row instead of the live
+          // status button; both open the same steps and must be reachable by the same name.
+          aria-label={translate(
+            'components.native-chat.status.toggleDetails',
+            NATIVE_CHAT_TURN_STATUS_COPY.toggleDetails
+          )}
           aria-expanded={expanded === true}
           onClick={() => context.onToggleExpandedTurn(turnKey)}
         >

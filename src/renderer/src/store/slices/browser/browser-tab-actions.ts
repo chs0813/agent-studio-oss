@@ -47,7 +47,8 @@ export function createBrowserTabActions(
         options?.title,
         options?.browserRuntimeEnvironmentId,
         browserPageId,
-        options?.docLocation
+        options?.docLocation,
+        options?.agentSessionId
       )
       if (!options?.browserRuntimeEnvironmentId && !options?.docLocation) {
         admitBrowserPageMount(page.id)
@@ -63,14 +64,17 @@ export function createBrowserTabActions(
                 options?.browserRuntimeEnvironmentId
               )
             ] ?? get().defaultBrowserSessionProfileId)
-      const browserTab = buildWorkspaceFromPage(
-        workspaceId,
-        worktreeId,
-        page,
-        [page.id],
-        sessionProfileId,
-        options?.sessionPartition
-      )
+      const browserTab = {
+        ...buildWorkspaceFromPage(
+          workspaceId,
+          worktreeId,
+          page,
+          [page.id],
+          sessionProfileId,
+          options?.sessionPartition
+        ),
+        ...(options?.agentSessionId ? { agentSessionId: options.agentSessionId } : {})
+      }
 
       set((s) => {
         const existingTabs = s.browserTabsByWorktree[worktreeId] ?? []
@@ -151,12 +155,20 @@ export function createBrowserTabActions(
         (t) => t.contentType === 'browser' && t.entityId === workspaceId
       )
       if (!alreadyHasUnifiedTab) {
-        state.createUnifiedTab(worktreeId, 'browser', {
+        const tabInit = {
           entityId: workspaceId,
           label: browserTab.title,
-          targetGroupId: options?.targetGroupId,
-          activate: options?.activate ?? true
-        })
+          activate: options?.split ? false : (options?.activate ?? true)
+        }
+        const splitTab = options?.split
+          ? state.createUnifiedTabInSplit(worktreeId, 'browser', options.split, tabInit)
+          : null
+        if (!options?.split || splitTab === null) {
+          state.createUnifiedTab(worktreeId, 'browser', {
+            ...tabInit,
+            ...(options?.targetGroupId ? { targetGroupId: options.targetGroupId } : {})
+          })
+        }
       }
       return browserTab
     },

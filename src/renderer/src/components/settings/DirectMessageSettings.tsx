@@ -36,7 +36,7 @@ export function DirectMessageSettings({
         <p className="text-xs text-muted-foreground">
           {translate(
             'agentStudio.directMessage.limitDescription',
-            '每条请求最多自动回信一次；超过上限需你批准。'
+            '每条请求最多自动回信一次；超过上限需你批准。经理与本部门成员之间的私信不计上限。'
           )}
         </p>
       </div>

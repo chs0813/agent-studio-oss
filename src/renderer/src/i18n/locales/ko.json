@@ -5985,6 +5985,7 @@
             "toggleLabel": "새 카드 스타일 전환"
           },
           "nativeChat": {
+            "approvalDetail": "전체 요청 보기",
             "title": "Chat UI",
             "description": "지원되는 에이전트 터미널 세션의 데스크톱 채팅 화면을 미리 봅니다.",
             "copy": "지원되는 에이전트 터미널 창에서 전환할 수 있는 Chat UI 보기를 추가합니다. 대화 기록 충실도, 스트리밍, 터미널 동작 일치를 조정하는 동안 실험적으로 제공됩니다.",
@@ -14881,6 +14882,12 @@
     }
   },
   "browser": {
+    "userControl": {
+      "agentActive": "에이전트가 이 페이지를 사용 중",
+      "takeOver": "제어 가져오기",
+      "userHolds": "직접 제어 중 · 에이전트 일시 중지됨",
+      "handBack": "제어 돌려주기"
+    },
     "loadFailure": {
       "connectionNotSecure": "연결이 안전하지 않습니다",
       "cantReachHost": "{{value0}}에 연결할 수 없습니다",
@@ -14989,7 +14996,7 @@
       "modelUnsupported": "이 Grok 세션에서는 모델을 변경할 수 없습니다. 새 세션을 시작하세요.",
       "permissionReconnect": "도구 권한이 변경되었습니다. 도구 목록을 업데이트하려면 새 Codex 세션이 필요합니다. 이 메시지는 전송되지 않았습니다.",
       "modelUnverified": "이 Grok 세션의 모델을 확인하지 못해 메시지를 전송하지 않았습니다. 원래 세션을 확인하세요.",
-      "steer": "안내",
+      "steer": "중지 후 보내기",
       "steerHint": "지금 보내기: 현재 응답을 중지하고 이 메시지를 바로 보냅니다",
       "more": "추가 작업",
       "imageOnly": "이미지 {{count}}개",
@@ -15002,15 +15009,20 @@
         "checking": "보냈는지 확인하는 중…",
         "failed": "보내지 못함",
         "maybeSent": "보냈을 수 있음",
+        "interrupted": "받음 · 실행 중단",
         "reason": {
           "blockedByFailure": "위의 실패한 메시지를 기다리는 중",
+          "wakeReserve": "사용량 예비분으로 보류 중입니다. 사용량이 줄거나 초기화되면 자동으로 보냅니다",
           "externalWorking": "현재 답변이 끝나기를 기다리는 중",
           "externalUnknown": "재시작 전 마지막 답변을 확인하지 못했습니다",
-          "executionFailed": "실행이 실패했습니다",
+          "executionFailed": "작업 미완료",
+          "quotaStopped": "한도에 도달해 끝나지 않았습니다. 재설정 후 「계속」을 누르세요",
           "compacting": "긴 대화를 먼저 압축하는 중입니다(보통 1~2분)",
           "notSent": "에이전트에게 전달되지 않았습니다",
           "folderBusy": "같은 폴더에 쓰고 있는 다른 에이전트를 기다리는 중"
         },
+        "followUp": "계속",
+        "followUpDraft": "지난 실행이 오류나 사용 한도로 중간에 멈춰 작업이 아직 끝나지 않았습니다. 이미 완료되고 변경된 부분을 확인하고, 처음부터 다시 하지 말고 멈춘 곳부터 이어서 작업을 끝내 주세요.",
         "resend": "다시 보내기",
         "edit": "편집",
         "delete": "삭제",
@@ -15779,7 +15791,8 @@
       "trySearch": "다른 검색어를 사용해 보세요.",
       "startSession": "에이전트 세션을 시작하면 여기에 표시됩니다.",
       "readOnly": "읽기 전용 기록입니다. 관리 에이전트를 만들거나 열려면 에이전트 세션으로 돌아가세요.",
-      "roomSessionOpenedPrivate": "이 세션은 그룹 「{{room}}」에 속합니다. 대신 개인 채팅을 열었습니다."
+      "roomSessionOpenedPrivate": "이 세션은 그룹 「{{room}}」에 속합니다. 대신 개인 채팅을 열었습니다.",
+      "retiredSessionOpenedCurrent": "이 세션은 새 세션으로 바뀌었습니다. 대신 「{{name}}」의 현재 세션을 열었습니다."
     },
     "webRuntime": {
       "nativeCreateError": "네이티브 채팅을 만들려면 데스크톱 어댑터가 필요합니다.",
@@ -16262,8 +16275,8 @@
       "agentDisabled": "비활성",
       "agentDisabledSend": "이 에이전트는 비활성화되어 있습니다. 새 작업을 보내기 전에 목록에서 활성화하세요.",
       "agentLifecycleHelp": "비활성화하면 새 작업을 받지 않습니다. 이미 받은 작업과 채팅 기록은 유지됩니다.",
-      "nativeSettings": "모델 및 권한",
-      "nativeSettingsHelp": "Studio에서 이 에이전트의 네이티브 채팅을 열어 모델과 권한을 설정하세요.",
+      "openChat": "채팅 열기",
+      "advanced": "고급 설정",
       "newNode": "새 노드",
       "group": "그룹",
       "department": "부서",
@@ -16433,7 +16446,10 @@
       "functionBusiness": "사업 개발(기회 제안)",
       "functionEfficiency": "효율(직책에 맞는 시스템과 모델 배치)",
       "functionOperations": "운영(시스템 장애를 받아 처리)",
-      "leadVacant": "책임자 직책에 아직 아무도 없습니다. 먼저 에이전트를 배치하세요.",
+      "leadVacant": "이 부서에는 아직 매니저가 없습니다. 먼저 구성원 한 명을 매니저로 지정하세요.",
+      "leadDisabled": "매니저가 비활성화되어 있습니다. 에이전트 상세에서 활성화하거나 다른 구성원을 매니저로 지정하세요.",
+      "leadDisabledNamed": "매니저 “{{name}}”이(가) 비활성화되어 있습니다. 에이전트 상세에서 활성화하거나 다른 구성원을 매니저로 지정하세요.",
+      "projectMissing": "프로젝트 폴더가 더 이상 Studio에 추가되어 있지 않습니다. 폴더를 다시 추가한 뒤 저장하세요.",
       "leadAmbiguous": "책임자 직책에 자리가 여러 개이고 책임자가 정해지지 않았습니다. 먼저 책임자를 선택하세요.",
       "roomTaken": "이 부서에는 이미 전용 Room이 있습니다.",
       "departmentTaken": "이 Room은 이미 다른 부서에 속해 있습니다."
@@ -16604,6 +16620,7 @@
       "terminal": "터미널",
       "privateChat": "개인 채팅",
       "quota": "{{location}} · 할당량으로 일시 중지",
+      "background": "{{location}} · 백그라운드 작업 실행 중",
       "folderQueue": "{{location}} · 폴더 대기 중",
       "working": "{{location}}에서 실행 중",
       "queued": "{{location}} · 대기열에 있음",

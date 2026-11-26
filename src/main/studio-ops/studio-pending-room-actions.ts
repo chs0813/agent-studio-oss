@@ -25,8 +25,7 @@ type Repository = Pick<
 
 export function readPendingRoomActions(
   repository: Repository,
-  describeAgent: (id: string) => string | null,
-  automaticQuota: (agentId: string) => boolean
+  describeAgent: (id: string) => string | null
 ): StudioPendingActionCandidate[] {
   const pending: StudioPendingActionCandidate[] = []
   const rooms = repository.listRooms()
@@ -58,8 +57,7 @@ export function readPendingRoomActions(
         (!['failed', 'held', 'unknown'].includes(delivery.status) ||
           !currentRoomEventDeliveries(repository.listDeliveries(delivery.eventId)).some(
             (latest) => latest.id === delivery.id
-          ) ||
-          (delivery.reason === 'quota_exhausted' && automaticQuota(delivery.agentId)))
+          ))
       ) {
         continue
       }
@@ -67,12 +65,8 @@ export function readPendingRoomActions(
         continue
       }
       // A failed or held delivery is a system fault, not a decision: the Room retries it and the
-      // department that owns the tooling handles what stays broken. Only a quota pause the
-      // operator must decide on (automatic recovery is off) is theirs.
-      if (
-        (item.category === 'delivery_failed' || item.category === 'held') &&
-        delivery?.reason !== 'quota_exhausted'
-      ) {
+      // department that owns the tooling handles what stays broken.
+      if (item.category === 'delivery_failed' || item.category === 'held') {
         continue
       }
       const eventId =
@@ -122,10 +116,7 @@ export function readPendingRoomActions(
           .replace(/\s+/gu, ' ')
           .trim()
           .slice(0, 240),
-        approvalKind:
-          delivery?.reason === 'quota_exhausted'
-            ? 'quota_recovery'
-            : studioAttentionApprovalKind(reviewRequest ?? event),
+        approvalKind: studioAttentionApprovalKind(reviewRequest ?? event),
         createdAt: item.createdAt,
         target:
           nativeReview && !pendingReview

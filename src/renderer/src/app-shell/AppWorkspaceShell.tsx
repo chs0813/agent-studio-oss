@@ -13,6 +13,7 @@ import RightSidebar from '../components/right-sidebar'
 import { RecoverableRenderErrorBoundary } from '../components/error-boundaries/RecoverableRenderErrorBoundary'
 import { TerminalWorkbenchContainer } from '../components/TerminalWorkbenchContainer'
 import { AgentChatHeader } from '../components/project-extensions/AgentChatHeader'
+import { AgentChatOverviewColumn } from '../components/right-sidebar/AgentChatOverview'
 import { useRetireNativeChatTabs } from '../components/sessions/retire-native-chat-tabs'
 import ProjectExtensionWorkspace, {
   AgentChatCollection
@@ -33,6 +34,7 @@ import { CollectionRegion } from './CollectionRegion'
 import { LeftSubmenuPane, LEFT_SUBMENU_PANE_WIDTH } from './LeftSubmenuPane'
 import { resolveLeftSubmenu } from './left-submenu'
 import { useCollectionResponsiveLayout } from './use-collection-responsive-layout'
+import { selectRightSidebarPanelWidth } from '@/store/slices/editor/actions/right-sidebar-state'
 
 const Landing = lazy(() => import('../components/Landing'))
 const WorktreeCreationPanel = lazy(
@@ -132,10 +134,12 @@ export function AppWorkspaceShell(props: { layout: AppChromeLayout }): React.JSX
   useRetireNativeChatTabs()
   const activeProjectExtension = useAppStore((state) => state.activeProjectExtension)
   const easelActive = layout.activeView === 'terminal' && activeProjectExtension === 'studio-easel'
+  const agentChatsActive =
+    layout.activeView === 'terminal' && activeProjectExtension === 'agent-chats'
   const easelLayout = useEaselWorkbenchLayout()
   const sidebarWidth = useAppStore((state) => state.sidebarWidth)
   const navigationRailWidth = useNavigationRailWidth()
-  const rightSidebarWidth = useAppStore((state) => state.rightSidebarWidth)
+  const rightSidebarWidth = useAppStore(selectRightSidebarPanelWidth)
   // Why: the degradation math needs the width the left columns actually occupy.
   // Reading `sidebarWidth` alone would leave the fixed navigation rail unaccounted
   // for, and the policy would push the collection into its overlay mode — and drop
@@ -288,7 +292,10 @@ export function AppWorkspaceShell(props: { layout: AppChromeLayout }): React.JSX
                     moving the elements, because moving them would remount the terminal workbench
                     below every time the reader left an area. */}
                   <RoomWorkspaceProvider enabled={collectionIsRoom}>
-                    <div className="relative flex flex-1 min-w-0 min-h-0 overflow-hidden">
+                    <div
+                      className="relative flex flex-1 min-w-0 min-h-0 overflow-hidden"
+                      style={layout.collectionHeaderInsetStyle}
+                    >
                       <CollectionRegion
                         active={collectionActive}
                         collectionRef={responsive.collectionRef}
@@ -352,48 +359,47 @@ export function AppWorkspaceShell(props: { layout: AppChromeLayout }): React.JSX
                         }
                         style={easelActive ? easelGridStyle(easelLayout) : undefined}
                       >
-                        {layout.activeView === 'terminal' &&
-                        activeProjectExtension === 'agent-chats' ? (
-                          <AgentChatHeader />
-                        ) : null}
-                        {layout.shouldMountTerminalWorkbench ? (
-                          <TerminalWorkbenchContainer
-                            isVisible={layout.terminalWorkbenchVisible}
-                            className={easelActive ? 'col-start-2 row-start-2' : undefined}
-                          >
-                            <Suspense fallback={null}>
-                              <RecoverableRenderErrorBoundary
-                                boundaryId="terminal.workbench"
-                                surface="terminal-workbench"
-                                resetKey="terminal"
-                                title={translate(
-                                  'auto.App.5a9519aef0',
-                                  'The workspace workbench hit an error.'
-                                )}
-                                description={translate(
-                                  'auto.App.98d4ea2823',
-                                  'Terminal, browser, or editor rendering failed in this workspace. Retry to remount it.'
-                                )}
-                              >
-                                <Terminal />
-                              </RecoverableRenderErrorBoundary>
-                            </Suspense>
-                          </TerminalWorkbenchContainer>
-                        ) : null}
-                        <Suspense fallback={null}>
-                          <RecoverableRenderErrorBoundary
-                            boundaryId={`page.${layout.activeView}`}
-                            surface="page"
-                            resetKey={`${layout.activeView}.${activeProjectExtension ?? 'none'}`}
-                            title={translate('auto.App.b7a714db1e', 'This page hit an error.')}
-                            description={translate(
-                              'auto.App.03a14f6b5b',
-                              'Retry the page or navigate to another Orca surface.'
-                            )}
-                          >
-                            <ActivePage layout={layout} />
-                          </RecoverableRenderErrorBoundary>
-                        </Suspense>
+                        {agentChatsActive ? <AgentChatHeader /> : null}
+                        <AgentChatOverviewColumn active={agentChatsActive}>
+                          {layout.shouldMountTerminalWorkbench ? (
+                            <TerminalWorkbenchContainer
+                              isVisible={layout.terminalWorkbenchVisible}
+                              className={easelActive ? 'col-start-2 row-start-2' : undefined}
+                            >
+                              <Suspense fallback={null}>
+                                <RecoverableRenderErrorBoundary
+                                  boundaryId="terminal.workbench"
+                                  surface="terminal-workbench"
+                                  resetKey="terminal"
+                                  title={translate(
+                                    'auto.App.5a9519aef0',
+                                    'The workspace workbench hit an error.'
+                                  )}
+                                  description={translate(
+                                    'auto.App.98d4ea2823',
+                                    'Terminal, browser, or editor rendering failed in this workspace. Retry to remount it.'
+                                  )}
+                                >
+                                  <Terminal />
+                                </RecoverableRenderErrorBoundary>
+                              </Suspense>
+                            </TerminalWorkbenchContainer>
+                          ) : null}
+                          <Suspense fallback={null}>
+                            <RecoverableRenderErrorBoundary
+                              boundaryId={`page.${layout.activeView}`}
+                              surface="page"
+                              resetKey={`${layout.activeView}.${activeProjectExtension ?? 'none'}`}
+                              title={translate('auto.App.b7a714db1e', 'This page hit an error.')}
+                              description={translate(
+                                'auto.App.03a14f6b5b',
+                                'Retry the page or navigate to another Orca surface.'
+                              )}
+                            >
+                              <ActivePage layout={layout} />
+                            </RecoverableRenderErrorBoundary>
+                          </Suspense>
+                        </AgentChatOverviewColumn>
                       </div>
                     </div>
                   </RoomWorkspaceProvider>

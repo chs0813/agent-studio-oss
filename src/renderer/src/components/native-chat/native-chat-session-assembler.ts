@@ -1,5 +1,4 @@
 import {
-  isTextBlock,
   NATIVE_CHAT_SOURCE_PRIORITY,
   type AgentType,
   type NativeChatMessage,
@@ -13,6 +12,13 @@ import {
   normalizeImageTranscriptMessages
 } from '../../../../shared/native-chat-image-transcript-markers'
 import { isLaunchPromptMessageId, isPendingMessageId } from './native-chat-pending'
+import {
+  findTurnCounterpart,
+  indexTurnRecord,
+  normalizedText,
+  unindexTurnRecord,
+  type NativeChatTurnIndex
+} from './native-chat-turn-record-match'
 
 /** Messages grouped by source. Higher-priority sources (transcript > hook >
  *  scrape) supersede lower ones when they describe the same turn. */
@@ -51,13 +57,7 @@ function turnKey(message: NativeChatMessage): string {
     // for one role collapse, while the two sides of the conversation remain.
     return `turn:${message.turnId}:${message.role}`
   }
-  const text = message.blocks
-    .filter(isTextBlock)
-    .map((block) => block.text)
-    .join(' ')
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .trim()
+  const text = normalizedText(message)
   // Why: two same-role messages with no turnId and no text (e.g. distinct
   // tool-call-only turns) would otherwise share `${role}:` and the second would
   // be dropped. Fold a digest of the non-text blocks (tool name+input, result
@@ -191,7 +191,7 @@ export function assembleNativeChatSession(
   ]
 
   const byId = new Map<string, NativeChatMessage>()
-  const byTurn = new Map<string, NativeChatMessage>()
+  const byTurn: NativeChatTurnIndex = new Map()
 
   for (const message of ordered) {
     mergeOne(byId, byTurn, message)
@@ -290,8 +290,8 @@ export function sortForImageNormalization(
  * Dedups by `id`, then by `turnKey` — but the turnKey fallback only merges a
  * candidate against an existing message of a DIFFERENT source (#10): the text
  * fallback exists for cross-source dedup, so two distinct same-source records
- * with identical text must never collapse. The explicit-`turnId` path is
- * cross-source identity and is unaffected (it never collides within a source).
+ * with identical text must never collapse. Under an explicit `turnId` a row
+ * collapses only into a copy of the same content (see findTurnCounterpart).
  */
 /**
  * Claude writes one assistant message as several JSONL rows that share its message
@@ -317,7 +317,7 @@ function continueTranscriptMessage(
 
 export function mergeOne(
   byId: Map<string, NativeChatMessage>,
-  byTurn: Map<string, NativeChatMessage>,
+  byTurn: NativeChatTurnIndex,
   message: NativeChatMessage
 ): void {
   const existingById = byId.get(message.id)
@@ -335,43 +335,29 @@ export function mergeOne(
     return
   }
   const key = turnKey(message)
-  const existingByTurn = byTurn.get(key)
-  if (existingByTurn) {
-    if (message.turnId && existingByTurn.turnId === message.turnId) {
-      if (existingByTurn.source === message.source || supersedes(message, existingByTurn)) {
-        // Same-source explicit identities are delivery updates/replays, not new
-        // turns. Keep the latest frame so streaming replacements converge.
-        replace(byId, byTurn, existingByTurn, preserveKnownTimestamp(message, existingByTurn))
-      } else if (existingByTurn.timestamp === null && message.timestamp !== null) {
-        replace(byId, byTurn, existingByTurn, preserveKnownTimestamp(existingByTurn, message))
-      }
-      return
+  const counterpart = findTurnCounterpart(byTurn.get(key) ?? [], message, nonTextBlockDigest)
+  if (counterpart) {
+    // Same-source copies are delivery updates/replays: keep the latest frame so
+    // streaming replacements converge. Across sources the higher priority wins.
+    if (counterpart.source === message.source || supersedes(message, counterpart)) {
+      replace(byId, byTurn, counterpart, preserveKnownTimestamp(message, counterpart))
+    } else if (counterpart.timestamp === null && message.timestamp !== null) {
+      replace(byId, byTurn, counterpart, preserveKnownTimestamp(counterpart, message))
     }
-    if (existingByTurn.source !== message.source) {
-      if (supersedes(message, existingByTurn)) {
-        replace(byId, byTurn, existingByTurn, preserveKnownTimestamp(message, existingByTurn))
-      } else if (existingByTurn.timestamp === null && message.timestamp !== null) {
-        replace(byId, byTurn, existingByTurn, preserveKnownTimestamp(existingByTurn, message))
-      }
-      return
-    }
+    return
   }
-  // No id match and no cross-source turn match: a distinct record. Indexing it
-  // under its turnKey may overwrite a same-source entry that shares the key —
-  // that's fine, the turn index only needs one representative per key for the
-  // cross-source pass; both distinct records still live in `byId`.
   byId.set(message.id, message)
-  byTurn.set(key, message)
+  indexTurnRecord(byTurn, key, message)
 }
 
 function replace(
   byId: Map<string, NativeChatMessage>,
-  byTurn: Map<string, NativeChatMessage>,
+  byTurn: NativeChatTurnIndex,
   old: NativeChatMessage,
   next: NativeChatMessage
 ): void {
   byId.delete(old.id)
-  byTurn.delete(turnKey(old))
+  unindexTurnRecord(byTurn, turnKey(old), old)
   byId.set(next.id, next)
-  byTurn.set(turnKey(next), next)
+  indexTurnRecord(byTurn, turnKey(next), next)
 }

@@ -1,4 +1,5 @@
-import { getNavigationRailWidth } from './navigation-rail-width'
+import type { CSSProperties } from 'react'
+import { getNavigationRailWidth, useNavigationRailWidth } from './navigation-rail-width'
 
 // Why: companion board sheets portal to document.body, so they cannot inherit
 // these bounds from layout — they must reserve the window chrome explicitly.
@@ -48,4 +49,35 @@ export function resolveCompanionSheetLeftInset(options: {
     left: rail + options.sidebarWidth,
     leftCss: `calc(${rail}px + var(--workspace-sidebar-live-width, ${options.sidebarWidth}px))`
   }
+}
+
+/** Subscribes companion sheets to live navigation rail compact/resize width updates. */
+export function useCompanionSheetLeftInset(options: {
+  sidebarOpen: boolean
+  sidebarWidth: number
+}): CompanionSheetLeftInset {
+  useNavigationRailWidth()
+  return resolveCompanionSheetLeftInset(options)
+}
+
+/** Shifts adjacent collection headers past overlapping left titlebar controls when the rail is narrow. */
+export function resolveCollectionHeaderLeftInsetStyle(options: {
+  leftTitlebarMounted: boolean
+  sidebarOpen: boolean
+  showNavigationRail: boolean
+  showWorktreeCollection: boolean
+  collapsedSidebarHeaderWidth: number
+  navigationRailWidth: number
+}): CSSProperties | undefined {
+  if (
+    !options.leftTitlebarMounted ||
+    !options.sidebarOpen ||
+    !options.showNavigationRail ||
+    options.showWorktreeCollection ||
+    options.collapsedSidebarHeaderWidth <= options.navigationRailWidth
+  ) {
+    return undefined
+  }
+  const inset = Math.ceil(options.collapsedSidebarHeaderWidth - options.navigationRailWidth)
+  return { '--collection-header-left-inset': `${inset}px` } as CSSProperties
 }

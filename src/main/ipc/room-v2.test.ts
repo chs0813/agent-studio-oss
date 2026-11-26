@@ -79,13 +79,11 @@ describe('Room v2 IPC contract', () => {
     for (const channel of ['roomV2:listWorkflowAttention', 'roomV2:decideWorkflowApproval']) {
       expect(electron.ipcMain.handle).not.toHaveBeenCalledWith(channel, expect.any(Function))
     }
-    expect(electron.ipcMain.handle).toHaveBeenCalledTimes(53)
+    expect(electron.ipcMain.handle).toHaveBeenCalledTimes(57)
     for (const channel of [
       'studioApprovals:closeReview',
       'studioModelTiers:savedModel',
       'studioApprovals:claudeAiConnectorGrant',
-      'roomV2:previewQuotaRecovery',
-      'roomV2:resumeQuotaDelivery',
       'roomV2:findSessionLocation',
       'studioModelTiers:effect'
     ]) {

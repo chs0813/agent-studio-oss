@@ -4,6 +4,7 @@ import { basename, dirname, extname, join, relative } from 'node:path'
 import type { AiVaultAgent } from '../../shared/ai-vault-types'
 import type { AiVaultDeletableAgent } from '../../shared/ai-vault-session-deletion'
 import { resolveGrokSessionsDir } from '../../shared/grok-session-paths'
+import { isCompressedJsonlPath } from '../native-chat/compressed-transcript'
 import { codexHistoryDirs } from './session-scanner-codex-paths'
 import {
   clineMessagesPathForMetadata,
@@ -104,7 +105,9 @@ export const AI_VAULT_AGENT_SOURCES: AiVaultAgentSourceTable = {
         ),
         ...(options.additionalCodexSessionsDirs ?? [])
       ]),
-    extensions: ['.jsonl']
+    // Codex compresses rollouts it no longer writes to `….jsonl.zst`.
+    extensions: ['.jsonl', '.zst'],
+    filePredicate: (filePath) => extname(filePath) !== '.zst' || isCompressedJsonlPath(filePath)
   },
   gemini: {
     rootDirs: (options, wslHomeDirs) =>

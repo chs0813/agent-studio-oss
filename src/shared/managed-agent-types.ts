@@ -44,6 +44,9 @@ export type ManagedAgentInstance = {
   /** Fixed at creation; omitted means inherit the native Codex policy. */
   codexSandboxMode?: 'read-only'
   providerSession?: AgentProviderSessionMetadata
+  /** Earlier provider sessions this Agent renewed away from, oldest first. Kept by persistence;
+   *  see managed-agent-retired-sessions. */
+  retiredProviderSessionIds?: string[]
   /** A Codex thread has no resumable rollout until its first turn starts. */
   providerSessionLifecycle?: ManagedCodexSessionLifecycle
 }

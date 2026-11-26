@@ -80,7 +80,8 @@ export const MANAGED_AGENT_ROLE_TEMPLATE_SYSTEMS: readonly ManagedAgentSystem[] 
   'hermes',
   'openclaw',
   'workbuddy',
-  'antigravity'
+  'antigravity',
+  'opencode'
 ]
 
 /** What the directory snapshot reports about role templates to the renderer. */

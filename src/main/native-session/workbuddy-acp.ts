@@ -1,5 +1,6 @@
 import { managedAgentRolePrompt } from './managed-agent-role-context'
 import { closeWorkBuddyBridges } from './workbuddy-bridge-close'
+import { bridgeHoldsWork, idleReleaser, readerBridge } from './native-session-held-bridge'
 import { nativeSessionTerminalReceipt } from './native-session-turn-interruption'
 import type { SessionOptionValue } from '../../shared/native-chat-session-options'
 import type {
@@ -8,6 +9,7 @@ import type {
   NativeSessionEvent,
   NativeSessionSendOptions
 } from '../../shared/native-session-adapter-types'
+import { acpPreviousRunState } from './acp-process-ledger'
 import type { NativeSessionToolSet } from '../../shared/native-session-tool-types'
 import { NATIVE_SESSION_CAPABILITY_PROFILES } from '../../shared/agent-studio/native-session-capability-types'
 import { WorkBuddyAcpBridge } from './workbuddy-acp-bridge'
@@ -44,6 +46,7 @@ export class WorkBuddyAcpSessionAdapter implements NativeSessionAdapter {
   private readonly bridges = new Map<string, WorkBuddyAcpBridge>()
   private readonly opening = new Map<string, Promise<WorkBuddyAcpBridge>>()
   private readonly writing = new Set<string>()
+  releaseIdle = idleReleaser(this.bridges, undefined, this.opening, this.writing)
   private readonly listeners = new Set<(event: NativeSessionEvent) => void>()
   private creating = false
   private closing: Promise<void> | null = null
@@ -70,7 +73,7 @@ export class WorkBuddyAcpSessionAdapter implements NativeSessionAdapter {
   }
 
   async resume(binding: NativeSessionBinding, tools?: NativeSessionToolSet) {
-    const bridge = await this.getBridge(binding)
+    const bridge = await this.readerBridge(binding)
     const result = await bridge.resume()
     if (tools) {
       await bridge.registerTools(tools)
@@ -105,7 +108,7 @@ export class WorkBuddyAcpSessionAdapter implements NativeSessionAdapter {
   }
 
   async getSessionControls(binding: NativeSessionBinding) {
-    const bridge = await this.getBridge(binding)
+    const bridge = await this.readerBridge(binding)
     await bridge.resume()
     return bridge.controls.read()
   }
@@ -157,7 +160,10 @@ export class WorkBuddyAcpSessionAdapter implements NativeSessionAdapter {
   }
 
   async respondSessionApproval(binding: NativeSessionBinding, requestId: string, optionId: string) {
-    const bridge = await this.getBridge(binding)
+    // Answer on the process that asked; a changed binding must not reopen a busy session.
+    const live = this.bridges.get(binding.sessionId)
+    const open = () => this.readerBridge(binding)
+    const bridge = live?.controls.approvals.holds(requestId) ? live : await open()
     bridge.controls.approvals.respond(binding, requestId, optionId)
   }
 
@@ -205,26 +211,19 @@ export class WorkBuddyAcpSessionAdapter implements NativeSessionAdapter {
   }
 
   async inspectExecutionState(binding: NativeSessionBinding) {
-    return this.bridges.get(binding.sessionId)?.executionState ?? ('unverifiable' as const)
+    return this.bridges.get(binding.sessionId)?.executionState ?? acpPreviousRunState(binding)
   }
 
   async abort(binding: NativeSessionBinding): Promise<void> {
-    checkWorkBuddySessionBinding(binding)
     const existing = this.bridges.get(binding.sessionId)
-    if (existing) {
-      checkWorkBuddySessionBinding(binding, existing)
-      await existing.abort()
-    }
+    checkWorkBuddySessionBinding(binding, existing)
+    await existing?.abort()
   }
 
   getContext(binding: NativeSessionBinding): ReturnType<WorkBuddyAcpBridge['getContext']> {
-    checkWorkBuddySessionBinding(binding)
     const existing = this.bridges.get(binding.sessionId)
-    if (!existing) {
-      return {}
-    }
     checkWorkBuddySessionBinding(binding, existing)
-    return existing.getContext()
+    return existing?.getContext() ?? {}
   }
 
   onEvent(listener: (event: NativeSessionEvent) => void): () => void {
@@ -243,12 +242,17 @@ export class WorkBuddyAcpSessionAdapter implements NativeSessionAdapter {
    * Closes the idle WorkBuddy CLIs so the next use launches a fresh one. Used when the Studio
    * account sign-in changes, since a running CLI keeps the login it was launched with.
    */
-  releaseIdleBridges(): Promise<void> {
-    return this.closeBridges((bridge) => !bridge.isBusy())
-  }
+  releaseIdleBridges = (): Promise<void> => this.closeBridges((bridge) => !bridge.isBusy())
 
   private closeBridges(eligible?: (bridge: WorkBuddyAcpBridge) => boolean): Promise<void> {
     return closeWorkBuddyBridges(this.bridges, this.opening.values(), eligible)
+  }
+
+  /** See `readerBridge`: a read never reopens a session a send or control change holds. */
+  private readerBridge(binding: NativeSessionBinding) {
+    const answers = (bridge: WorkBuddyAcpBridge) => bridge.answersRead(binding)
+    const held = { writing: this.writing, opening: this.opening, bridges: this.bridges, answers }
+    return readerBridge(binding.sessionId, held, () => this.getBridge(binding))
   }
 
   private async getBridge(binding: NativeSessionBinding): Promise<WorkBuddyAcpBridge> {
@@ -274,14 +278,17 @@ export class WorkBuddyAcpSessionAdapter implements NativeSessionAdapter {
     const existing = this.bridges.get(binding.sessionId)
     if (existing) {
       checkWorkBuddySessionBinding(binding, existing)
-      if (!existing.isQuarantined()) {
+      if (existing.serves(binding)) {
         return existing
       }
-      if (existing.isBusy()) {
+      if (bridgeHoldsWork(existing)) {
         throw new Error('native_session_busy')
       }
     }
-    const opening = this.openBridge(binding, existing).finally(() => {
+    const opening = this.openBridge(
+      { ...binding, workspaceId: binding.workspaceId ?? existing?.binding.workspaceId },
+      existing
+    ).finally(() => {
       this.opening.delete(binding.sessionId)
     })
     this.opening.set(binding.sessionId, opening)
@@ -314,11 +321,7 @@ export class WorkBuddyAcpSessionAdapter implements NativeSessionAdapter {
         desktopSession: settings.desktopSession,
         launchSettings: settings.launchSettings
       },
-      (event) => {
-        for (const listener of this.listeners) {
-          listener(event)
-        }
-      }
+      (event) => this.listeners.forEach((listener) => listener(event))
     )
     if (recovered) {
       bridge.restoreOnResume(recovered)

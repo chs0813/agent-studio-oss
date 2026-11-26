@@ -22,10 +22,11 @@ import {
   mergeOne,
   sortForImageNormalization
 } from './native-chat-session-assembler'
+import type { NativeChatTurnIndex } from './native-chat-turn-record-match'
 
 export type IncrementalChatAssembler = {
   byId: Map<string, NativeChatMessage>
-  byTurn: Map<string, NativeChatMessage>
+  byTurn: NativeChatTurnIndex
   // Last emitted sorted output; stable reference until a mutation occurs.
   messages: NativeChatMessage[]
 }

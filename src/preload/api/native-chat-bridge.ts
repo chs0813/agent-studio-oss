@@ -1,4 +1,3 @@
-import type { NativeQuotaRecoveryPreview } from '../../shared/native-chat-message-queue'
 import type { NativeSessionBinding } from '../../shared/native-session-adapter-types'
 import type { NativeSessionControlsSnapshot } from '../../shared/native-session-controls'
 import type { SessionOptionValue } from '../../shared/native-chat-session-options'
@@ -61,24 +60,6 @@ export const nativeChatApi = {
     options?: NativeChatSendOptions
   ): Promise<NativeChatQueueSnapshot> =>
     ipcRenderer.invoke('nativeChat:getQueue', { agent, sessionId, ...options }),
-  previewQuotaRecovery: (
-    agent: AgentType,
-    sessionId: string,
-    options?: NativeChatSendOptions
-  ): Promise<NativeQuotaRecoveryPreview> =>
-    ipcRenderer.invoke('nativeChat:previewQuotaRecovery', { agent, sessionId, ...options }),
-  recoverQuota: (
-    agent: AgentType,
-    sessionId: string,
-    expectedItemIds: string[],
-    options?: NativeChatSendOptions
-  ): Promise<NativeChatActionResult> =>
-    ipcRenderer.invoke('nativeChat:recoverQuota', {
-      agent,
-      sessionId,
-      expectedItemIds,
-      ...options
-    }),
   cancelQueued: (
     agent: AgentType,
     sessionId: string,

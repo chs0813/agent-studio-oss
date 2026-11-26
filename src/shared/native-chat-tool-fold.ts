@@ -8,7 +8,7 @@ import {
   type NativeChatToolResultBlock
 } from './native-chat-types'
 import { isKnownHarnessInjectedUserTurnText } from './harness-injected-user-turns'
-import { isNoiseMessage } from './native-chat-noise'
+import { isAgentWakeNotice, isNoiseMessage } from './native-chat-noise'
 
 function isToolOnlyMessage(message: NativeChatMessage): boolean {
   return (
@@ -98,7 +98,14 @@ export function foldToolMessages(messages: readonly NativeChatMessage[]): Native
   const output: NativeChatMessage[] = []
   let mutableAssistantIndex = -1
   let clonedAssistantIndex = -1
+  // Why: after a task notification woke the agent, its new tool calls are a new round; folding
+  // them into the answer before it hid that answer as a step. Late results still pair. A row
+  // marked `agentRoundStart` (ACP history carries no wake notice) is the same boundary.
+  let woke = false
   for (const message of messages) {
+    if (isAgentWakeNotice(message) || message.agentRoundStart) {
+      woke = true
+    }
     if (isHarnessSidecarToolMessage(message) && mutableAssistantIndex >= 0) {
       const index = mutableAssistantIndex
       const assistant = output[index]
@@ -115,7 +122,11 @@ export function foldToolMessages(messages: readonly NativeChatMessage[]): Native
         continue
       }
     }
-    if (isToolOnlyMessage(message) && mutableAssistantIndex >= 0) {
+    if (
+      isToolOnlyMessage(message) &&
+      mutableAssistantIndex >= 0 &&
+      !(woke && message.blocks.some(isToolCallBlock))
+    ) {
       const index = mutableAssistantIndex
       const assistant = output[index]
       if (assistant?.role !== 'assistant') {
@@ -132,6 +143,7 @@ export function foldToolMessages(messages: readonly NativeChatMessage[]): Native
     }
     output.push(message)
     if (message.role === 'assistant') {
+      woke = false
       mutableAssistantIndex = output.length - 1
       clonedAssistantIndex = -1
     } else if (

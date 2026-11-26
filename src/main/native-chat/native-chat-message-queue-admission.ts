@@ -1,9 +1,5 @@
-import {
-  isQuotaInterruptedNativeChatItem,
-  QUOTA_CONTINUATION_TEXT
-} from '../../shared/native-chat-message-queue'
+import { isPassiveNativeChatInput } from '../../shared/native-chat-message-queue'
 import type { NativeChatQueueOwner } from './native-chat-message-queue-owner'
-import { nudgeQuotaRecovery } from '../studio-ops/quota-recovery-nudge'
 import { isNativeEaselRetry } from './native-chat-easel-retry'
 import {
   findNativeQueueAttempt,
@@ -14,10 +10,7 @@ import type {
   NativeChatEaselRetry,
   NativeChatQueueScope
 } from '../../shared/native-chat-message-queue'
-import {
-  nativeChatQueueScopeKey,
-  isQuotaRefusedNativeChatItem
-} from '../../shared/native-chat-message-queue'
+import { nativeChatQueueScopeKey } from '../../shared/native-chat-message-queue'
 import {
   normalizeNativeChatQueueScope,
   nativeChatQueueItemId,
@@ -101,17 +94,13 @@ export function retryNativeQueueItem({
   if (!original || nativeChatQueueScopeKey(original) !== scopeKey) {
     throw new Error('native_chat_queue_scope_conflict')
   }
-  if (original.status !== 'failed' && !isQuotaInterruptedNativeChatItem(original)) {
+  if (original.status !== 'failed') {
     throw new Error('native_chat_queue_transition_conflict')
   }
-  if (original.failureKind === 'not_sent' && original.errorCode !== 'quota_exhausted') {
+  if (original.failureKind === 'not_sent') {
     return requeue()
   }
-  if (
-    !isQuotaRefusedNativeChatItem(original) &&
-    original.failureKind !== 'execution' &&
-    !original.turnId
-  ) {
+  if (original.failureKind !== 'execution' && !original.turnId) {
     throw new Error('native_chat_queue_failure_unverifiable')
   }
   if (mode !== 'new_attempt') {
@@ -128,7 +117,6 @@ export function retryNativeQueueItem({
   return enqueueAttempt(
     {
       ...original,
-      ...(isQuotaInterruptedNativeChatItem(original) ? { text: QUOTA_CONTINUATION_TEXT } : {}),
       idempotencyKey: `retry:${original.id}`,
       preserveText: true
     },
@@ -178,9 +166,7 @@ export function enqueueNativeQueueItem(
   const replaced = retryOfItemId ? store.get(retryOfItemId) : null
   const credit =
     replaced?.status === 'failed' && nativeChatQueueScopeKey(replaced) === scopeKey ? 1 : 0
-  const passive =
-    input.notificationOnly ||
-    (input.origin?.kind === 'agent_direct' && input.origin.direction !== 'request')
+  const passive = isPassiveNativeChatInput(input)
   if (
     !passive &&
     (store.countOpen(scopeKey) - credit >= maxOpenItemsPerScope ||
@@ -196,6 +182,7 @@ export function enqueueNativeQueueItem(
     text,
     ...(input.origin ? { origin: input.origin } : {}),
     ...(input.notificationOnly ? { notificationOnly: true as const } : {}),
+    ...(input.operatorSent && !input.origin ? { operatorSent: true as const } : {}),
     ...(input.attachments?.length ? { attachments: input.attachments } : {}),
     status: passive ? 'completed' : 'queued',
     ...(retryOfItemId ? { retryOfItemId } : {}),
@@ -205,7 +192,6 @@ export function enqueueNativeQueueItem(
   }
   store.insert(scopeKey, item)
   onEnqueued(scope)
-  nudgeQuotaRecovery()
   return item
 }
 

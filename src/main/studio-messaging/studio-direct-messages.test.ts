@@ -71,7 +71,7 @@ it('records no_reply without forwarding the opt-out answer', async () => {
   expect(f.host.send).toHaveBeenCalledTimes(1)
 })
 
-it.each(['failed', 'unknown'] as const)(
+it.each(['failed', 'interrupted'] as const)(
   'notifies once for %s without repeating recipient execution',
   async (status) => {
     const f = fixture()
@@ -115,25 +115,17 @@ it('keeps a failure that started executing blocking for human review', async () 
   expect(f.items.get(key)?.status).toBe('failed')
 })
 
-it('leaves quota-held requests to the queue owner and follows its confirmed successor', async () => {
+it('records a quota stop as a plain failure with the provider reason', async () => {
   const f = fixture()
   const sent = await f.service.send(f.caller, 'to', 'q')
   const key = `studio-dm:${sent.dmId}:request`
   f.change(key, { status: 'failed', failureKind: 'not_sent', errorCode: 'quota_exhausted' })
   await vi.waitFor(() =>
-    expect(f.repository.directMessages.get(sent.dmId)?.status).toBe('held_quota')
+    expect(f.repository.directMessages.get(sent.dmId)).toMatchObject({
+      status: 'failed',
+      errorCode: 'quota_exhausted'
+    })
   )
-  expect(f.host.send).toHaveBeenCalledTimes(1)
-  f.change(key, {
-    id: 'successor',
-    status: 'completed',
-    failureKind: undefined,
-    errorCode: undefined,
-    turnId: 'turn',
-    finalMessageId: 'final'
-  })
-  await vi.waitFor(() => expect(f.host.send).toHaveBeenCalledTimes(2))
-  expect(f.repository.directMessages.get(sent.dmId)?.requestItemId).toBe('successor')
 })
 
 it('pauses over-limit requests for the original approval and resumes only that request', async () => {

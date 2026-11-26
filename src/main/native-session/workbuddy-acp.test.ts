@@ -161,6 +161,21 @@ describe('WorkBuddy native adapter contract', () => {
     ).toBe(true)
   })
 
+  it('answers a history read from another view on the held owner while a send is working', async () => {
+    const { instance, spawnProcess, events } = adapter()
+    const room = { ...binding, workspaceId: 'room' }
+    await instance.resume(room)
+    const pending = instance.send(room, 'hold').catch((error: unknown) => error)
+    await vi.waitFor(() =>
+      expect(events.some((event) => event.lifecycle?.state === 'working')).toBe(true)
+    )
+    const history = await instance.readHistory({ ...binding, workspaceId: 'chat-view' }, 20)
+    expect(history.length).toBeGreaterThan(0)
+    expect(spawnProcess).toHaveBeenCalledOnce()
+    await instance.abort(room)
+    await pending
+  })
+
   it('checks the existing send guard before restoring native permissions after interruption', async () => {
     const { instance, events } = adapter()
     await instance.resume(binding)
@@ -233,7 +248,8 @@ describe('WorkBuddy native adapter contract', () => {
     ).rejects.toThrow('native_session_binding_conflict')
     await instance.send(owned, 'normal')
     expect(instance.getContext(owned).contextUsage?.usedTokens).toBe(200)
-    expect(spawnProcess).toHaveBeenCalledOnce()
+    expect(spawnProcess).toHaveBeenCalledTimes(2)
+    expect(spawnProcess.mock.calls[1]?.[2].env?.ORCA_AGENT_SESSION_ID).toBe(owned.sessionId)
   })
 
   it('rejects a different provider or original cwd without launching a replacement', async () => {
@@ -249,14 +265,19 @@ describe('WorkBuddy native adapter contract', () => {
     expect(spawnProcess).toHaveBeenCalledOnce()
   })
 
-  it('adopts a created native SID without reopening a process or inventing an Agent ID', async () => {
+  it('loads the created native SID once in an attributed child', async () => {
     const { instance, spawnProcess } = adapter()
     const input = { ...binding, sessionId: '' }
     const created = await instance.createSession(input)
     expect(created.runtimeSessionId).toBe('created-workbuddy')
     expect(input.sessionId).toBe('')
-    await instance.resume({ ...input, sessionId: created.runtimeSessionId })
-    expect(spawnProcess).toHaveBeenCalledOnce()
+    const owned = { ...input, sessionId: created.runtimeSessionId }
+    await instance.resume(owned)
+    await instance.resume(owned)
+    expect(spawnProcess).toHaveBeenCalledTimes(2)
+    expect(spawnProcess.mock.calls[1]?.[2].env?.ORCA_AGENT_SESSION_ID).toBe(
+      created.runtimeSessionId
+    )
   })
 
   it('keeps native option readback and serialized prompt selection on the same process', async () => {
@@ -305,6 +326,24 @@ describe('WorkBuddy native adapter contract', () => {
       state: 'completed',
       turnId: result.turnId
     })
+  })
+
+  it('answers an approval on the asking process even after the chat binding changed mid-turn', async () => {
+    const { instance, spawnProcess } = adapter()
+    await instance.getSessionControls(binding)
+    const pending = instance.sendWithReceipt(binding, 'permission')
+    await vi.waitFor(async () => {
+      expect((await instance.getSessionControls(binding)).approvals).toHaveLength(1)
+    })
+    const approval = (await instance.getSessionControls(binding)).approvals[0]
+    if (!approval) {
+      throw new Error('missing native approval')
+    }
+    // The inline card sends the chat's current binding; the popover sends the original one.
+    const changed = { ...binding, model: 'fast-model', effort: 'low' }
+    await instance.respondSessionApproval(changed, approval.id, 'allow-once')
+    await pending
+    expect(spawnProcess).toHaveBeenCalledOnce()
   })
 
   it('reserves the writer before model setup so concurrent sends cannot change its parameters', async () => {

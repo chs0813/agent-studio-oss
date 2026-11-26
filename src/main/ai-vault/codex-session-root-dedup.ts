@@ -12,7 +12,7 @@ import { sessionSortTime } from './session-scanner-accumulator'
 // Matches Codex rollout logs: rollout-<timestamp>-<session uuid>.jsonl. The
 // bridge and backfill preserve the name, but the name alone is not identity:
 // pre-parse dedup also requires a shared inode and post-parse requires the id.
-const CODEX_ROLLOUT_FILE_NAME_PATTERN = /^rollout-.+\.jsonl$/
+const CODEX_ROLLOUT_FILE_NAME_PATTERN = /^rollout-.+\.jsonl(?:\.zst)?$/
 
 // Why: not node:path.basename — a posix host scans remote/WSL win32 paths, so
 // separators must be handled independently of the local platform.

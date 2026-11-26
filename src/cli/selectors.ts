@@ -172,10 +172,19 @@ export async function getRequiredWorktreeSelector(
 
 // Why: local browser commands default to the current worktree by auto-resolving
 // from cwd. Remote commands omit worktree so the runtime uses server-side focus.
-export async function getBrowserWorktreeSelector(
+export function getBrowserWorktreeSelector(
   flags: Map<string, string | boolean>,
   cwd: string,
   client: RuntimeClient
+): Promise<string | undefined> {
+  return getImplicitWorktreeSelector(flags, cwd, client, true)
+}
+
+export async function getImplicitWorktreeSelector(
+  flags: Map<string, string | boolean>,
+  cwd: string,
+  client: RuntimeClient,
+  useChatWorkspace = false
 ): Promise<string | undefined> {
   const value = getOptionalStringFlag(flags, 'worktree')
   if (value === 'all') {
@@ -190,6 +199,10 @@ export async function getBrowserWorktreeSelector(
   }
   if (client.isRemote) {
     return undefined
+  }
+  const workspaceId = process.env.ORCA_AGENT_WORKSPACE_ID
+  if (useChatWorkspace && process.env.ORCA_STRUCTURED_SESSION === '1') {
+    return workspaceId ? `id:${workspaceId}` : undefined
   }
   // Default: auto-resolve from cwd
   try {
@@ -213,7 +226,7 @@ export async function getTerminalHandle(
   if (explicit) {
     return explicit
   }
-  const worktree = await getBrowserWorktreeSelector(flags, cwd, client)
+  const worktree = await getImplicitWorktreeSelector(flags, cwd, client)
   const response = await client.call<{ handle: string }>('terminal.resolveActive', {
     worktree,
     ...(options.requireUnambiguous ? { requireUnambiguous: true } : {})
@@ -269,7 +282,7 @@ export async function getComputerCommandTarget(
   }
   return {
     app,
-    worktree: await getBrowserWorktreeSelector(flags, cwd, client)
+    worktree: await getImplicitWorktreeSelector(flags, cwd, client)
   }
 }
 

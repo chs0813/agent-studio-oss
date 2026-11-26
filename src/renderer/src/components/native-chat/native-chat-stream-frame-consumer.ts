@@ -81,8 +81,19 @@ export function createNativeChatStreamFrameConsumer(args: {
         ? (frame.messages ?? (frame.message ? [frame.message] : []))
         : frame.messages
     if (messages.length > 0) {
+      const oldestId = args.merger.list[0]?.id
+      const list = applyAppend(args.merger, messages, args.limitRef.current)
+      if (oldestId !== undefined && list[0]?.id !== oldestId) {
+        // Why: the view is the read followed by this live list. Trimming only the live list
+        // left the read's old rows before a gap, and the turns in the gap lost their prompts.
+        args.setRead({ phase: 'ready', messages: list })
+        args.setAppended([])
+        args.setHasMore(true)
+        rememberCompactArchiveOffset(args.limitRef, null)
+        return
+      }
       args.setRead((current) => recoverLiveRead(current, args.agent))
-      args.setAppended(applyAppend(args.merger, messages, args.limitRef.current))
+      args.setAppended(list)
     }
   }
 }

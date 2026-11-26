@@ -172,18 +172,10 @@ describe('ClaudeAccountService credential capture', () => {
       runtimeAuth as never
     )
 
-    const { setQuotaRecoveryNudge } = await import('../studio-ops/quota-recovery-nudge')
-    const nudged = vi.fn()
-    setQuotaRecoveryNudge(nudged)
     markClaudePtySpawned('live-claude-pty')
     try {
       await service.selectAccount('account-2')
-      expect(nudged).toHaveBeenCalledTimes(1)
-      // Selecting the account already in use changes nothing, so nothing is held on it.
-      await service.selectAccount('account-2')
-      expect(nudged).toHaveBeenCalledTimes(1)
     } finally {
-      setQuotaRecoveryNudge(null)
       markClaudePtyExited('live-claude-pty')
     }
 

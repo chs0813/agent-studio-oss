@@ -1,5 +1,5 @@
 import type { StudioExecutionResolution } from './studio-execution-review'
-import type { NativeSessionBinding, NativeQuotaIdentity } from './native-session-adapter-types'
+import type { NativeSessionBinding } from './native-session-adapter-types'
 import type { NativeSessionAttachment } from './native-session-attachments'
 import type { ArtifactRef } from './agent-studio/collaboration-kernel-types'
 import { z } from 'zod'
@@ -35,11 +35,18 @@ export type NativeChatQueueStatus =
   | 'cancelled'
   | 'unknown'
 
-export type NativeChatQueueScope = { hostKey: 'local'; binding: NativeSessionBinding }
+/** Handed to the provider or on its way: one rule for the dispatcher, the header and every chat view. */
+export const NATIVE_CHAT_QUEUE_ACTIVE_STATUSES: readonly NativeChatQueueStatus[] = [
+  'dispatching',
+  'submitted',
+  'working'
+]
 
-export type NativeQuotaRecoveryPreview = {
-  items: { id: string; sessionId: string; managedAgentId?: string; text: string }[]
+export function isActiveNativeChatQueueStatus(status: NativeChatQueueStatus): boolean {
+  return NATIVE_CHAT_QUEUE_ACTIVE_STATUSES.includes(status)
 }
+
+export type NativeChatQueueScope = { hostKey: 'local'; binding: NativeSessionBinding }
 
 export function nativeChatQueueScopeKey(scope: NativeChatQueueScope): string {
   return JSON.stringify([
@@ -90,15 +97,33 @@ export type NativeChatQueueItem = NativeChatQueueScope & {
   /** Main-owned proof for one failed source-video stage; never an external retry option. */
   easelRetry?: NativeChatEaselRetry
   errorCode?: string
+  /** The provider's own words when no code describes the failure, trimmed to one short line. */
+  errorDetail?: string
   cancellationSource?: 'operator' | 'workflow' | 'unknown'
-  quotaIdentity?: NativeQuotaIdentity
+  /** The person chose to send this now (Steer); an automatic-turn budget no longer holds it. */
+  operatorAdmitted?: true
+  /** Main-owned: typed by the person in this chat (not a private message or workflow request). */
+  operatorSent?: true
+  /**
+   * Delivered as part of another item's turn instead of a turn of its own: written into that
+   * running turn (`inject`), or sent along when that turn was stopped and resent (`resume`).
+   * `pending` is set before the provider call, so a lost acknowledgment is never resent.
+   */
+  merge?: { intoItemId: string; via: 'inject' | 'resume'; pending?: true }
+  /** Waits for this running item's current command to end, then goes into the same turn. */
+  steerWaitingFor?: string
+  /** Set just before Studio stops this item's turn to resend it with the waiting supplements. */
+  steerResume?: { itemIds: string[]; finished: string[]; running: string[] }
+  /** Text around this item when its stopped turn is resent: a reminder before, supplements after. */
+  resumeContext?: { itemIds: string[]; before: string; after: string }
+  /** Reminder for a message that stopped the reply in progress (manual "stop and send"). */
+  interruptNotice?: string
   recoveryResolution?: StudioExecutionResolution
 }
 
 export type NativeChatQueueSnapshot = NativeChatQueueScope & {
   items: NativeChatQueueItem[]
-  blockedReason?: 'external_working' | 'external_unknown' | 'folder_busy' | 'quota_exhausted'
-  quotaResetAt?: string
+  blockedReason?: 'external_working' | 'external_unknown' | 'folder_busy'
   /** Who is writing in this chat's working folder while it waits (`folder_busy`). */
   folderHolder?: {
     agent: string
@@ -112,6 +137,31 @@ export type NativeChatQueueSnapshot = NativeChatQueueScope & {
   }
   /** When the external state was observed, not proof of the last execution activity. */
   blockedSince?: string
+  /** Queued Agent-to-Agent requests and replies the wake budget or quota reserve is holding back. */
+  wakeHeldItemIds?: string[]
+}
+
+/**
+ * Never starts a turn: failure notices and system notifications ride along with the next turn.
+ * Why replies are not here (user report, 2026-11-17): a passive reply sat unread until the
+ * person happened to message the sender, so replies now wake the sender like requests do.
+ */
+export function isPassiveNativeChatInput(
+  item: Pick<NativeChatQueueItem, 'notificationOnly' | 'origin'>
+): boolean {
+  return (
+    !!item.notificationOnly ||
+    (item.origin?.kind === 'agent_direct' && item.origin.direction === 'notice')
+  )
+}
+
+/** A completed notification that never ran, including replies admitted before they woke. */
+export function isPassiveNativeChatNotice(item: NativeChatQueueItem): boolean {
+  return (
+    item.status === 'completed' &&
+    (isPassiveNativeChatInput(item) ||
+      (item.origin?.kind === 'agent_direct' && item.origin.direction === 'reply' && !item.turnId))
+  )
 }
 
 export function nativeChatQueueBlockingItem(
@@ -121,48 +171,12 @@ export function nativeChatQueueBlockingItem(
   return items.find(
     (item) =>
       ['dispatching', 'submitted', 'working', 'failed', 'unknown'].includes(item.status) &&
-      !(
-        (item.status === 'failed' || isQuotaInterruptedNativeChatItem(item)) &&
-        retried.has(item.id)
-      )
-  )
-}
-
-/** A quota-refused retry retains the original message's place; ordinary retries stay at the end. */
-export function nativeChatQuotaOrderedItems(
-  items: readonly NativeChatQueueItem[]
-): NativeChatQueueItem[] {
-  const position = new Map<string, number>()
-  const byId = new Map(items.map((item) => [item.id, item]))
-  for (const [index, item] of items.entries()) {
-    const parent = item.retryOfItemId ? byId.get(item.retryOfItemId) : undefined
-    position.set(
-      item.id,
-      parent && (isQuotaRefusedNativeChatItem(parent) || isQuotaInterruptedNativeChatItem(parent))
-        ? (position.get(parent.id) ?? index)
-        : index
-    )
-  }
-  return [...items].sort((left, right) => position.get(left.id)! - position.get(right.id)!)
-}
-
-export function nativeChatQuotaRecoverableItems(
-  items: readonly NativeChatQueueItem[]
-): NativeChatQueueItem[] {
-  const retried = new Set(items.map((item) => item.retryOfItemId))
-  return nativeChatQuotaOrderedItems(items).filter(
-    (item) =>
-      item.status === 'queued' ||
-      ((isQuotaRefusedNativeChatItem(item) || isQuotaInterruptedNativeChatItem(item)) &&
-        !retried.has(item.id))
-  )
-}
-
-export function isQuotaRefusedNativeChatItem(item: NativeChatQueueItem): boolean {
-  return (
-    item.status === 'failed' &&
-    item.errorCode === 'quota_exhausted' &&
-    item.failureKind === 'not_sent'
+      !(item.status === 'failed' && retried.has(item.id)) &&
+      // The provider already said the limit was reached; the next message simply tries again.
+      !(item.status === 'failed' && item.errorCode === 'quota_exhausted') &&
+      // The agent ran this turn and it ended with an error: the session is idle again and the
+      // next message is how anyone continues it. Holding the queue would also hold that follow-up.
+      !(item.status === 'failed' && nativeChatQueueFailureKind(item) === 'execution')
   )
 }
 
@@ -193,25 +207,19 @@ export function nativeChatQueueNeedsReview(item: NativeChatQueueItem | null): bo
   )
 }
 
-export const QUOTA_CONTINUATION_TEXT =
-  '继续刚才被额度中断的工作，保留已经完成的步骤，接着完成原任务。'
-
-export function isQuotaInterruptedNativeChatItem(item: NativeChatQueueItem): boolean {
-  return (
-    item.status === 'unknown' &&
-    item.errorCode === 'quota_exhausted' &&
-    !!item.quotaIdentity &&
-    !!item.turnId
-  )
-}
-
 export const NATIVE_HISTORY_RETRY_NOTICE = '如已处理请忽略。\n'
 export function nativeChatQueuePrompt(
-  item: Pick<NativeChatQueueItem, 'text' | 'historyRetried' | 'notificationContext'>
+  item: Pick<
+    NativeChatQueueItem,
+    'text' | 'historyRetried' | 'notificationContext' | 'resumeContext' | 'interruptNotice'
+  >
 ): string {
   return (
     (item.historyRetried ? NATIVE_HISTORY_RETRY_NOTICE : '') +
+    (item.interruptNotice ? `${item.interruptNotice}\n\n` : '') +
+    (item.resumeContext?.before ? `${item.resumeContext.before}\n\n` : '') +
     (item.notificationContext ? `${item.notificationContext.text}\n\n` : '') +
-    item.text
+    item.text +
+    (item.resumeContext?.after ? `\n\n${item.resumeContext.after}` : '')
   )
 }

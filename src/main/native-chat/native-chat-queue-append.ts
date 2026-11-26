@@ -16,8 +16,7 @@ export async function appendNativeQueueInput(
     !item ||
     nativeChatQueueScopeKey(item) !== nativeChatQueueScopeKey(scope) ||
     item.binding.managedAgentId !== scope.binding.managedAgentId ||
-    !['submitted', 'working'].includes(item.status) ||
-    !item.turnId
+    !['submitted', 'working'].includes(item.status)
   ) {
     return false
   }
@@ -25,5 +24,11 @@ export async function appendNativeQueueInput(
   if (!adapter?.appendInput) {
     return false
   }
-  return adapter.appendInput(item.binding, text, { expectedTurnId: item.turnId, clientRequestId })
+  // Why the attempt: Claude and Hermes learn their turn id only when the turn ends, so their
+  // running turn is identified by the queue attempt that started it.
+  return adapter.appendInput(item.binding, text, {
+    ...(item.turnId ? { expectedTurnId: item.turnId } : {}),
+    expectedAttemptId: item.id,
+    clientRequestId
+  })
 }

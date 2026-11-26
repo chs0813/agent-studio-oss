@@ -1,4 +1,6 @@
-import { ShieldQuestion } from 'lucide-react'
+import { ChevronRight, ShieldQuestion } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { translate } from '@/i18n/i18n'
 import { cn } from '@/lib/utils'
 import type { ChatApproval } from './native-chat-interactive-prompt'
 
@@ -6,52 +8,74 @@ export type NativeChatApprovalCardProps = {
   approval: ChatApproval
   /** Send the chosen option's literal string to the agent's PTY. */
   onChoose: (send: string) => void
+  /** `embedded` sits inside another surface (the pending-action notice): no outer frame. */
+  variant?: 'inline' | 'embedded'
 }
 
 /**
- * Native renderer for an agent tool-approval (PermissionRequest) as an
- * Allow/Deny card. Each button writes its option's literal `send` string back
- * to the agent (a number to allow; ESC to deny). The first option reads as the
- * affirmative action and gets the primary styling.
+ * Native renderer for an agent tool-approval (PermissionRequest). The request reads as one
+ * clamped line block; the raw tool input stays folded until asked for. The first option is
+ * the affirmative action and gets the primary styling; every label wraps instead of
+ * overflowing, so long provider labels never push buttons out of the card.
  */
 export function NativeChatApprovalCard({
   approval,
-  onChoose
+  onChoose,
+  variant = 'inline'
 }: NativeChatApprovalCardProps): React.JSX.Element {
-  return (
-    <div className="shrink-0 bg-background">
-      <div className="mx-auto w-full max-w-4xl px-3 pt-2 pb-1 sm:px-4">
-        <div className="flex w-full flex-col gap-2 rounded-lg border border-input bg-card px-4 py-3 shadow-xs">
-          <div className="flex items-start gap-2">
-            <ShieldQuestion className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
-            <div className="min-w-0">
-              <p className="text-sm font-semibold text-foreground">{approval.title}</p>
-              {approval.detail ? (
-                <p className="mt-0.5 break-words font-mono text-xs text-muted-foreground">
-                  {approval.detail}
-                </p>
-              ) : null}
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            {approval.options.map((opt, i) => (
-              <button
-                key={`${opt.label}-${i}`}
-                type="button"
-                onClick={() => onChoose(opt.send)}
-                className={cn(
-                  'rounded-md px-4 py-1.5 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  i === 0
-                    ? 'bg-primary text-primary-foreground hover:bg-primary/90'
-                    : 'border border-border bg-background text-foreground hover:bg-accent'
-                )}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
-        </div>
+  const embedded = variant === 'embedded'
+  const body = (
+    <div
+      className={cn(
+        'flex w-full min-w-0 flex-col gap-2.5',
+        !embedded && 'rounded-lg border border-border bg-card px-3.5 py-3 shadow-xs'
+      )}
+      data-approval-card={variant}
+    >
+      <div className="flex min-w-0 items-start gap-2">
+        <ShieldQuestion className="mt-0.5 size-4 shrink-0 text-agent-question-text" />
+        <p
+          className="line-clamp-3 min-w-0 break-all text-sm font-medium text-foreground"
+          title={approval.title}
+        >
+          {approval.title}
+        </p>
       </div>
+      {approval.detail ? (
+        <details className="group min-w-0 pl-6">
+          <summary className="flex cursor-pointer list-none items-center gap-1 text-xs text-muted-foreground select-none hover:text-foreground [&::-webkit-details-marker]:hidden">
+            <ChevronRight className="size-3 transition-transform group-open:rotate-90" />
+            {translate('agentStudio.nativeChat.approvalDetail', '查看完整请求')}
+          </summary>
+          <pre className="scrollbar-sleek mt-1.5 max-h-40 overflow-auto rounded-md bg-muted px-2.5 py-2 font-mono text-[11px] leading-relaxed whitespace-pre-wrap break-all text-muted-foreground">
+            {approval.detail}
+          </pre>
+        </details>
+      ) : null}
+      <div className={cn('flex min-w-0 flex-wrap gap-1.5', embedded ? 'pl-0' : 'pl-6')}>
+        {approval.options.map((opt, i) => (
+          <Button
+            key={`${opt.label}-${i}`}
+            type="button"
+            size="sm"
+            variant={i === 0 ? 'default' : 'outline'}
+            className={cn(
+              'h-auto min-h-8 max-w-full py-1.5 text-left leading-snug whitespace-normal',
+              embedded && 'w-full justify-start'
+            )}
+            onClick={() => onChoose(opt.send)}
+          >
+            {opt.label}
+          </Button>
+        ))}
+      </div>
+    </div>
+  )
+  return embedded ? (
+    body
+  ) : (
+    <div className="shrink-0 bg-background">
+      <div className="mx-auto w-full max-w-4xl px-3 pt-2 pb-1 sm:px-4">{body}</div>
     </div>
   )
 }

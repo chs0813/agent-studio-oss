@@ -5995,6 +5995,7 @@
             "toggleLabel": "Alternar nuevo estilo de tarjeta"
           },
           "nativeChat": {
+            "approvalDetail": "Ver solicitud completa",
             "title": "Chat UI",
             "description": "Previsualiza la interfaz de chat de escritorio para sesiones de terminal de agentes compatibles.",
             "copy": "Añade una vista de Chat UI a la que puedes cambiar desde paneles de terminal de agentes compatibles. Es experimental mientras ajustamos la fidelidad de las transcripciones, la transmisión y la paridad con el terminal.",
@@ -14707,6 +14708,12 @@
     }
   },
   "browser": {
+    "userControl": {
+      "agentActive": "El agente está usando esta página",
+      "takeOver": "Tomar el control",
+      "userHolds": "Tienes el control · el agente está en pausa",
+      "handBack": "Devolver"
+    },
     "loadFailure": {
       "connectionNotSecure": "La conexión no es segura",
       "cantReachHost": "No se puede acceder a {{value0}}",
@@ -14815,7 +14822,7 @@
       "modelUnsupported": "Esta sesión de Grok no permite cambiar de modelo. Inicie una nueva sesión.",
       "permissionReconnect": "Los permisos de herramientas cambiaron. Inicia una nueva sesión de Codex para actualizar la lista de herramientas. El mensaje no se envió.",
       "modelUnverified": "No se pudo verificar el modelo de esta sesión de Grok. El mensaje no se envió. Revise la sesión original.",
-      "steer": "Guiar",
+      "steer": "Detener y enviar",
       "steerHint": "Enviar ahora: detiene la respuesta actual y envía este mensaje a continuación",
       "more": "Más acciones",
       "imageOnly": "{{count}} imagen(es)",
@@ -14828,15 +14835,20 @@
         "checking": "Comprobando si se envió…",
         "failed": "No enviado",
         "maybeSent": "Puede que se haya enviado",
+        "interrupted": "Recibido · ejecución detenida",
         "reason": {
           "blockedByFailure": "espera al mensaje fallido de arriba",
+          "wakeReserve": "retenido por la reserva de cuota; se envía solo cuando baje el uso o se restablezca",
           "externalWorking": "espera a que termine la respuesta actual",
           "externalUnknown": "no se pudo confirmar la última respuesta antes del reinicio",
-          "executionFailed": "la ejecución falló",
+          "executionFailed": "tarea sin terminar",
+          "quotaStopped": "se alcanzó el límite de uso antes de terminar; pulsa Continuar cuando se restablezca",
           "compacting": "compactando primero la conversación larga, suele tardar uno o dos minutos",
           "notSent": "no llegó al agente",
           "folderBusy": "espera a otro agente que escribe en la misma carpeta"
         },
+        "followUp": "Continuar",
+        "followUpDraft": "La última ejecución se detuvo antes de terminar la tarea (un error o el límite de uso). Revisa lo que ya está hecho y cambiado, no empieces de nuevo y continúa desde donde se detuvo hasta completarla.",
         "resend": "Reenviar",
         "edit": "Editar",
         "delete": "Eliminar",
@@ -15605,7 +15617,8 @@
       "trySearch": "Pruebe con otro término de búsqueda.",
       "startSession": "Inicie una sesión de agente para verla aquí.",
       "readOnly": "Historial de solo lectura: vuelva a Sesiones de agentes para crear o abrir un agente gestionado.",
-      "roomSessionOpenedPrivate": "Esa sesión pertenece al grupo {{room}}; se abrió el chat privado en su lugar."
+      "roomSessionOpenedPrivate": "Esa sesión pertenece al grupo {{room}}; se abrió el chat privado en su lugar.",
+      "retiredSessionOpenedCurrent": "Esa sesión se renovó; se abrió la sesión actual de {{name}} en su lugar."
     },
     "webRuntime": {
       "nativeCreateError": "Crear un chat nativo requiere el adaptador de escritorio.",
@@ -16088,8 +16101,8 @@
       "agentDisabled": "Desactivado",
       "agentDisabledSend": "Este agente está desactivado. Actívelo en el directorio antes de enviar una tarea nueva.",
       "agentLifecycleHelp": "Desactivarlo detiene las tareas nuevas. El trabajo aceptado y el historial del chat se conservan.",
-      "nativeSettings": "Modelo y permisos",
-      "nativeSettingsHelp": "Abra el chat nativo de este agente en Studio para configurar su modelo y sus permisos.",
+      "openChat": "Abrir chat",
+      "advanced": "Avanzado",
       "newNode": "Nuevo nodo",
       "group": "Grupo",
       "department": "Departamento",
@@ -16259,7 +16272,10 @@
       "functionBusiness": "Desarrollo de negocio (propone oportunidades)",
       "functionEfficiency": "Eficiencia (asigna sistemas y modelos a los puestos)",
       "functionOperations": "Operaciones (recibe y atiende los fallos del sistema)",
-      "leadVacant": "Nadie ocupa todavía el puesto responsable. Asigne primero un agente.",
+      "leadVacant": "Este departamento aún no tiene responsable. Asigne primero el nivel Responsable a un miembro.",
+      "leadDisabled": "El responsable está desactivado. Actívelo en los detalles del agente o elija otro miembro como responsable.",
+      "leadDisabledNamed": "El responsable «{{name}}» está desactivado. Actívelo en los detalles del agente o elija otro miembro como responsable.",
+      "projectMissing": "La carpeta del proyecto ya no está añadida a Studio. Vuelva a añadirla y guarde.",
       "leadAmbiguous": "El puesto responsable tiene varios asientos y ningún responsable. Elija primero al responsable.",
       "roomTaken": "Este departamento ya tiene su propia Room.",
       "departmentTaken": "Esta Room ya pertenece a otro departamento."
@@ -16430,6 +16446,7 @@
       "terminal": "Terminal",
       "privateChat": "Chat privado",
       "quota": "{{location}} · Pausa por cuota",
+      "background": "{{location}} · Tarea en segundo plano",
       "folderQueue": "{{location}} · Esperando carpeta",
       "working": "Trabajando en {{location}}",
       "queued": "{{location}} · En cola",

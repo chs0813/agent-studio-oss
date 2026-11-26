@@ -29,6 +29,8 @@ export async function admitNativeChatSend(
     text: string
     clientRequestId?: string
     attachments?: NativeChatSendOptions['attachments']
+    /** Only the chat's own send box: the person typed this message here. */
+    operatorSent?: true
   },
   deps: {
     adapters: ReadonlyMap<string, NativeSessionAdapter>
@@ -71,10 +73,14 @@ export async function admitNativeChatSend(
     const attachments = await validateNativeSessionAttachments(request.attachments)
     const item = deps.enqueue({
       hostKey: 'local',
-      binding,
+      binding:
+        binding.workspaceId || !managed?.workspaceId
+          ? binding
+          : { ...binding, workspaceId: managed.workspaceId },
       text: request.text,
       attachments,
-      idempotencyKey: request.clientRequestId ?? randomUUID()
+      idempotencyKey: request.clientRequestId ?? randomUUID(),
+      ...(request.operatorSent ? { operatorSent: true as const } : {})
     })
     span.setAttribute('queue_ref', studioDiagnosticRef(item.id))
     span.setAttribute('outcome', 'queued')

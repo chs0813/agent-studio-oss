@@ -5,6 +5,8 @@ import type { NativeChatMessage } from '../../shared/native-chat-types'
 import type { NativeSessionSendOptions } from '../../shared/native-session-adapter-types'
 import type { NativeSessionToolSet } from '../../shared/native-session-tool-types'
 import { acpPromptRefusalReason } from './acp-prompt-refusal'
+import { acpModelUnavailableFailure } from './acp-model-unavailable'
+import { acpErrorReplyFailure } from './acp-error-reply'
 import { compileAcpPromptBlocks } from './native-session-attachment-codec'
 import { RoomMcpHttpEndpoint } from './room-mcp-http-endpoint'
 import { StandardAcpTransport } from './standard-acp-transport'
@@ -127,17 +129,32 @@ export class StandardAcpBridge extends StandardAcpTransport {
     this.mcpServers = [...acpAdditionalMcpServers(this.additionalMcp, this.mcpInitialize), spec]
   }
 
-  /** The model and effort a binding names, then the unattended mode a tool session needs. */
+  /**
+   * The model, thinking level and mode last set on this session, else the ones the binding names
+   * and the unattended mode a tool session needs. Why: the ACP server forgets them when its
+   * process restarts, so Antigravity came back on its defaults (Turbo off) after every restart.
+   * Every Studio change goes through setSessionControl, so the remembered value is the latest.
+   */
   async applySelection(
     beforeMutation?: () => void,
     selection: { model?: string | null; effort?: string | null } = this.boundBinding
   ): Promise<void> {
-    for (const [id, value] of [
-      ['model', selection.model],
-      ['thought_level', selection.effort],
-      ['acpMode', this.tools ? this.profile.toolSessionMode : undefined]
+    const remembered = this.boundBinding.sessionId
+      ? this.options.selections?.read(this.profile.agent, this.boundBinding.sessionId)
+      : undefined
+    const effortId = this.controls
+      .read()
+      .options.find((option) => option.category === 'thought_level')?.id
+    for (const [id, saved, named] of [
+      ['model', remembered?.model, selection.model],
+      [effortId ?? 'thought_level', remembered?.effort, selection.effort],
+      [
+        this.profile.autoApproveMode?.modeOptionId ?? 'acpMode',
+        remembered?.mode,
+        this.tools ? this.profile.toolSessionMode : undefined
+      ]
     ] as const) {
-      const desired = value?.trim()
+      const desired = (saved || named)?.trim()
       const option = this.controls.read().options.find((entry) => entry.id === id)
       if (
         !desired ||
@@ -147,7 +164,12 @@ export class StandardAcpBridge extends StandardAcpTransport {
         continue
       }
       beforeMutation?.()
-      await this.controls.set(id, desired)
+      // A remembered value the server no longer offers must not block the turn.
+      await this.controls.set(id, desired).catch((error: unknown) => {
+        if (!saved) {
+          throw error
+        }
+      })
     }
   }
 
@@ -180,6 +202,15 @@ export class StandardAcpBridge extends StandardAcpTransport {
         this.events.finishPrompt(active, refusal, true)
         throw new AcpRequestError(refusal)
       }
+      const errorReply =
+        stop.data.stopReason === 'cancelled'
+          ? null
+          : acpErrorReplyFailure(active.assistantText, this.profile.label)
+      if (errorReply && !active.aborted) {
+        // The process may keep using the credential that failed; the next send starts a new one.
+        this.quarantined = true
+        throw errorReply
+      }
       if (stop.data.stopReason === 'cancelled') {
         this.quarantined = true
         active.aborted = true
@@ -193,12 +224,37 @@ export class StandardAcpBridge extends StandardAcpTransport {
         await this.close()
         return { turnId: active.turnId, aborted: true }
       }
-      this.events.finishPrompt(active, error instanceof Error ? error.message : String(error))
-      throw error
+      // A process that lost the session's model fails every later turn; the next send reopens it.
+      const failure = acpModelUnavailableFailure(error, this.profile.label)
+      if (failure) {
+        this.quarantined = true
+      }
+      const reported = failure ?? error
+      this.events.finishPrompt(
+        active,
+        reported instanceof Error ? reported.message : String(reported)
+      )
+      throw reported
     } finally {
       this.controls.approvals.cancel()
       this.busy = false
     }
+  }
+
+  /** Writes into the running turn with the system's own steer command; see `steerCommand`. */
+  async appendInput(
+    text: string,
+    input: { expectedTurnId?: string; expectedAttemptId?: string }
+  ): Promise<boolean> {
+    if (!this.profile.steerCommand) {
+      return false
+    }
+    return this.slashSteer.steer(text, input, {
+      active: this.events.getActivePrompt(),
+      live: this.busy && !this.quarantined && !!this.runtimeSessionId,
+      request: (prompt) =>
+        this.connection.request('session/prompt', { sessionId: this.runtimeSessionId, prompt })
+    })
   }
 
   async abort(): Promise<void> {

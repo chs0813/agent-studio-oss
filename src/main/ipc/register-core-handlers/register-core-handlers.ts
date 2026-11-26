@@ -1,4 +1,5 @@
 import { registerStudioRoomHandlers } from './register-studio-room-handlers'
+import { configureProjectFolderPeers } from '../../native-chat/native-chat-folder-coordinators'
 import * as studioSubscriptions from '../studio-subscriptions'
 import { registerStudioKnowledgeHandlers } from '../studio-knowledge'
 import * as ops from '../../startup/studio-orchestration-owner'
@@ -43,6 +44,7 @@ import { registerConversationArchiveHandlers } from '../conversation-archive'
 import { ConversationArchiveStore } from '../../conversation-archive/conversation-archive-store'
 import { nativeSessionAdapters } from '../native-chat-session-adapters'
 import { registerWorkBuddyAccountHandlers } from '../workbuddy-account'
+import { registerFeishuSupportHandlers } from '../feishu-support'
 import { registerAntigravityAcpHandlers } from '../antigravity-acp'
 import { WorkBuddyAcpSessionAdapter } from '../../native-session/workbuddy-acp'
 import { registerSessionRuntimeHandlers } from '../session-runtime'
@@ -257,7 +259,9 @@ export function registerCoreHandlers(
     new ConversationArchiveStore(join(app.getPath('userData'), 'conversation-archive.json'))
   )
   const nativeChatQueue = registerNativeChatHandlers(store)
+  configureProjectFolderPeers(() => store.getManagedAgentDirectory())
   // A WorkBuddy CLI keeps the login it launched with; a sign-in change relaunches idle ones.
+  registerFeishuSupportHandlers()
   registerWorkBuddyAccountHandlers(() => {
     const workbuddy = nativeSessionAdapters.get('workbuddy')
     if (workbuddy instanceof WorkBuddyAcpSessionAdapter) {
@@ -281,11 +285,7 @@ export function registerCoreHandlers(
   registerStudioRoomHandlers(store, lifecycleOptions.roomV2, runtime, { claudeUsage, automations })
   registerStudioKnowledgeHandlers(() => ops.readStudioOrchestrationOwner()?.currentRoomV2() ?? null)
   registerStudioToolsHandlers(store)
-  const studioPending = registerStudioPendingActionHandlers(
-    store,
-    lifecycleOptions.roomV2 ?? null,
-    nativeChatQueue
-  )
+  const studioPending = registerStudioPendingActionHandlers(store, lifecycleOptions.roomV2 ?? null)
   registerStudioAgentActivityHandlers(store, lifecycleOptions.roomV2 ?? null, nativeChatQueue)
   studioSubscriptions.registerStudioSubscriptionHandlers({
     sources: { claude: claudeAccounts, codex: codexAccounts, rateLimits },
@@ -297,8 +297,7 @@ export function registerCoreHandlers(
       // Why: rotation only trusts a reading under quotaSnapshotMaxAgeSeconds old, and the signed-out
       // accounts were refreshed only when someone opened the accounts page. Without this they never
       // had a fresh reading, so every rotation ended in "no verified replacement account".
-      refreshInactiveClaudeUsage: () => rateLimits.fetchInactiveClaudeAccountsOnOpen(),
-      queue: nativeChatQueue
+      refreshInactiveClaudeUsage: () => rateLimits.fetchInactiveClaudeAccountsOnOpen()
     }
   })
   registerStudioDashboardHandlers({

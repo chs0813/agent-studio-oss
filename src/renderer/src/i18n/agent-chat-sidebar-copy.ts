@@ -2,15 +2,12 @@ import { i18n, translate } from './i18n'
 
 const COPY = {
   en: {
-    heading: 'Agent',
-    work: 'Work',
+    work: 'Progress',
+    subagents: 'Sub-agents',
+    setup: 'Setup',
     tickets: 'Tickets',
-    details: 'Details',
     files: 'Files',
-    position: 'Position',
-    noPosition: 'Not placed in the organization.',
-    lead: 'Lead',
-    reportsTo: 'Reports to',
+    artifacts: 'Recorded outputs',
     system: 'Agent system',
     name: 'Name',
     startupDirectory: 'Working folder',
@@ -45,19 +42,24 @@ const COPY = {
     changes: 'Changes',
     noChanges: 'No files changed in this conversation yet.',
     browser: 'Browser',
-    noBrowser: 'No browser tabs open in this workspace.',
-    showBrowser: 'Show'
+    noBrowser: 'This conversation has not opened a browser page yet.',
+    shownInSidePanel: 'This page is open in the chat side panel.',
+    overview: 'Overview',
+    overviewEmpty: 'No plan, changes, sub-agents or browser pages in this conversation yet.',
+    moveToWorkspace: 'Move to workspace',
+    expandPanel: 'Expand side panel',
+    restorePanel: 'Restore side panel size',
+    closePanel: 'Close side panel',
+    changedCount: '{{count}} changed',
+    runningCount: '{{count}} running'
   },
   zh: {
-    heading: '智能体',
-    work: '工作',
+    work: '进度',
+    subagents: '子代理',
+    setup: '配置',
     tickets: '工单',
-    details: '详情',
     files: '文件',
-    position: '岗位',
-    noPosition: '还没有放进组织架构。',
-    lead: '主执行',
-    reportsTo: '汇报给',
+    artifacts: '产出文件',
     system: '智能体系统',
     name: '名称',
     startupDirectory: '工作文件夹',
@@ -91,8 +93,16 @@ const COPY = {
     changes: '改动',
     noChanges: '这个会话还没有改动文件。',
     browser: '浏览器',
-    noBrowser: '这个工作区没有打开的浏览器标签。',
-    showBrowser: '查看'
+    noBrowser: '这个会话还没有打开浏览器页面。',
+    shownInSidePanel: '这个页面正在会话侧面板中显示。',
+    overview: '概览',
+    overviewEmpty: '这个对话还没有计划、改动、子代理或浏览器页面。',
+    moveToWorkspace: '移到工作区',
+    expandPanel: '展开侧面板',
+    restorePanel: '还原侧面板大小',
+    closePanel: '关闭侧面板',
+    changedCount: '{{count}} 个文件',
+    runningCount: '{{count}} 个运行中'
   }
 } as const
 

@@ -3,7 +3,6 @@ import type { StudioOperationStore } from '../studio-ops/studio-operation-source
 import { app, ipcMain, type WebContents } from 'electron'
 import type { Store } from '../persistence'
 import type { RoomV2Runtime } from '../room-v2/room-v2-runtime'
-import type { NativeChatMessageQueue } from '../native-chat/native-chat-message-queue'
 import { agentHookServer } from '../agent-hooks/server'
 import { nativeApprovalInbox, nativeSessionAdapters } from './native-chat-session-adapters'
 import { isTrustedBrowserRenderer, requireTrustedBrowserRenderer } from './browser-renderer-trust'
@@ -14,15 +13,13 @@ import { createPendingActionNotifications } from './studio-pending-action-notifi
 export function registerStudioPendingActionHandlers(
   store: Pick<Store, 'getSettings' | 'getManagedAgentInstances' | 'onSettingsChanged'> &
     StudioOperationStore,
-  rooms: RoomV2Runtime | null,
-  queue: Pick<NativeChatMessageQueue, 'listQuotaRecoveryCandidates' | 'subscribeAll'>
+  rooms: RoomV2Runtime | null
 ): StudioPendingActions {
   const service = new StudioPendingActions(
     studioPendingActionSources({
       store,
       rooms,
       readRooms: () => readStudioOrchestrationOwner()?.currentRoomV2() ?? null,
-      queue,
       nativeInbox: nativeApprovalInbox,
       hooks: agentHookServer,
       onNativeEvent: (listener) => nativeSessionAdapters.onEvent(listener)

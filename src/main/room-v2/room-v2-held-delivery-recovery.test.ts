@@ -46,7 +46,7 @@ it('closes messages older than 24 hours and publishes the original IDs once in t
 it('only asks the release owner after 30 busy minutes and never equates exited with released', async () => {
   let time = new Date(NOW)
   const settle = vi.fn(async () => ({ released: false, executionState: 'exited' as const }))
-  const f = fixture(() => time, undefined, false, settle)
+  const f = fixture(() => time, false, settle)
   vi.mocked(f.adapter.send).mockResolvedValueOnce({ turnId: 'turn-a' })
   await f.service.deliver(f.event)
   const original = f.kernel.getWakeReceipt(wakeRequest(f.event).wakeId)
@@ -68,7 +68,7 @@ it.each(['live', 'unverifiable', 'exited'] as const)(
   async (state) => {
     let time = new Date(NOW)
     const settle = vi.fn(async () => ({ released: false, executionState: state }))
-    const f = fixture(() => time, undefined, false, settle)
+    const f = fixture(() => time, false, settle)
     vi.mocked(f.adapter.send).mockResolvedValueOnce({ turnId: 'turn-a' })
     await f.service.deliver(f.event)
     const next = nextMessage(f)
@@ -138,7 +138,7 @@ it('keeps an already-cancelled native execution busy until the original owner pr
   let time = new Date(NOW)
   let state: 'live' | 'exited' = 'live'
   const settle = vi.fn(async () => ({ released: state === 'exited', executionState: state }))
-  const f = fixture(() => time, undefined, false, settle)
+  const f = fixture(() => time, false, settle)
   vi.mocked(f.adapter.send).mockResolvedValueOnce({ turnId: 'turn-a' })
   await f.service.deliver(f.event)
   const original = f.kernel.getWakeReceipt(wakeRequest(f.event).wakeId)!
@@ -167,7 +167,7 @@ it('keeps an already-cancelled native execution busy until the original owner pr
 it('closes while an owner inspection is pending without resending or touching a closed repository', async () => {
   let time = new Date(NOW)
   const settle = vi.fn(() => new Promise<{ released: boolean; executionState: 'exited' }>(() => {}))
-  const f = fixture(() => time, undefined, false, settle)
+  const f = fixture(() => time, false, settle)
   vi.mocked(f.adapter.send).mockResolvedValueOnce({ turnId: 'turn-a' })
   await f.service.deliver(f.event)
   await f.service.deliver(nextMessage(f))

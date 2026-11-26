@@ -3,7 +3,7 @@ import { collectBrowserPageIds } from './browser-guest-paint-retention'
 
 describe('collectBrowserPageIds identity', () => {
   it('returns one shared reference for every empty input', () => {
-    // useWorktreeBrowserPageIds runs this on every store write, and a worktree with
+    // callers run this on every store write, and a worktree with
     // no browser tabs is the common case; a fresh [] there is pure allocation.
     const fromUndefined = collectBrowserPageIds(undefined)
 

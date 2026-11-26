@@ -1,4 +1,5 @@
 import { nativeChatQueueFinalId } from './native-chat-queue-receipt-selection'
+import { observeNativeChatFolderWrites } from './native-chat-folder-writes'
 import { normalizeNativeChatQueueScope } from './native-chat-message-queue-identity'
 import {
   nativeQueueArtifactPatch,
@@ -15,6 +16,7 @@ import type {
 import type { NativeChatMessageQueueStore } from './native-chat-message-queue-store'
 import { nativeChatQueueScopeKey } from './native-chat-message-queue-store'
 import { nativeChatProgressPatch } from './native-chat-progress-observation'
+import { isActiveNativeChatQueueStatus } from '../../shared/native-chat-message-queue'
 
 export function observeNativeChatQueueStatus(
   item: NativeChatQueueItem,
@@ -59,7 +61,7 @@ export function recordNativeChatQueueProviderError(
 ): void {
   const active = store
     .list(nativeChatQueueScopeKey(scope))
-    .find((item) => ['dispatching', 'submitted', 'working'].includes(item.status))
+    .find((item) => isActiveNativeChatQueueStatus(item.status))
   if (active) {
     store.put({
       ...active,
@@ -111,6 +113,7 @@ export function recordNativeChatQueueStatus(
     store: NativeChatMessageQueueStore
     now: () => Date
     onChange: (scope: NativeChatQueueScope) => void
+    turnActivity?: { submitted(scopeKey: string): void }
   },
   item: NativeChatQueueItem,
   status: NativeChatQueueItem['status']
@@ -118,6 +121,9 @@ export function recordNativeChatQueueStatus(
   const updated = observeNativeChatQueueStatus(item, status, dependencies.now().toISOString())
   dependencies.store.put(updated)
   dependencies.onChange(updated)
+  if (status === 'submitted') {
+    dependencies.turnActivity?.submitted(nativeChatQueueScopeKey(updated))
+  }
   return updated
 }
 
@@ -144,13 +150,14 @@ export function nativeChatQueueLifecyclePatch(
     return {}
   }
   if (event.quotaExhausted && event.lifecycle.state !== 'working') {
+    // The provider's own limit error is the notice: the turn ends as a plain failure and the
+    // queue keeps going; nothing is held back waiting for the quota to come back.
     return {
-      status: event.quotaExecutionNotStarted ? 'failed' : 'unknown',
+      status: 'failed',
       errorCode: 'quota_exhausted',
       turnId: event.lifecycle.turnId,
       awaitingApproval: false,
-      ...(event.quotaExecutionNotStarted ? { failureKind: 'not_sent' as const } : {}),
-      ...(event.quotaIdentity ? { quotaIdentity: event.quotaIdentity } : {})
+      failureKind: event.quotaExecutionNotStarted ? ('not_sent' as const) : ('execution' as const)
     }
   }
   const failed = event.terminalFailure && event.lifecycle.state !== 'working'
@@ -177,8 +184,12 @@ export function acceptNativeChatQueueEvent(
     earlyLifecycles: Map<string, Map<string, NativeSessionEvent>>
     acceptExternalLifecycle: (scope: NativeChatQueueScope, event: NativeSessionEvent) => void
     requestDrain: (scopeKey: string) => void
+    turnActivity?: { event(event: NativeSessionEvent): void }
   }
 ): void {
+  // Auto steer acts in a later microtask, after this event has settled the queue items.
+  deps.turnActivity?.event(event)
+  observeNativeChatFolderWrites(event)
   const scope = normalizeNativeChatQueueScope({ hostKey: 'local', binding: event.binding })
   if (event.error && !event.lifecycle) {
     recordNativeChatQueueProviderError(deps.store, scope, deps.now().toISOString())
@@ -188,26 +199,7 @@ export function acceptNativeChatQueueEvent(
   const scopeKey = nativeChatQueueScopeKey(scope)
   const original = deps.store
     .list(scopeKey)
-    .find((item) => ['dispatching', 'submitted', 'working'].includes(item.status))
-  const external = deps.store.getScopeState(scopeKey)
-  const expectedTurn = original?.turnId ?? external?.turnId
-  if (
-    event.quotaExhausted &&
-    event.quotaIdentity?.provider === event.binding.agent &&
-    event.lifecycle &&
-    event.lifecycle.state !== 'working' &&
-    (!expectedTurn || expectedTurn === event.lifecycle.turnId)
-  ) {
-    const at = deps.now().toISOString()
-    if (!external) {
-      deps.store.putScopeState(scope, 'unknown', at, event.lifecycle.turnId)
-    }
-    deps.store.putQuotaHold(scopeKey, {
-      identity: event.quotaIdentity,
-      observedAt: at,
-      ...(event.quotaResetAt ? { resetAt: event.quotaResetAt } : {})
-    })
-  }
+    .find((item) => isActiveNativeChatQueueStatus(item.status))
   const active = observeNativeChatQueueEvent(original, event, deps.now().toISOString())
   const persistObservation = () => {
     if (active && active !== original) {

@@ -13,8 +13,6 @@ type Handler = (event: unknown, args?: unknown) => unknown
 const MUTATING_CHANNELS = [
   'roomV2:findSessionLocation',
   'roomV2:reviewRecovery',
-  'roomV2:previewQuotaRecovery',
-  'roomV2:resumeQuotaDelivery',
   'roomV2:recoverReply',
   'roomV2:abandonDelivery',
   'roomV2:createRoom',
@@ -87,6 +85,7 @@ describe('Room mutation trust boundary', () => {
   })
 
   it('lets a trusted top frame past the guard', () => {
+    setTrustedBrowserRendererWebContentsId(7)
     for (const channel of MUTATING_CHANNELS) {
       expect(() => handlers.get(channel)?.(roomEvent(), {}), channel).not.toThrow(
         'ipc_untrusted_renderer'

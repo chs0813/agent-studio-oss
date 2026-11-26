@@ -33,6 +33,7 @@ import {
 import { executeStudioPermission, type StudioToolEntitlement } from './studio-permission-execution'
 import { StudioPermissionIdSchema } from '../../shared/studio-role-permissions'
 import { studioToolProjectResolver } from './studio-tool-project'
+import * as feishu from '../feishu-support/feishu-support-tool'
 import {
   captureStudioPermissions,
   studioPermissionCanAdvertise,
@@ -52,6 +53,7 @@ type Dependencies = {
   messaging: StudioAgentMessaging
   approvals: StudioApprovalQueue
   projectForBinding?: (binding: NativeSessionBinding) => string | null
+  feishu?: feishu.FeishuSupportSessionTools
 }
 
 /**
@@ -81,13 +83,14 @@ export class StudioAgentSessionTools {
     const projectId = this.deps.projectForBinding?.(binding) ?? null
     const frozen = captureStudioPermissions(snapshot, agentId)
     const policyKey = studioPermissionPolicyKey(frozen)
-    const key = JSON.stringify([agentId, binding.agent, projectId])
+    const hasBot = !!this.deps.feishu?.hasBot(agentId)
+    const key = JSON.stringify([agentId, binding.agent, projectId, hasBot])
     const cached = this.toolSets.get(key)
     let tools = cached?.policyKey === policyKey ? cached.tools : undefined
     if (!tools) {
       tools = {
         signal: this.lifetime.signal,
-        namespaceKey: `studio-agent-session:${binding.agent}:${agentId}:${projectId ?? 'unscoped'}:${policyKey}`,
+        namespaceKey: `studio-agent-session:${binding.agent}:${agentId}:${projectId ?? 'unscoped'}:${policyKey}${hasBot ? ':feishu' : ''}`,
         definitions: [
           ...roomOrganizationTools.filter((tool) => tool.name !== 'studio_resolve_role'),
           // Reuse the Room definitions, including the single HireSubmissionSchema and exception guidance.
@@ -98,7 +101,8 @@ export class StudioAgentSessionTools {
           ...(this.deps.memberTasks && this.deps.roomParticipant ? sessionTicketTaskTools : []),
           ...studioMessagingTools,
           ...studioApprovalTools,
-          ...knowledge.studioKnowledgeTools
+          ...knowledge.studioKnowledgeTools,
+          ...(hasBot ? feishu.feishuSupportTools : [])
         ].filter((tool) => {
           const id = StudioPermissionIdSchema.parse(tool.name)
           return studioPermissionCanAdvertise(frozen, agentId, projectId, id)
@@ -230,7 +234,8 @@ export class StudioAgentSessionTools {
       }
       const approval =
         this.deps.approvals.execute(tool, args, { agentId, roomId: this.homeRoomId(agentId) }) ??
-        (await knowledge.executeStudioKnowledgeTool(tool, args))
+        (await knowledge.executeStudioKnowledgeTool(tool, args)) ??
+        (await feishu.executeFeishuSupportTool(this.deps.feishu, agentId, tool, args))
       if (approval) {
         return approval
       }

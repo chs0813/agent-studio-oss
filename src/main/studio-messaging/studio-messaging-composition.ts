@@ -17,6 +17,7 @@ import { watchLegacyDirectRooms } from './studio-direct-room-retirement'
 import type { ManagedAgentInstance } from '../../shared/managed-agent-types'
 import type { StudioOrganizationReader } from '../../shared/studio-organization-read'
 import { bindStudioSessionTools } from '../native-session/studio-session-tool-binding'
+import { feishuSupportSessionTools } from '../feishu-support/feishu-support-registry'
 import { mentionRouterFor } from '../room-v2/room-v2-mention-grant-requests'
 import { RoomV2ProductService } from '../room-v2/room-v2-product-service'
 import type { RoomV2Runtime } from '../room-v2/room-v2-runtime'
@@ -44,6 +45,7 @@ export function composeStudioMessaging(
     store: StudioDirectMessageStore
     host: StudioDirectMessageHost
     limit: () => number
+    exemptFromLimit?: (fromAgentId: string, toAgentId: string) => boolean
     queue?: NativeChatMessageQueue
   },
   parameters: () => StudioRuntimeParameters | undefined = () => undefined,
@@ -114,6 +116,7 @@ export function composeStudioMessaging(
             sessionTools.homeRoomId(id)
           ),
         subscribeTick: (listener) => runtime.automationTicks.subscribeTick(listener),
+        subscribeSessionEvents: (listener) => direct.host.subscribeSessionEvents(listener),
         subscribeApprovals: (listener) => runtime.repository.subscribeRoomEvents(null, listener)
       })
     : undefined
@@ -162,7 +165,8 @@ export function composeStudioMessaging(
     tickets: () => tickets,
     messaging,
     approvals,
-    projectForBinding
+    projectForBinding,
+    feishu: feishuSupportSessionTools
   })
   reports = composeDiscussionReports({
     repository: runtime.repository,

@@ -21,6 +21,7 @@ import {
   getAccountsGrokSearchEntries,
   getAccountsWorkBuddySearchEntries,
   getAccountsAntigravitySearchEntries,
+  getAccountsFeishuSupportSearchEntries,
   getAccountsLocationSearchEntries,
   getAccountsMiniMaxSearchEntries,
   getAccountsOpencodeSearchEntries,
@@ -40,6 +41,7 @@ import { Separator } from '../ui/separator'
 import { GrokAccountsSection } from './GrokAccountsSection'
 import { WorkBuddyAccountSection } from './WorkBuddyAccountSection'
 import { AntigravityAccountSection } from './AntigravityAccountSection'
+import { FeishuSupportSection } from './FeishuSupportSection'
 import type {
   AccountsPaneProps,
   AccountsPaneSectionModel,
@@ -389,6 +391,9 @@ export function AccountsPane({
     ) : null,
     matchesSettingsSearch(searchQuery, getAccountsAntigravitySearchEntries()) ? (
       <AntigravityAccountSection key="antigravity" />
+    ) : null,
+    matchesSettingsSearch(searchQuery, getAccountsFeishuSupportSearchEntries()) ? (
+      <FeishuSupportSection key="feishu-support" />
     ) : null
   ].filter(Boolean)
 

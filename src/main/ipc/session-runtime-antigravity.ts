@@ -8,7 +8,8 @@ import { listAntigravityCliSessions } from './antigravity-cli-sessions'
 const metaSchema = z.object({ cwd: z.string().optional() })
 
 /**
- * Sessions of Google's Antigravity ACP server, from its own conversation store, followed by the
+ * Sessions of the Antigravity ACP runtime (`agy acp` or the downloaded server), from its
+ * conversation store, followed by the
  * conversations made in Antigravity's own app or `agy` CLI. That store cannot be loaded by the
  * server, so those rows are read-only history (`transport: 'cli'`).
  */
@@ -39,14 +40,13 @@ async function listAcpSessions(
   }
   const sessions = await Promise.all(
     names
-      .filter((name) => name.endsWith('.meta'))
+      .filter((name) => name.endsWith('.db'))
       .map(async (name): Promise<RuntimeSessionItem | null> => {
-        const sessionId = name.slice(0, -'.meta'.length)
+        const sessionId = name.slice(0, -'.db'.length)
         try {
-          const [raw, db] = await Promise.all([
-            readFile(join(root, name), 'utf8'),
-            stat(join(root, `${sessionId}.db`))
-          ])
+          const db = await stat(join(root, name))
+          // `agy acp` writes no .meta beside a conversation; the server does.
+          const raw = await readFile(join(root, `${sessionId}.meta`), 'utf8').catch(() => '{}')
           const meta = metaSchema.safeParse(JSON.parse(raw))
           return {
             session_id: sessionId,

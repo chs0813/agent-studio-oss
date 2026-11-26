@@ -1,29 +1,10 @@
 import { useAppStore } from '@/store'
-import { Button } from '@/components/ui/button'
 import { agentChatSidebarCopy as copy } from '@/i18n/agent-chat-sidebar-copy'
 import { joinPath } from '@/lib/path'
 import { openDetectedFilePath } from '@/components/terminal-pane/terminal-file-open-routing'
 import { resolveNativeChatFileLinkContext } from '../native-chat/native-chat-file-link'
 import type { TerminalTab } from '../../../../shared/terminal-tab-types'
 import type { AgentChatChange } from '../../../../shared/agent-chat-changes'
-import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../shared/constants'
-import { TOGGLE_FLOATING_TERMINAL_EVENT } from '@/lib/floating-terminal'
-import { isFloatingWorkspacePanelVisible } from '@/lib/floating-workspace-terminal-actions'
-
-const EMPTY_BROWSERS: never[] = []
-
-async function revealFloatingPanel(): Promise<void> {
-  const state = useAppStore.getState()
-  // Same as other explicit navigation into the panel: the click enables and reveals it.
-  if (state.settings?.floatingTerminalEnabled !== true) {
-    await state.updateSettings({ floatingTerminalEnabled: true })
-  }
-  requestAnimationFrame(() => {
-    if (!isFloatingWorkspacePanelVisible()) {
-      window.dispatchEvent(new CustomEvent(TOGGLE_FLOATING_TERMINAL_EVENT))
-    }
-  })
-}
 
 function isAbsolutePath(path: string): boolean {
   return path.startsWith('/') || /^[A-Za-z]:[\\/]/u.test(path)
@@ -31,20 +12,6 @@ function isAbsolutePath(path: string): boolean {
 
 function fileName(path: string): string {
   return path.split(/[\\/]/u).at(-1) || path
-}
-
-/** Leave the chat surface for the chat's own workspace, where editor and browser panes live. */
-function revealWorkspace(tab: TerminalTab): void {
-  const state = useAppStore.getState()
-  if (tab.worktreeId === FLOATING_TERMINAL_WORKTREE_ID) {
-    // A chat outside every workspace keeps its pages in the floating panel.
-    void revealFloatingPanel()
-    return
-  }
-  if (state.activeWorktreeId !== tab.worktreeId) {
-    state.setActiveWorktree(tab.worktreeId)
-  }
-  state.openWorkspaceView()
 }
 
 /**
@@ -147,54 +114,6 @@ export function AgentChatChanges({ tab }: { tab: TerminalTab }): React.JSX.Eleme
             </li>
           ))}
         </ul>
-      )}
-    </section>
-  )
-}
-
-/** Built-in browser tabs of the chat's workspace: the pages this Agent drives. */
-export function AgentChatBrowser({ tab }: { tab: TerminalTab }): React.JSX.Element {
-  const browsers = useAppStore(
-    (state) => state.browserTabsByWorktree[tab.worktreeId] ?? EMPTY_BROWSERS
-  )
-  const setActiveBrowserTab = useAppStore((state) => state.setActiveBrowserTab)
-  return (
-    <section className="space-y-2" data-agent-chat-browser>
-      <h3 className="text-xs font-medium text-muted-foreground">{copy('browser')}</h3>
-      {browsers.length === 0 ? (
-        <p className="text-muted-foreground">{copy('noBrowser')}</p>
-      ) : (
-        browsers.map((browser) => (
-          <div
-            key={browser.id}
-            className="flex items-center gap-2 rounded-md border border-border px-3 py-2"
-          >
-            <span
-              aria-hidden
-              className={`size-2 shrink-0 rounded-full ${
-                browser.loading ? 'animate-pulse bg-foreground' : 'bg-muted-foreground'
-              }`}
-            />
-            <div className="min-w-0 flex-1">
-              <p className="truncate" title={browser.title}>
-                {browser.title || browser.label || browser.url}
-              </p>
-              <p className="truncate text-xs text-muted-foreground" title={browser.url}>
-                {browser.url}
-              </p>
-            </div>
-            <Button
-              size="sm"
-              variant="ghost"
-              onClick={() => {
-                revealWorkspace(tab)
-                setActiveBrowserTab(browser.id)
-              }}
-            >
-              {copy('showBrowser')}
-            </Button>
-          </div>
-        ))
       )}
     </section>
   )

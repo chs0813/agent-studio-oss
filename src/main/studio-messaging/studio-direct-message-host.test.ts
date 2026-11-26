@@ -138,3 +138,13 @@ it('cancels only a never-sent failed request so the recipient queue is not block
   f.host.release(item({ status: 'working', failureKind: 'not_sent' }))
   expect(f.queue.cancelQueued).toHaveBeenCalledTimes(1)
 })
+
+it('sends a reply addressed to a session the Agent renewed away from into its current session', async () => {
+  const f = fixture()
+  f.change({ retiredProviderSessionIds: ['original-private'] })
+  const current = { ...binding, sessionId: 'primary' }
+  const privateBinding = vi.spyOn(f.host, 'privateBinding').mockResolvedValue(current)
+  await f.host.send(binding, 'reply', 'dm-1:reply', { ...origin, direction: 'reply' })
+  expect(privateBinding).toHaveBeenCalledWith('target')
+  expect(f.queue.enqueueManagedRequest.mock.calls[0][0]).toMatchObject({ binding: current })
+})

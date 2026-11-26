@@ -69,10 +69,6 @@ const AGENT_RUNTIME_SEARCH_ENTRY_ID = 'agent-runtime'
 
 const getAllAgentsPaneSearchEntries = createLocalizedCatalog(() => [
   {
-    title: translate('agentStudio.runtimeParameters.quotaMode', '额度恢复方式'),
-    description: translate('agentStudio.runtimeParameters.quotaFrequency', '自动恢复检查间隔（秒）')
-  },
-  {
     id: 'studio-runtime-parameters',
     title: translate('agentStudio.runtimeParameters.title', '运行参数'),
     description: translate(

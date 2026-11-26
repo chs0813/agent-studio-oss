@@ -1,4 +1,3 @@
-import type { NativeQuotaRecoveryPreview } from '../../shared/native-chat-message-queue'
 import type {
   NativeSessionBinding,
   NativeSessionExecutionState
@@ -131,17 +130,6 @@ export type NativeChatApi = {
     agent: AgentType,
     sessionId: string,
     itemId: string,
-    options?: NativeChatSendOptions
-  ) => Promise<NativeChatActionResult>
-  previewQuotaRecovery: (
-    agent: AgentType,
-    sessionId: string,
-    options?: NativeChatSendOptions
-  ) => Promise<NativeQuotaRecoveryPreview>
-  recoverQuota: (
-    agent: AgentType,
-    sessionId: string,
-    expectedItemIds: string[],
     options?: NativeChatSendOptions
   ) => Promise<NativeChatActionResult>
   /** Send a waiting message now: it goes first and the reply in progress stops. */

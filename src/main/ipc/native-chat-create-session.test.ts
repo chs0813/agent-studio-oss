@@ -290,6 +290,33 @@ describe('lost native session replacement', () => {
     expect(f.createSession).not.toHaveBeenCalled()
   })
 
+  it('starts a new conversation on renew even when the bound one is usable', async () => {
+    const f = fixture('live-session', undefined, 'claude')
+    f.adapter.isSessionLost = vi.fn(async () => false)
+    await expect(
+      createNativeChatSession(
+        { agent: 'claude', managedAgentId: f.agent.id, cwd: '/tmp/studio-test', renew: true },
+        f.adapters,
+        f.store
+      )
+    ).resolves.toMatchObject({ ok: true, sessionId: 'created-thread' })
+    expect(f.agent.providerSession).toMatchObject({ id: 'created-thread' })
+  })
+
+  it('gives a Codex Agent its own thread when another app writes the bound one', async () => {
+    const f = fixture('desktop-thread', 'durable', 'codex')
+    f.adapter.isSessionHeldElsewhere = vi.fn(async () => true)
+    await expect(f.create()).resolves.toMatchObject({ ok: true, sessionId: 'created-thread' })
+    expect(f.agent.providerSession).toMatchObject({ id: 'created-thread' })
+  })
+
+  it('keeps a Codex thread no other app is writing', async () => {
+    const f = fixture('own-thread', 'durable', 'codex')
+    f.adapter.isSessionHeldElsewhere = vi.fn(async () => false)
+    await expect(f.create()).resolves.toMatchObject({ ok: true, sessionId: 'own-thread' })
+    expect(f.createSession).not.toHaveBeenCalled()
+  })
+
   it('never replaces the session of a disabled Agent', async () => {
     const f = fixture('vanished-session', undefined, 'claude')
     f.agent.disabled = true

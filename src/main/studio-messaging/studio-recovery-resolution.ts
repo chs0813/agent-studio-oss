@@ -2,6 +2,7 @@ import type { RoomRecoveryDecision } from '../room-v2/room-v2-abandon-recovery'
 import { isDeepStrictEqual } from 'node:util'
 import type { RoomV2Event } from '../../shared/room-v2-types'
 import type { StudioExecutionReviews } from './studio-execution-reviews'
+import { recoveryDecider } from './studio-recovery-copy'
 
 type Dependencies = ConstructorParameters<typeof StudioExecutionReviews>[0]
 /** The original approval authenticates the decision; the original execution owner applies it. */
@@ -71,16 +72,16 @@ export async function performRecoveryResolution(
             : null
         const resolution = delivery?.recoveryResolution
         summary = resolution?.released
-          ? `已放弃原结果；执行状态 ${resolution.executionState}，${resolution.executionState === 'unverifiable' ? '未证实空闲，按负责人决定解除围栏' : '原负责人确认退出'}。`
-          : '放弃请求已记录；原执行仍未确认退出，围栏保留。'
+          ? `已放弃这一轮；${resolution.executionState === 'unverifiable' ? '未能确认它已停下，按批准放行后续消息' : '已确认它已停下'}。`
+          : '已记录放弃；这一轮还没确认停下，后续消息继续等待。'
       } else {
         if (!deps.privateSource) {
           throw new Error('studio_private_execution_review_unavailable')
         }
         const item = await deps.privateSource.abandon(reference, hostDecision)
         summary = item.recoveryResolution?.released
-          ? `已放弃原结果；执行状态 ${item.recoveryResolution.executionState}，记录已保留，不重发。`
-          : '原执行仍在运行，围栏保留。'
+          ? '已放弃这一轮，记录已保留，不会重发。'
+          : '这一轮仍在运行，后续消息继续等待。'
       }
     }
   } catch (error) {
@@ -88,7 +89,7 @@ export async function performRecoveryResolution(
       error instanceof Error && /^(?:studio|room|native)_[a-z0-9_]+$/.test(error.message)
         ? error.message
         : 'studio_recovery_resolution_unverifiable'
-    summary = `恢复决定未能完成：${code}；保留原负责人状态，不重发。`
+    summary = `恢复决定未能完成（${code}），保持原状，不会重发。`
   }
   deps.repository.appendEvent({
     schemaVersion: 2,
@@ -101,7 +102,7 @@ export async function performRecoveryResolution(
     causationId: decision.id,
     replyToMessageId: request.id,
     sourceRef: { kind: 'approval', id: request.id },
-    body: `恢复处理结果：${summary}\n决定人：${decision.actor.id}；原决定：${decision.id}`,
+    body: `恢复处理结果：${summary}\n决定人：${recoveryDecider(decision.actor, (id) => deps.approvals.describeAgent(id))}`,
     createdAt: new Date().toISOString()
   })
 }

@@ -14,6 +14,7 @@ import { resolveStudioRuntimeParameters } from '../../shared/studio-runtime-para
 import { StudioActivityProjection } from './studio-activity-projection'
 import type { StudioStatusReason } from './studio-status-refresh'
 import { projectDashboardActivity, projectDashboardTickets } from './studio-ops-dashboard'
+import { claimNativeChatSessionsForAgents } from '../native-chat/native-chat-session-agent-claim'
 
 export function studioDashboardSource(
   deps: {
@@ -50,7 +51,7 @@ export function studioDashboardSource(
         {
           rooms: repository,
           agents,
-          queue: () => deps.queue.listActivity(),
+          queue: () => deps.queue.listActivity(claimNativeChatSessionsForAgents(agents)),
           hooks: () => deps.hooks.getStatusSnapshot()
         },
         projection.takeReasons()

@@ -69,15 +69,25 @@ vi.mock('../browser/browser-manager', () => ({
 }))
 
 import { registerBrowserHandlers, setAgentBrowserBridgeRef } from './browser'
+import { setTrustedBrowserRendererWebContentsId } from './browser-renderer-trust'
 import {
   waitForAnyTabRegistration,
   waitForTabRegistration,
   waitForWorktreeTabRegistration
 } from './browser-tab-registration-wait'
 
+// oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a sender stub exposing only what the trust check reads.
+const hostSender = {
+  id: 91,
+  isDestroyed: () => false,
+  getType: () => 'window',
+  getURL: () => 'file:///renderer/index.html'
+} as Electron.WebContents
+
 describe('registerBrowserHandlers', () => {
   beforeEach(() => {
     vi.stubEnv('ELECTRON_RENDERER_URL', '')
+    setTrustedBrowserRendererWebContentsId(91)
     removeHandlerMock.mockReset()
     handleMock.mockReset()
     registerGuestMock.mockReset()
@@ -142,12 +152,7 @@ describe('registerBrowserHandlers', () => {
 
       const result = registerHandler(
         {
-          sender: {
-            id: 91,
-            isDestroyed: () => false,
-            getType: () => 'window',
-            getURL: () => 'file:///renderer/index.html'
-          } as Electron.WebContents
+          sender: hostSender
         },
         {
           browserPageId: 'page-1',
@@ -367,11 +372,7 @@ describe('registerBrowserHandlers', () => {
 
     const result = activeTabChangedHandler(
       {
-        sender: {
-          isDestroyed: () => false,
-          getType: () => 'window',
-          getURL: () => 'file:///renderer/index.html'
-        } as Electron.WebContents
+        sender: hostSender
       },
       { browserPageId: 'page-1' }
     )
@@ -404,12 +405,7 @@ describe('registerBrowserHandlers', () => {
 
       const result = registerHandler(
         {
-          sender: {
-            id: 91,
-            isDestroyed: () => false,
-            getType: () => 'window',
-            getURL: () => 'file:///renderer/index.html'
-          } as Electron.WebContents
+          sender: hostSender
         },
         {
           browserPageId: 'page-1',
@@ -703,12 +699,7 @@ describe('registerBrowserHandlers', () => {
 
       const result = registerHandler(
         {
-          sender: {
-            id: 91,
-            isDestroyed: () => false,
-            getType: () => 'window',
-            getURL: () => 'file:///renderer/index.html'
-          } as Electron.WebContents
+          sender: hostSender
         },
         {
           browserPageId: 'page-worktree-1',
@@ -772,12 +763,7 @@ describe('registerBrowserHandlers', () => {
 
     const result = registerHandler(
       {
-        sender: {
-          id: 91,
-          isDestroyed: () => false,
-          getType: () => 'window',
-          getURL: () => 'file:///renderer/index.html'
-        } as Electron.WebContents
+        sender: hostSender
       },
       {
         browserPageId: 'page-1',
@@ -848,12 +834,7 @@ describe('registerBrowserHandlers', () => {
 
     const result = await syncHandler(
       {
-        sender: {
-          id: 91,
-          isDestroyed: () => false,
-          getType: () => 'window',
-          getURL: () => 'file:///renderer/index.html'
-        } as Electron.WebContents
+        sender: hostSender
       },
       {
         browserPageId: 'page-1',
@@ -877,12 +858,7 @@ describe('registerBrowserHandlers', () => {
 
     const result = syncHandler(
       {
-        sender: {
-          id: 91,
-          isDestroyed: () => false,
-          getType: () => 'window',
-          getURL: () => 'file:///renderer/index.html'
-        } as Electron.WebContents
+        sender: hostSender
       },
       {
         browserPageId: 'page-1',

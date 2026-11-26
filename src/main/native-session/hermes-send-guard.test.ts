@@ -107,7 +107,7 @@ describe('Hermes final send authorization', () => {
         return { turnId: 'turn' }
       })
       const backend: NativeSessionAdapter = {
-        capabilities: NATIVE_SESSION_CAPABILITY_PROFILES.hermesGateway,
+        capabilities: NATIVE_SESSION_CAPABILITY_PROFILES.grokAcp,
         supportsSendGuard: true,
         resume: async () => ({ runtimeSessionId: 'runtime', messages: [] }),
         send,

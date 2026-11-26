@@ -10,7 +10,7 @@ vi.mock('../native-chat/NativeChatSessionOptionPickers', () => ({
   NativeChatSessionOptionPickers: () => <span>model-picker</span>
 }))
 vi.mock('../native-chat/NativeChatPermissionPicker', () => ({
-  isNativeChatPermissionOption: () => false,
+  withoutNativeChatPermissionOptions: (options: unknown[]) => options,
   NativeChatPermissionPicker: () => <span>permission-picker</span>
 }))
 afterEach(() => cleanup())

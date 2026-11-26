@@ -5,6 +5,7 @@ import {
 } from '../../shared/studio-direct-message'
 import type { StudioDirectMessage } from '../../shared/studio-direct-message'
 import type { StudioDirectMessageHost } from './studio-direct-message-host'
+import { directMessageNoticeText } from './studio-direct-message-delivery'
 
 type ReplyOwner = {
   host: Pick<StudioDirectMessageHost, 'send' | 'attempt' | 'final'>
@@ -92,13 +93,11 @@ export async function forwardDirectMessageReply(
     status:
       reply.status === 'completed'
         ? 'replied'
-        : reply.errorCode === 'quota_exhausted'
-          ? 'held_quota'
-          : failed
-            ? reply.status === 'unknown'
-              ? 'unknown'
-              : 'failed'
-            : 'delivered',
+        : failed
+          ? reply.status === 'unknown'
+            ? 'unknown'
+            : 'failed'
+          : 'delivered',
     errorCode: failed ? (reply.errorCode ?? `studio_dm_reply_${reply.status}`) : null
   })
 }
@@ -120,12 +119,14 @@ function sendNotice(row: StudioDirectMessage, deps: ReplyOwner) {
   }
   return deps.host.send(
     row.fromBinding,
-    `【私信状态｜来自 ${row.toName}｜${row.dmId}】\n${
+    `【私信状态｜你发给 ${row.toName} 的私信｜${row.dmId}】\n${
       row.errorCode === STUDIO_DM_REPLY_TIMEOUT
         ? '私信 24 小时未回复，已关闭。如需继续处理，请创建工单；不要重发原私信。'
-        : `私信未完成或结果待确认：${row.errorCode}。请核对原执行记录；不要自动重复发送。`
+        : directMessageNoticeText(row)
     }`,
-    `studio-dm:${row.dmId}:${row.errorCode === STUDIO_DM_REPLY_TIMEOUT ? 'timeout' : 'notice'}`,
+    row.errorCode === STUDIO_DM_REPLY_TIMEOUT
+      ? `studio-dm:${row.dmId}:timeout`
+      : `studio-dm:${row.dmId}:notice:${row.errorCode ?? 'unknown'}`,
     {
       kind: 'agent_direct',
       fromAgentId: row.toAgentId,

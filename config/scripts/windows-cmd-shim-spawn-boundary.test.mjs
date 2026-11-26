@@ -29,8 +29,6 @@ const WINDOWS_SHIM_SPAWN_ALLOWLIST = [
   // Write or assert on shim files rather than spawning one.
   'config/scripts/dev-cli-terminal-wrapper.mjs',
   'config/scripts/dev-cli-terminal-wrapper.test.mjs',
-  // Reads installed launcher bytes; the inspected paths are never spawned.
-  'config/scripts/hermes-runtime-facts-acceptance.mjs',
   'config/scripts/electron-builder-config.test.mjs',
   'config/scripts/ensure-native-runtime.test.mjs',
   'config/scripts/live-remote-freeze-rpc.mjs',

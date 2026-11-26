@@ -10,6 +10,8 @@
   "agentStudio": {
     "navigation": {
       "resize": "Resize navigation",
+      "collapseRail": "Collapse navigation",
+      "expandRail": "Expand navigation",
       "cockpit": "Cockpit",
       "organization": "Organization",
       "communication": "Communication",
@@ -54,21 +56,13 @@
       "reset": "Restore default",
       "manual": "Resume manually",
       "automatic": "Resume automatically",
-      "quotaMode": "Quota recovery",
-      "quotaDescription": "Only resume unstarted messages after a probe confirms quota recovery. Turns with unknown outcomes still require receipt verification.",
       "inherit": "Use global setting",
-      "quotaSupport": "Claude quota probing is connected. Other systems are not supported yet and will not be paused or replayed because of Claude quota.",
-      "quotaFrequency": "Automatic recovery check interval (seconds)",
-      "quotaRecoveredNotice": "{{provider}} quota recovered; {{count}} items returned to their queues.",
       "n8nCallbackRecoveryLimit": "n8n 启动恢复核验上限",
       "n8nCallbackRecoveryDescription": "每次启动最多核实这些旧执行；未核实或失联的任务保留恢复，不认定完成。"
     },
     "roomV2": {
       "resendFailed": "Resend",
       "settledFailure": "Last delivery failed and was handled: {{reason}}",
-      "quotaPausedFor": "Paused for {{minutes}} minutes",
-      "quotaPrivateQueue": "Private messages using the same account will also resume from their queues:",
-      "quotaNotResumed": "Delivery has not resumed. Check the pending status and quota again; messages with an unknown outcome need receipt verification first.",
       "agent": "Agent",
       "agentPermissions": "Agent collaboration permissions",
       "agentPermissionsDescription": "Explicitly allow one Agent to start one bounded collaboration in this Room; permissions are never created by the model.",
@@ -582,7 +576,8 @@
       "trySearch": "Try a different search term.",
       "startSession": "Start an agent session to see it here.",
       "readOnly": "Read-only history — return to Agent Sessions to create or open a managed Agent.",
-      "roomSessionOpenedPrivate": "That session belongs to the group {{room}}; opened the private chat instead."
+      "roomSessionOpenedPrivate": "That session belongs to the group {{room}}; opened the private chat instead.",
+      "retiredSessionOpenedCurrent": "That session was renewed; opened {{name}}’s current session instead."
     },
     "webRuntime": {
       "nativeCreateError": "Native chat create requires the desktop adapter.",
@@ -669,7 +664,6 @@
         "preview": "Review paused messages",
         "resume": "Check quota and continue",
         "notRecovered": "Quota recovery has not been confirmed. Messages remain queued.",
-        "quota_exhausted": "This account has exhausted its quota. Messages remain queued until recovery is confirmed.",
         "folder_busy": "Another session is using this working directory. Messages remain queued.",
         "external_working": "The original session is still running. Messages remain queued.",
         "external_unknown": "The original execution outcome is unconfirmed. Check the original records first.",
@@ -695,15 +689,22 @@
         "checking": "Checking whether it was sent…",
         "failed": "Not sent",
         "maybeSent": "May have been sent",
+        "interrupted": "Received · run stopped",
         "reason": {
           "blockedByFailure": "waits for the failed message above",
+          "wakeReserve": "automatic turns paused (usage above 85% or the 15-minute wake limit); sends on its own later, Stop & send sends it now",
           "externalWorking": "waits for the current reply to finish",
           "externalUnknown": "the last reply before the restart could not be confirmed",
-          "executionFailed": "the run failed",
+          "executionFailed": "task not finished",
+          "quotaStopped": "usage limit reached before it finished; press Continue after it resets",
           "compacting": "compacting the long conversation first, usually a minute or two",
           "notSent": "it did not reach the agent",
-          "folderBusy": "waits for another Agent writing in the same folder"
+          "folderBusy": "waits for another Agent writing in the same folder",
+          "quotaExhausted": "the usage limit was reached; resend after it resets",
+          "providerAuthFailed": "the account's sign-in expired; sign in again or switch account, then resend"
         },
+        "followUp": "Continue",
+        "followUpDraft": "The last run stopped before the task was finished (an error or the usage limit). Check what is already done and changed, do not start over, and carry on from where it stopped until the task is complete.",
         "resend": "Resend",
         "edit": "Edit",
         "delete": "Delete",
@@ -711,8 +712,8 @@
         "confirmRepeat": "The failed run may already have made changes; resending repeats them.",
         "confirmResend": "Resend anyway"
       },
-      "steer": "Steer",
-      "steerHint": "Send now: stops the current reply and sends this message next",
+      "steer": "Stop & send",
+      "steerHint": "Stops the current reply and sends this message now; the Agent is told to check what it was doing",
       "more": "More actions",
       "imageOnly": "{{count}} image(s)",
       "executionReview": "Check execution host",
@@ -1336,8 +1337,8 @@
       "agentDisabled": "Disabled",
       "agentDisabledSend": "This Agent is disabled. Enable it in the directory before sending a new task.",
       "agentLifecycleHelp": "Disabling stops new tasks. Accepted work and chat history are retained.",
-      "nativeSettings": "Model and permissions",
-      "nativeSettingsHelp": "Open this Agent’s native chat in Studio to configure its mapped model and permission controls.",
+      "openChat": "Open chat",
+      "advanced": "Advanced",
       "newNode": "New node",
       "group": "Group",
       "department": "Department",
@@ -1507,7 +1508,10 @@
       "functionBusiness": "Business development (proposes opportunities)",
       "functionEfficiency": "Efficiency (fits systems and models to posts)",
       "functionOperations": "Operations (receives system faults and handles them)",
-      "leadVacant": "Nobody is seated in the lead post yet. Seat an Agent there first.",
+      "leadVacant": "This department has no manager yet. Set one member’s level to Manager first.",
+      "leadDisabled": "The manager is disabled. Enable it in the Agent’s details, or make another member the manager.",
+      "leadDisabledNamed": "Manager “{{name}}” is disabled. Enable it in the Agent’s details, or make another member the manager.",
+      "projectMissing": "The project’s folder is no longer added to Studio. Add the folder again, then save.",
       "leadAmbiguous": "The lead post has several seats and no lead. Choose its lead first.",
       "roomTaken": "This department already has its own Room.",
       "departmentTaken": "This Room already belongs to another department."
@@ -1668,7 +1672,6 @@
       "pendingToastSeconds": "Pending action toast duration (seconds)",
       "pendingToastSecondsDescription": "Foreground toasts dismiss automatically without taking focus.",
       "systemNotifications": "Send system notifications for pending actions",
-      "quota": "Confirm continuation after quota recovery",
       "sessionUnavailable": "The permission request is temporarily unreadable. Open the original session.",
       "terminalWaiting": "The original terminal is waiting for your input",
       "terminal": "Terminal",
@@ -1686,7 +1689,8 @@
       "idle": "Idle",
       "terminal": "Terminal",
       "privateChat": "Private chat",
-      "quota": "{{location}} · Quota paused",
+      "quota": "{{location}} · Usage limit reached",
+      "background": "{{location}} · Background task running",
       "folderQueue": "{{location}} · Waiting for folder",
       "working": "Working in {{location}}",
       "queued": "{{location}} · Queued",
@@ -1716,8 +1720,7 @@
       "pending": "Needs me",
       "persistFailed": "Could not save execution result",
       "queued": "Queued",
-      "quota": "Usage and recovery",
-      "quotaPaused": "Quota paused",
+      "quota": "Usage",
       "retry": "Retry",
       "running": "Running",
       "showClosed": "Show closed",
@@ -1726,7 +1729,8 @@
       "stalled": "Stalled",
       "tickets": "Department tickets",
       "title": "Dashboard",
-      "unknown": "Execution progress or outcome is unverified"
+      "unknown": "Execution progress or outcome is unverified",
+      "quotaExhausted": "Usage limit reached"
     },
     "directMessage": {
       "request": "Direct message",
@@ -1740,7 +1744,6 @@
       "noReply": "No reply needed",
       "failed": "Execution incomplete",
       "unknown": "Result needs confirmation",
-      "heldQuota": "Waiting for quota recovery",
       "empty": "No active or unanswered direct messages",
       "approval": "Waiting for approval to continue",
       "open": "Open original chat",
@@ -1945,7 +1948,11 @@
         "rotationAutomatic": "Automatic: switch to the next account with headroom",
         "rotationManual": "Manual: only propose a switch",
         "rotationOff": "Off: leave other accounts alone (another tool switches them)",
-        "rotationOrder": "Accounts are tried in the order they were added; the first is preferred."
+        "rotationOrder": "Accounts are tried in the order they were added; the first is preferred.",
+        "quotaRefused": "The signed-in account ran out of usage",
+        "loginRefused": "The signed-in account's sign-in expired and could not be renewed",
+        "candidatesSignedOut": "The other accounts' sign-in has expired; sign in to one of them again",
+        "preferredReturn": "Return to an earlier account that has headroom again"
       },
       "tools": {
         "loadFailed": "Native tool sources are unavailable. Refresh after the owner is connected.",
@@ -2316,6 +2323,7 @@
       "closeFailed": "Could not close this card. Refresh and try again."
     },
     "nativeChat": {
+      "approvalDetail": "Show full request",
       "renewNeedsAgent": "This chat is not tied to an Agent, so Studio cannot start a new session here. Open the Agent from the directory and try again.",
       "renewUnsupportedAgent": "This Agent cannot start a new session here.",
       "slashCommandNotReady": "This chat is not ready yet, so the command was not run. Wait for it to connect and try again.",
@@ -2398,6 +2406,12 @@
     }
   },
   "browser": {
+    "userControl": {
+      "agentActive": "The agent is using this page",
+      "takeOver": "Take control",
+      "userHolds": "You have control · the agent is paused",
+      "handBack": "Hand back"
+    },
     "loadFailure": {
       "connectionNotSecure": "Connection isn't secure",
       "cantReachHost": "Can't reach {{value0}}",
@@ -19467,6 +19481,12 @@
         "result": "Result",
         "countOne": "1 tool call",
         "countN": "{{value0}} tool calls",
+        "runBrowserOne": "Used the browser",
+        "runBrowser": "Used the browser {{count}} times",
+        "runLiveBrowserOne": "Using the browser",
+        "runLiveBrowser": "Using the browser {{count}} times",
+        "showBrowser": "Show",
+        "showBrowserPage": "Show the browser page",
         "moreCalls": "+{{value0}} more",
         "runningPreview": "Running {{preview}}",
         "runningCommand": "Running command",

@@ -69,6 +69,11 @@ export async function acquireGrokSessionBridge(
   ) {
     return existing
   }
+  // A command still running after its turn keeps this process, so the send goes to it; the
+  // changed binding applies once it is idle. Only a turn in flight refuses the send.
+  if (existing?.hasBackgroundWork()) {
+    return existing
+  }
   if (existing?.isBusy()) {
     throw new Error('native_session_busy')
   }

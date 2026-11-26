@@ -6,6 +6,7 @@ import type { StudioDirectMessageOrigin } from '../../shared/studio-direct-messa
 import { CollaborationKernelRepository } from '../collaboration-kernel/collaboration-kernel-repository'
 import { StudioDirectMessages, type DirectMessageCaller } from './studio-direct-messages'
 import type { AutomationInspectionTicks } from '../automations/automation-inspection-ticks'
+import { readDirectMessageDelivery } from './studio-direct-message-delivery'
 
 export const dmBinding = (id: string): NativeSessionBinding => ({
   agent: 'codex',
@@ -16,7 +17,8 @@ export const dmBinding = (id: string): NativeSessionBinding => ({
 export function directMessagesFixture(
   limit = 6,
   ticks?: AutomationInspectionTicks,
-  homeRoom: (id: string) => string | null = () => 'home'
+  homeRoom: (id: string) => string | null = () => 'home',
+  exemptFromLimit?: (from: string, to: string) => boolean
 ) {
   const repository = new CollaborationKernelRepository(':memory:')
   const items = new Map<string, NativeChatQueueItem>()
@@ -25,6 +27,9 @@ export function directMessagesFixture(
   let clock = new Date('2026-10-31T01:00:00Z')
   const host = {
     close: () => {},
+    delivery: vi.fn((item: NativeChatQueueItem, dmId: string) =>
+      readDirectMessageDelivery(undefined, item, dmId)
+    ),
     agent: (id: string): ManagedAgentInstance => ({
       id,
       displayName: id,
@@ -105,6 +110,7 @@ export function directMessagesFixture(
       approvals,
       homeRoom,
       limit: () => limit,
+      exemptFromLimit,
       subscribeApprovals: host.subscribe,
       ...(ticks ? { subscribeTick: (listener: () => void) => ticks.subscribeTick(listener) } : {}),
       now: () => clock

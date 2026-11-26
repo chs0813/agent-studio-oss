@@ -7,7 +7,8 @@ const overviewRowSchema = z.object({
   value_json: z.string(),
   member_count: z.number(),
   latest_sequence: z.number(),
-  read_sequence: z.number()
+  read_sequence: z.number(),
+  unread_count: z.number()
 })
 
 export function listRoomOverviews(
@@ -26,18 +27,27 @@ export function listRoomOverviews(
            COALESCE((SELECT rm.sequence FROM room_read_markers rm
              WHERE rm.room_id = r.room_id
                AND rm.reader_kind = 'operator'
-               AND rm.reader_id = ?), 0) AS read_sequence
+               AND rm.reader_id = ?), 0) AS read_sequence,
+           (SELECT COUNT(*) FROM room_events e
+             WHERE e.room_id = r.room_id
+               AND e.event_type = 'message'
+               AND COALESCE(json_extract(e.event_json, '$.sourceRef.kind'), '') <> 'approval'
+               AND e.sequence > COALESCE((SELECT rm.sequence FROM room_read_markers rm
+                 WHERE rm.room_id = r.room_id
+                   AND rm.reader_kind = 'operator'
+                   AND rm.reader_id = ?), 0)) AS unread_count
          FROM rooms r
          WHERE (? = 1 OR r.status = 'active')
          ORDER BY r.updated_at DESC, r.room_id DESC`
       )
-      .all(readerId, includeArchived ? 1 : 0)
+      .all(readerId, readerId, includeArchived ? 1 : 0)
   )
   return rows.map((row) => ({
     room: RoomV2Schema.parse(JSON.parse(row.value_json)),
     memberCount: row.member_count,
     latestSequence: row.latest_sequence,
     readSequence: row.read_sequence,
-    unreadCount: Math.max(0, row.latest_sequence - row.read_sequence)
+    // Only what the timeline shows counts as unread: messages, minus approval records.
+    unreadCount: row.unread_count
   }))
 }

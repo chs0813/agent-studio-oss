@@ -55,7 +55,10 @@ export class StudioNativeQueueReviewSource {
     return pending.flatMap((item): Reference[] => {
       try {
         const agentId = item.binding.managedAgentId
-        if (!agentId) {
+        // Why: a message the person typed is settled in its own bubble (resend / edit / delete);
+        // a second approval card asked them the same question elsewhere. History checks above
+        // still run for it, and Agent-sent requests, with nobody watching the chat, keep the card.
+        if (!agentId || !item.origin) {
           return []
         }
         if (

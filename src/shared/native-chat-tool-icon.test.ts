@@ -16,6 +16,7 @@ const ALL_CATEGORIES: NativeChatToolCategory[] = [
   'unknown',
   'fileChange',
   'webSearch',
+  'browser',
   'mcpToolCall',
   'subAgentActivity',
   'todoList',
@@ -31,6 +32,7 @@ describe('native chat tool icons', () => {
       unknown: 'square-terminal',
       fileChange: 'pencil',
       webSearch: 'globe',
+      browser: 'globe',
       mcpToolCall: 'plug',
       subAgentActivity: 'bot',
       todoList: 'list-checks',
@@ -39,9 +41,12 @@ describe('native chat tool icons', () => {
     expect(Object.keys(NATIVE_CHAT_TOOL_ICON_NAMES).sort()).toEqual([...ALL_CATEGORIES].sort())
   })
 
-  it('gives each category a distinct glyph so rows are told apart by icon', () => {
-    const glyphs = ALL_CATEGORIES.map((category) => NATIVE_CHAT_TOOL_ICON_NAMES[category])
+  it('gives each category a distinct glyph, and the browser shares the web globe', () => {
+    const glyphs = ALL_CATEGORIES.filter((category) => category !== 'browser').map(
+      (category) => NATIVE_CHAT_TOOL_ICON_NAMES[category]
+    )
     expect(new Set(glyphs).size).toBe(glyphs.length)
+    expect(NATIVE_CHAT_TOOL_ICON_NAMES.browser).toBe('globe')
   })
 
   it('maps the row words the Codex lane renders to their category', () => {
@@ -277,5 +282,50 @@ describe('qualified tool identity icons', () => {
     expect(nativeChatToolCategory('search')).toBe('search')
     expect(nativeChatToolCategory('list')).toBe('listFiles')
     expect(nativeChatToolIconName('web_search')).toBe('globe')
+  })
+})
+
+describe('orca browser command classification', () => {
+  it('classifies orca browser commands and leaves other shells unknown', () => {
+    expect(
+      nativeChatToolCategory('bash', undefined, { command: 'orca goto https://example.com' })
+    ).toBe('browser')
+    expect(nativeChatToolCategory('bash', undefined, { command: 'orca tab create' })).toBe(
+      'browser'
+    )
+    expect(nativeChatToolCategory('bash', undefined, { command: 'orca snapshot --page pg1' })).toBe(
+      'browser'
+    )
+    expect(nativeChatToolCategory('bash', undefined, { command: 'orca click #go' })).toBe('browser')
+    expect(nativeChatToolCategory('bash', undefined, { command: 'orca screenshot' })).toBe(
+      'browser'
+    )
+    expect(
+      nativeChatToolCategory('exec', undefined, { command: 'orca goto https://example.com' })
+    ).toBe('browser')
+    expect(nativeChatToolCategory('local_shell', undefined, { cmd: 'orca snapshot' })).toBe(
+      'browser'
+    )
+    expect(nativeChatToolCategory('shell')).toBe('unknown')
+    expect(nativeChatToolCategory('bash', undefined, { command: 'ls' })).toBe('unknown')
+    expect(nativeChatToolCategory('exec')).toBe('unknown')
+    expect(
+      nativeChatToolCategory('bash', undefined, { command: 'echo "orca goto https://example.com"' })
+    ).toBe('unknown')
+  })
+
+  it('claims browser for a run only when every call is one', () => {
+    expect(
+      nativeChatToolRunCategory([
+        { name: 'bash', input: { command: 'orca goto https://example.com' } },
+        { name: 'bash', input: { command: 'orca screenshot --page pg' } }
+      ])
+    ).toBe('browser')
+    expect(
+      nativeChatToolRunCategory([
+        { name: 'bash', input: { command: 'orca click #a' } },
+        { name: 'bash', input: { command: 'ls' } }
+      ])
+    ).toBeNull()
   })
 })

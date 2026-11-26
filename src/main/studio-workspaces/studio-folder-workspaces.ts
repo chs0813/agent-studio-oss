@@ -22,6 +22,8 @@ export type StudioFolderWorkspaceStore = Pick<
 export type StudioDirectoryFilesystem = {
   mkdir(path: string): Promise<void>
   inspect(path: string): Promise<'directory' | 'missing' | 'other'>
+  /** Resolves symbolic links, so a folder named through a link and its target compare equal. */
+  realpath?(path: string): Promise<string>
 }
 
 /** Reserves and recovers directory creation in the original folder catalog. */

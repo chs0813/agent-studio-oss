@@ -8,7 +8,7 @@ export const STUDIO_RUNTIME_PARAMETER_LIMITS = {
   discussionApprovalHours: { min: 1, max: 168, default: 24 },
   unknownMinutes: { min: 1, max: 10_080, default: 30 },
   ticketStaleHours: { min: 1, max: 8_760, default: 24 },
-  directMessageHourlyLimit: { min: 1, max: 100, default: 6 },
+  directMessageHourlyLimit: { min: 1, max: 100, default: 20 },
   quotaProbeSeconds: { min: 15, max: 3_600, default: 60 },
   n8nCallbackRecoveryLimit: { min: 1, max: 250, default: 10 },
   notificationDedupMinutes: { min: 1, max: 1_440, default: 30 },

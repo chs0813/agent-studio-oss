@@ -4,6 +4,7 @@ import type { AgentBrowserBridge } from '../browser/agent-browser-bridge'
 import { browserSessionRegistry } from '../browser/browser-session-registry'
 import { isWorkspaceDocPageId } from '../browser/doc-preview-guest-policy'
 import { isTrustedBrowserRenderer } from './browser-renderer-trust'
+import { BROWSER_USER_CONTROL_CHANNEL } from '../../shared/browser-agent-activity-contract'
 import {
   isLiveBrowserWebContentsId,
   resolveTabRegistrationWaiters
@@ -229,6 +230,32 @@ export function registerBrowserHandlers(): void {
     }
     return true
   })
+
+  // The user takes a page over from its agent and hands it back (see AgentBrowserBridge.setUserControl).
+  ipcMain.handle(
+    BROWSER_USER_CONTROL_CHANNEL,
+    async (event, args: { browserPageId?: unknown; held?: unknown }) => {
+      const bridge = agentBrowserBridgeRef
+      if (!isTrustedBrowserRenderer(event.sender) || !bridge) {
+        return false
+      }
+      const { browserPageId, held } = args ?? {}
+      if (typeof browserPageId !== 'string' || typeof held !== 'boolean') {
+        return false
+      }
+      await bridge.setUserControl(browserPageId, held)
+      if (held) {
+        // A window that closes or reloads forgets it holds the page, so the page returns with it.
+        const handBack = (): void => {
+          event.sender.off('did-navigate', handBack)
+          void bridge.setUserControl(browserPageId, false)
+        }
+        event.sender.once('destroyed', handBack)
+        event.sender.once('did-navigate', handBack)
+      }
+      return true
+    }
+  )
 
   registerBrowserGuestViewHandlers()
 

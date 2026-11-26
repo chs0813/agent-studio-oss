@@ -54,12 +54,7 @@ function fixture(mode: StudioApprovalMode = 'superior') {
       { category: 'workflow', title: 'Approval', detail: 'Original action' },
       'request'
     )
-  const pending = () =>
-    readPendingRoomActions(
-      repository,
-      (id) => id,
-      () => false
-    )
+  const pending = () => readPendingRoomActions(repository, (id) => id)
   return {
     repository,
     snapshot,

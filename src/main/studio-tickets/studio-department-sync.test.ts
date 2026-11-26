@@ -40,7 +40,7 @@ describe('keeping department Rooms in step with the organization', () => {
     )
   })
 
-  it('leaves out an Agent that left the Room and keeps a grant that already fits', () => {
+  it('brings a seated Agent back into a project Room and keeps a grant that already fits', () => {
     const d = deps(withProject(departmentDirectory('room-dev')), [
       member('room-dev', 'lead'),
       { ...member('room-dev', 'eng'), status: 'left' }
@@ -67,8 +67,36 @@ describe('keeping department Rooms in step with the organization', () => {
       }
     ])
     syncDepartmentRooms(d)
+    expect(d.rooms.setMember).toHaveBeenCalledTimes(1)
+    expect(d.rooms.setMember).toHaveBeenCalledWith(
+      expect.objectContaining({ roomId: 'room-dev', agentId: 'eng', present: true })
+    )
+    expect(d.issueGrant).not.toHaveBeenCalledWith(expect.objectContaining({ agentId: 'lead' }))
+  })
+
+  it('takes an unseated Agent out of a project Room', () => {
+    const d = deps(withProject(departmentDirectory('room-dev')), [
+      member('room-dev', 'lead'),
+      member('room-dev', 'eng'),
+      member('room-dev', 'visitor')
+    ])
+    syncDepartmentRooms(d)
+    expect(d.rooms.setMember).toHaveBeenCalledWith(
+      expect.objectContaining({ roomId: 'room-dev', agentId: 'visitor', present: false })
+    )
+    expect(d.rooms.setMember).not.toHaveBeenCalledWith(
+      expect.objectContaining({ agentId: 'eng', present: false })
+    )
+  })
+
+  it('keeps a non-project department add-only', () => {
+    const d = deps(departmentDirectory('room-dev'), [
+      member('room-dev', 'lead'),
+      { ...member('room-dev', 'eng'), status: 'left' },
+      member('room-dev', 'visitor')
+    ])
+    syncDepartmentRooms(d)
     expect(d.rooms.setMember).not.toHaveBeenCalled()
-    expect(d.issueGrant).not.toHaveBeenCalled()
   })
 
   it('includes posts elsewhere that report to the lead', () => {

@@ -33,10 +33,8 @@ it('uses real execution progress, and never calls missing evidence a stuck proce
   expect(rules({ lastActivityAt: ago(21) })).toEqual(['execution_inactive'])
   expect(rules({ since: ago(19), lastActivityAt: ago(21) })).toEqual([])
 })
-it('separates quota, overdue delivery and failure thresholds', () => {
-  expect(rules({ state: 'attention', reasonCode: 'quota_exhausted', since: ago(0) })).toEqual([
-    'quota_paused'
-  ])
+it('separates overdue delivery and failure thresholds; a quota stop is not an alert', () => {
+  expect(rules({ state: 'attention', reasonCode: 'quota_exhausted', since: ago(0) })).toEqual([])
   expect(rules({ state: 'unverifiable', since: ago(11) })).toEqual(['unresolved_delivery'])
   expect(rules({ state: 'unverifiable', since: ago(9) })).toEqual([])
   expect(rules({ state: 'attention', reasonCode: 'approval_pending' })).toEqual([])

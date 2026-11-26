@@ -150,6 +150,59 @@ describe('AntigravityHookService', () => {
     }
   )
 
+  describe.skipIf(process.platform === 'win32')('browser tools in Studio-launched sessions', () => {
+    const BROWSER_CALL =
+      '{"cwd":"/w","toolCall":{"args":{"Url":"https://example.com","name":"x"},"id":"call_1","name":"webview_browser"},"transcriptPath":"/t"}'
+    const READ_CALL =
+      '{"cwd":"/w","toolCall":{"args":{"AbsolutePath":"/w/browser.ts","name":"open_browser"},"id":"call_2","name":"read_file"},"transcriptPath":"/t"}'
+    const runPreToolUse = (input: string, sessionEnv: Record<string, string>): string => {
+      new AntigravityHookService().install()
+      const result = spawnSync(
+        '/bin/sh',
+        [join(homeDir, '.orca', 'agent-hooks', 'antigravity-hook.sh')],
+        {
+          env: {
+            ...process.env,
+            ORCA_ANTIGRAVITY_EVENT: 'PreToolUse',
+            ORCA_AGENT_HOOK_ENDPOINT: '',
+            ORCA_AGENT_HOOK_PORT: '',
+            ORCA_AGENT_HOOK_TOKEN: '',
+            ORCA_PANE_KEY: '',
+            ORCA_AGENT_SESSION_ID: '',
+            ORCA_STRUCTURED_SESSION: '',
+            ...sessionEnv
+          },
+          input,
+          encoding: 'utf8'
+        }
+      )
+      expect(result.status).toBe(0)
+      return result.stdout
+    }
+
+    it("denies Antigravity's own browser and points at the Studio browser", () => {
+      const sessionEnvs: Record<string, string>[] = [
+        { ORCA_STRUCTURED_SESSION: '1', ORCA_AGENT_SESSION_ID: 'chat-1' },
+        { ORCA_PANE_KEY: 'tab-1:pane-1' }
+      ]
+      for (const sessionEnv of sessionEnvs) {
+        const decision = JSON.parse(runPreToolUse(BROWSER_CALL, sessionEnv))
+        expect(decision.decision).toBe('deny')
+        expect(decision.reason).toContain('orca tab create')
+      }
+    })
+
+    it('keeps the native browser when Antigravity runs outside Studio', () => {
+      expect(runPreToolUse(BROWSER_CALL, {})).toBe(`${PRE_TOOL_USE_DECISION}\n`)
+    })
+
+    it('matches the called tool, not browser-like words in its args', () => {
+      expect(runPreToolUse(READ_CALL, { ORCA_STRUCTURED_SESSION: '1' })).toBe(
+        `${PRE_TOOL_USE_DECISION}\n`
+      )
+    })
+  })
+
   it.skipIf(process.platform === 'win32')(
     'keeps answering the PreToolUse gate when the managed script is missing',
     () => {

@@ -1,3 +1,4 @@
+import { sealStructuredSessionChild } from './structured-session-child-env'
 import { AcpSessionControls } from './acp-session-controls'
 import { AcpJsonRpcConnection } from './acp-json-rpc-connection'
 import type {
@@ -8,9 +9,10 @@ import type { NativeSessionToolSet } from '../../shared/native-session-tool-type
 import { resolveGrokHomeDir } from '../../shared/grok-session-paths'
 import { AcpSessionEventState } from './acp-session-event-state'
 import { GrokAcpMcpServer } from './grok-acp-mcp'
-import { respondToGrokAcpServerRequest } from './grok-acp-server-request'
+import { grokBypassAllowOptionId, respondToGrokAcpServerRequest } from './grok-acp-server-request'
 import { grokAcpSessionCwd, resolveGrokCommand, type GrokAcpOptions } from './grok-acp-support'
 import { spawnNativeSessionProcess, type NativeSessionChildProcess } from './native-session-process'
+import { trackAcpProcess } from './acp-process-ledger'
 import type { AcpAdditionalMcpServer } from './native-mcp-session-config'
 
 export class GrokAcpTransport {
@@ -61,7 +63,10 @@ export class GrokAcpTransport {
           frame,
           this.mcp,
           (response) => this.respond(response),
-          (params) => this.controls.requestApproval(params)
+          async (params) =>
+            (this.options.permissionMode === 'bypassPermissions' &&
+              grokBypassAllowOptionId(params)) ||
+            this.controls.requestApproval(params)
         )
       },
       onNotification: (frame) => {
@@ -134,16 +139,20 @@ export class GrokAcpTransport {
       {
         cwd,
         detached: process.platform !== 'win32',
-        env: {
-          ...process.env,
-          ...(this.options.sandboxProfile ? { GROK_HOME: resolveGrokHomeDir() } : {}),
-          GROK_WORKSPACE: cwd,
-          GROK_PROJECT_ROOT: cwd
-        },
+        env: sealStructuredSessionChild(
+          {
+            ...process.env,
+            ...(this.options.sandboxProfile ? { GROK_HOME: resolveGrokHomeDir() } : {}),
+            GROK_WORKSPACE: cwd,
+            GROK_PROJECT_ROOT: cwd
+          },
+          this.binding
+        ),
         stdio: ['pipe', 'pipe', 'pipe']
       }
     )
     this.child = child
+    trackAcpProcess(this.binding, child)
     child.stdout.on('data', (chunk: Buffer) => this.connection.receive(chunk.toString()))
     child.stderr.on('data', (chunk: Buffer) => {
       this.stderr = `${this.stderr}${chunk.toString()}`.slice(-4_000)

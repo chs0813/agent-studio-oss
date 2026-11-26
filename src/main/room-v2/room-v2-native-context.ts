@@ -48,7 +48,8 @@ export function resolveRoomNativeContext(
       context.provider === 'grok' ||
       context.provider === 'openclaw' ||
       context.provider === 'workbuddy' ||
-      context.provider === 'antigravity') &&
+      context.provider === 'antigravity' ||
+      context.provider === 'opencode') &&
       context.agentInstanceId !== null) ||
     (context.provider === 'hermes' &&
       context.agentInstanceId !== null &&

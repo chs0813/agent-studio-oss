@@ -1,7 +1,7 @@
 import { Boxes } from 'lucide-react'
 import { useAppStore } from '@/store'
 import { translate } from '@/i18n/i18n'
-import { cn } from '@/lib/utils'
+import { SidebarNavItem } from './SidebarNavItem'
 
 /**
  * The global navigation's Projects entry (①).
@@ -24,23 +24,12 @@ export function ProjectsNavEntry(): React.JSX.Element {
   const active = activeView === 'terminal' && activeProjectExtension === null
 
   return (
-    <button
-      type="button"
+    <SidebarNavItem
       data-projects-nav-entry=""
+      icon={Boxes}
+      label={translate('agentStudio.nav.projects', 'Projects')}
+      active={active}
       onClick={openWorkspaceView}
-      aria-current={active ? 'page' : undefined}
-      className={cn(
-        'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
-        active
-          ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
-          : 'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-foreground/8'
-      )}
-    >
-      <Boxes
-        className={cn('size-4 shrink-0', !active && 'text-worktree-sidebar-foreground/30')}
-        strokeWidth={active ? 2.25 : 1.75}
-      />
-      <span className="flex-1">{translate('agentStudio.nav.projects', 'Projects')}</span>
-    </button>
+    />
   )
 }

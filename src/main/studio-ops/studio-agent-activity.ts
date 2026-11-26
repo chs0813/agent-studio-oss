@@ -61,9 +61,11 @@ export function resolveActivitySource<T>(value: Lazy<T>): T {
   return isLoader(value) ? value() : value
 }
 
+/** `background` adds rows read fresh each time, outside the projection's cache. */
 export function readStudioAgentActivity(
   input: StudioActivityLoad,
-  read?: StudioActivityRead
+  read?: StudioActivityRead,
+  background: readonly StudioAgentActivity[] = []
 ): StudioAgentActivity[] {
   const candidates = read
     ? read.projection.collect(input, read.reasons)
@@ -73,7 +75,7 @@ export function readStudioAgentActivity(
         queue: resolveActivitySource(input.queue),
         hooks: resolveActivitySource(input.hooks)
       })
-  return aggregateStudioAgentActivity(candidates)
+  return aggregateStudioAgentActivity([...candidates, ...background])
 }
 
 /** Dashboard blockers retain separate conversations even when another conversation is working. */

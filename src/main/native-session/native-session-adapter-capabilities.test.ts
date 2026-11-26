@@ -36,24 +36,27 @@ describe('native session adapter capabilities', () => {
   })
 
   it.each([
-    ['claude', () => new NativeCliSessionAdapter('claude'), 'none'],
-    ['codex', () => new CodexAppServerAdapter(), 'none'],
-    ['grok', () => new GrokAcpSessionAdapter(), 'incremental'],
-    ['hermes', () => new HermesProfileRouterAdapter(), 'incremental'],
-    ['openclaw', () => new OpenClawAcpSessionAdapter(), 'incremental']
-  ] as const)('%s declares the common capability contract', (_name, create, history) => {
-    const adapter = create()
-    adapters.push(adapter)
-    expect(NativeSessionAdapterCapabilitiesSchema.parse(adapter.capabilities)).toMatchObject({
-      resume: true,
-      createSession: true,
-      send: true,
-      abort: true,
-      history,
-      modelSelection: 'structured',
-      wake: 'resumable',
-      deliveryReceipt: 'lifecycle_events',
-      concurrency: 'single_writer'
-    })
-  })
+    ['claude', () => new NativeCliSessionAdapter('claude'), 'none', 'lifecycle_events'],
+    ['codex', () => new CodexAppServerAdapter(), 'none', 'lifecycle_events'],
+    ['grok', () => new GrokAcpSessionAdapter(), 'incremental', 'lifecycle_events'],
+    ['hermes', () => new HermesProfileRouterAdapter(), 'snapshot', 'terminal_result'],
+    ['openclaw', () => new OpenClawAcpSessionAdapter(), 'incremental', 'lifecycle_events']
+  ] as const)(
+    '%s declares the common capability contract',
+    (_name, create, history, deliveryReceipt) => {
+      const adapter = create()
+      adapters.push(adapter)
+      expect(NativeSessionAdapterCapabilitiesSchema.parse(adapter.capabilities)).toMatchObject({
+        resume: true,
+        createSession: true,
+        send: true,
+        abort: true,
+        history,
+        modelSelection: 'structured',
+        wake: 'resumable',
+        deliveryReceipt,
+        concurrency: 'single_writer'
+      })
+    }
+  )
 })

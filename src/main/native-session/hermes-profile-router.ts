@@ -1,5 +1,5 @@
 import { StandardAcpAdapter } from './standard-acp-adapter'
-import { assertHermesMcpTransport, hermesAcpProfile } from './hermes-acp-profile'
+import { hermesAcpProfile } from './hermes-acp-profile'
 import type { StandardAcpOptions } from './standard-acp-profile'
 import type { NativeSessionToolSet } from '../../shared/native-session-tool-types'
 import type { SessionOptionValue } from '../../shared/native-chat-session-options'
@@ -16,25 +16,19 @@ import {
   hermesProfileFromTranscriptPath,
   normalizeHermesProfileName
 } from '../../shared/hermes-profile-identity'
-import { HermesGatewayAdapter } from './hermes-gateway'
 import { hermesBackendState } from './hermes-profile-execution-state'
-import type { HermesGatewayOptions } from './hermes-gateway-options'
 import {
   nativeSessionHome,
   readNativeSessionOwner,
   type NativeSessionOwner
 } from './native-session-owner'
 
+/** Hermes runs as a CLI agent (`hermes acp`), one ACP process per Hermes profile. */
 type HermesProfileRouterOptions = Pick<
-  HermesGatewayOptions,
-  'resolveRoleContext' | 'recordRoleContext'
+  StandardAcpOptions,
+  'resolveTools' | 'resolveMcpServers' | 'selections' | 'resolveRoleContext' | 'recordRoleContext'
 > & {
   createAdapter?: (profile: string | null) => NativeSessionAdapter
-  /** `acp` runs Hermes as a CLI agent (`hermes acp`); `gateway` uses the desktop backend. */
-  transport?: 'gateway' | 'acp'
-  /** Tools for a session no Room bound any to; only the ACP transport serves tools. */
-  resolveTools?: StandardAcpOptions['resolveTools']
-  resolveMcpServers?: StandardAcpOptions['resolveMcpServers']
 }
 
 const DEFAULT_PROFILE_KEY = '\u0000default'
@@ -55,13 +49,12 @@ export class HermesProfileRouterAdapter implements NativeSessionAdapter {
     file: 'provider_content',
     directory: 'local_path_reference'
   } as const
-  readonly turnCorrelation: 'durable_history' | 'session'
-  readonly exactSessionTurn?: true
-  readonly supportsTools?: true
+  // A prompt on the ACP CLI resolves on its terminal result, so the turn is exact.
+  readonly turnCorrelation = 'session' as const
+  readonly exactSessionTurn = true as const
+  readonly supportsTools = true as const
   readonly supportsSendGuard = true as const
-  readonly capabilities:
-    | typeof NATIVE_SESSION_CAPABILITY_PROFILES.hermesGateway
-    | typeof NATIVE_SESSION_CAPABILITY_PROFILES.standardAcp
+  readonly capabilities = NATIVE_SESSION_CAPABILITY_PROFILES.standardAcp
   private readonly createAdapter: (profile: string | null) => NativeSessionAdapter
   private readonly customFactory: boolean
   private readonly adapters = new Map<string, NativeSessionAdapter>()
@@ -69,33 +62,22 @@ export class HermesProfileRouterAdapter implements NativeSessionAdapter {
   private readonly listeners = new Set<(event: NativeSessionEvent) => void>()
   private readonly sessionProfiles = new Map<string, Set<string>>()
 
-  constructor(private readonly options: HermesProfileRouterOptions = {}) {
-    const acp = options.transport === 'acp'
+  constructor(options: HermesProfileRouterOptions = {}) {
     this.customFactory = options.createAdapter !== undefined
     this.createAdapter =
       options.createAdapter ??
-      (acp
-        ? (profile) =>
-            new StandardAcpAdapter(hermesAcpProfile(profile), {
-              resolveRoleContext: options.resolveRoleContext,
-              resolveTools: options.resolveTools,
-              resolveMcpServers: options.resolveMcpServers,
-              recordRoleContext: (binding, context, turnId) => {
-                if (context) {
-                  options.recordRoleContext?.(binding, context, turnId)
-                }
-              }
-            })
-        : (profile) => new HermesGatewayAdapter({ ...options, profile }))
-    // A prompt on the ACP CLI resolves on its terminal result, so the turn is exact.
-    this.turnCorrelation = acp ? 'session' : 'durable_history'
-    this.capabilities = acp
-      ? NATIVE_SESSION_CAPABILITY_PROFILES.standardAcp
-      : NATIVE_SESSION_CAPABILITY_PROFILES.hermesGateway
-    if (acp) {
-      this.exactSessionTurn = true
-      this.supportsTools = true
-    }
+      ((profile) =>
+        new StandardAcpAdapter(hermesAcpProfile(profile), {
+          resolveRoleContext: options.resolveRoleContext,
+          resolveTools: options.resolveTools,
+          resolveMcpServers: options.resolveMcpServers,
+          selections: options.selections,
+          recordRoleContext: (binding, context, turnId) => {
+            if (context) {
+              options.recordRoleContext?.(binding, context, turnId)
+            }
+          }
+        }))
   }
 
   getNativeSessionOwner(binding: NativeSessionBinding): NativeSessionOwner | null {
@@ -214,7 +196,6 @@ export class HermesProfileRouterAdapter implements NativeSessionAdapter {
     transcriptPath?: string
     messages?: NativeChatMessage[]
   }> {
-    await assertHermesMcpTransport(this.options, binding)
     const profile = this.resolveProfile(binding)
     const adapter = this.adapter(profile)
     if (!adapter.createSession) {
@@ -226,7 +207,6 @@ export class HermesProfileRouterAdapter implements NativeSessionAdapter {
   }
 
   async send(binding: NativeSessionBinding, text: string, options?: NativeSessionSendOptions) {
-    await assertHermesMcpTransport(this.options, binding)
     const profile = this.resolveProfile(binding)
     this.rememberProfile(binding.sessionId, profile)
     const adapter = this.adapter(profile)
@@ -245,7 +225,6 @@ export class HermesProfileRouterAdapter implements NativeSessionAdapter {
     text: string,
     options?: NativeSessionSendOptions
   ): Promise<{ turnId: string }> {
-    await assertHermesMcpTransport(this.options, binding)
     const profile = this.resolveProfile(binding)
     const adapter = this.adapter(profile)
     if (options && !adapter.supportsSendGuard) {
@@ -256,6 +235,13 @@ export class HermesProfileRouterAdapter implements NativeSessionAdapter {
     }
     this.rememberProfile(binding.sessionId, profile)
     return adapter.sendWithReceipt(binding, text, ...(options ? [options] : []))
+  }
+
+  async releaseIdle(isIdle: (sessionId: string) => boolean): Promise<number> {
+    const released = await Promise.all(
+      [...this.adapters.values()].map((adapter) => adapter.releaseIdle?.(isIdle) ?? 0)
+    )
+    return released.reduce((sum, count) => sum + count, 0)
   }
 
   async close(): Promise<void> {

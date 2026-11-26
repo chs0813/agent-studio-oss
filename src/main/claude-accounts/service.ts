@@ -22,7 +22,6 @@ import {
 import type { ClaudeRuntimeAuthService } from './runtime-auth-service'
 import type { ClaudeAccountSelectionTarget } from './runtime-selection'
 import { recordClaudeAccountSwitch } from './claude-account-switch-log'
-import { nudgeQuotaRecovery } from '../studio-ops/quota-recovery-nudge'
 
 export type ClaudeAccountAddTarget = {
   runtime?: 'host' | 'wsl'
@@ -114,10 +113,6 @@ export class ClaudeAccountService {
     const before = this.selection.list().activeAccountId
     const state = await this.selection.select(accountId, target)
     recordClaudeAccountSwitch({ from: before, to: state.activeAccountId, target })
-    if (before !== state.activeAccountId) {
-      // Work held on the old account's quota can run on the new one now; do not wait for a tick.
-      nudgeQuotaRecovery()
-    }
     return state
   }
 

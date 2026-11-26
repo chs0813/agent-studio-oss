@@ -6,11 +6,11 @@ import type { SessionOptionValue } from '../../shared/native-chat-session-option
 import type { NativeChatMessage } from '../../shared/native-chat-types'
 import type * as native from '../../shared/native-session-adapter-types'
 import type { NativeSessionToolSet } from '../../shared/native-session-tool-types'
-import { CodexAppServerConnection } from './codex-app-server-connection'
+import { CodexIdleAppServerConnection } from './codex-app-server-idle'
 import { isCodexActiveWriterError, isCodexArchivedThreadError } from './codex-app-server-errors'
 import * as codexProtocol from './codex-app-server-protocol'
 import { rememberCodexThreadBinding } from './codex-thread-binding'
-import { startCodexThread } from './codex-thread-start'
+import { codexThreadResumeParams, startCodexThread } from './codex-thread-start'
 import { CodexMcpSessions } from './codex-mcp-sessions'
 import { compileCodexInput } from './native-session-attachment-codec'
 import { codexDurableTurnReply, readCodexRecentTurns } from './codex-durable-turn'
@@ -18,10 +18,9 @@ import { appendCodexTurn } from './codex-turn-append'
 
 /** One official app-server owns all threads; thread identity outlives each turn. */
 export class CodexAppServerAdapter
-  extends CodexAppServerConnection
+  extends CodexIdleAppServerConnection
   implements native.NativeSessionAdapter
 {
-  private readonly pendingSends = new Map<string, number>()
   private readonly mcpSelections = new CodexMcpSessions(this.options.resolveMcpServers)
 
   appendInput: NonNullable<native.NativeSessionAdapter['appendInput']> = (binding, text, input) =>
@@ -96,16 +95,10 @@ export class CodexAppServerAdapter
     if (!this.resumed.has(binding.sessionId)) {
       this.mcpSelections.forget(binding.sessionId)
       try {
-        const response = await this.request('thread/resume', {
-          threadId: binding.sessionId,
-          // Why: full history of a long thread can exceed V8's string limit.
-          excludeTurns: true,
-          ...(this.sandboxMode(binding)
-            ? { sandbox: 'read-only', approvalPolicy: 'on-request' }
-            : {}),
-          ...(binding.cwd ? { cwd: binding.cwd } : {}),
-          ...(binding.model ? { model: binding.model } : {})
-        })
+        const response = await this.request(
+          'thread/resume',
+          codexThreadResumeParams(binding, this.sandboxMode(binding))
+        )
         rememberCodexThreadBinding(this.bindings, binding, response)
         this.rememberRuntimeFacts(binding.sessionId, 'thread/resume', response)
         this.readOnlyThreads.delete(binding.sessionId)
@@ -130,6 +123,17 @@ export class CodexAppServerAdapter
       this.resumed.add(binding.sessionId)
     }
     return { runtimeSessionId: binding.sessionId, messages: [] }
+  }
+
+  async isSessionHeldElsewhere(binding: native.NativeSessionBinding): Promise<boolean> {
+    const id = binding.sessionId
+    const held = () => this.readOnlyThreads.has(id) && !this.archivedThreads.has(id)
+    // A thread seen held earlier may have been released since; ask the app-server again.
+    if (held()) {
+      this.resumed.delete(id)
+      this.readOnlyThreads.delete(id)
+    }
+    return this.resume(binding).then(held, () => false)
   }
 
   async createSession(
@@ -188,15 +192,10 @@ export class CodexAppServerAdapter
       await this.request('thread/unarchive', { threadId: binding.sessionId })
     }
     if (this.readOnlyThreads.has(binding.sessionId)) {
-      const response = await this.request('thread/resume', {
-        threadId: binding.sessionId,
-        excludeTurns: true,
-        ...(this.sandboxMode(binding)
-          ? { sandbox: 'read-only', approvalPolicy: 'on-request' }
-          : {}),
-        ...(binding.cwd ? { cwd: binding.cwd } : {}),
-        ...(binding.model ? { model: binding.model } : {})
-      })
+      const response = await this.request(
+        'thread/resume',
+        codexThreadResumeParams(binding, this.sandboxMode(binding))
+      )
       this.rememberRuntimeFacts(binding.sessionId, 'thread/resume', response)
       this.readOnlyThreads.delete(binding.sessionId)
     }

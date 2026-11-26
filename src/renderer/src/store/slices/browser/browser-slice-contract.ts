@@ -31,6 +31,7 @@ import type {
 import type { WorkspaceSessionHydrationOptions } from '@/lib/workspace-session-hydration-keys'
 import type { ExecutionHostId } from '../../../../../shared/execution-host'
 import type { RuntimeBrowserPlacement } from '../../../../../shared/runtime-browser-placement'
+import type { TabSplitDirection } from '../tabs/tabs-slice-contract'
 
 export type CreateBrowserTabOptions = {
   activate?: boolean
@@ -45,6 +46,10 @@ export type CreateBrowserTabOptions = {
   browserRuntimeEnvironmentId?: string | null
   /** Creates a page that shows a workspace document instead of a URL. */
   docLocation?: BrowserPageDocLocation
+  /** Open beside this group instead of inside it. Focus stays where it was. */
+  split?: { sourceGroupId: string; splitDirection: TabSplitDirection }
+  /** Chat session that owns the page (ORCA_AGENT_SESSION_ID). */
+  agentSessionId?: string
 }
 
 export type CreateBrowserPageOptions = {

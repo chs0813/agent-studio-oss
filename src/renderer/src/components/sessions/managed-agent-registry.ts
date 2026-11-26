@@ -13,6 +13,7 @@ export {
   managedAgentIdForStatus
 } from './managed-agent-runtime-bindings'
 import type { RuntimeSystem } from './types'
+import { conversationKey } from '../../../../shared/managed-agent-session-ownership'
 import type { ManagedAgentCreateWithProfile } from '../../../../shared/managed-agent-directory-types'
 import { assertManagedAgentNameAvailable } from '../../../../shared/managed-agent-name'
 import {
@@ -185,7 +186,11 @@ export function bindManagedAgentProviderSession(
   })
 }
 
-/** Resolve a scanned provider session to its durable Studio Agent identity. */
+/**
+ * Resolve a scanned provider session to its durable Studio Agent identity: the Agent's current
+ * session, one it renewed away from, or one a Room runs for it (`conversations`, from
+ * `roomV2.listConversationOwners`).
+ */
 export function managedAgentIdForProviderSession(
   instances: readonly ManagedAgentInstance[],
   system: string,
@@ -193,19 +198,32 @@ export function managedAgentIdForProviderSession(
   owner: {
     executionHostId: string
     executionHostForInstance: (instance: ManagedAgentInstance) => string | null
-  } = { executionHostId: 'local', executionHostForInstance: () => 'local' }
+  } = { executionHostId: 'local', executionHostForInstance: () => 'local' },
+  conversations?: ReadonlyMap<string, string>
 ): string | undefined {
-  return instances.find(
+  const candidates = instances.filter(
     (instance) =>
       instance.system === system &&
-      owner.executionHostForInstance(instance) === owner.executionHostId &&
-      Boolean(
-        instance.providerSession &&
-        (instance.providerSession.id === providerSession.id ||
-          (instance.providerSession.transcriptPath !== undefined &&
-            instance.providerSession.transcriptPath === providerSession.transcriptPath))
-      )
-  )?.id
+      owner.executionHostForInstance(instance) === owner.executionHostId
+  )
+  const current = candidates.find(
+    (instance) =>
+      instance.providerSession &&
+      (instance.providerSession.id === providerSession.id ||
+        (instance.providerSession.transcriptPath !== undefined &&
+          instance.providerSession.transcriptPath === providerSession.transcriptPath))
+  )
+  if (current) {
+    return current.id
+  }
+  const renewed = candidates.filter((instance) =>
+    instance.retiredProviderSessionIds?.includes(providerSession.id)
+  )
+  if (renewed.length === 1) {
+    return renewed[0]!.id
+  }
+  const roomOwner = conversations?.get(conversationKey(system, providerSession.id))
+  return roomOwner ? candidates.find((instance) => instance.id === roomOwner)?.id : undefined
 }
 
 export function managedAgentProviderSessionChanged(

@@ -1,13 +1,24 @@
-import React from 'react'
-import { TooltipProvider } from '@/components/ui/tooltip'
+import React, { useMemo } from 'react'
+import { PanelLeftClose, PanelLeftOpen } from 'lucide-react'
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip'
+import { Button } from '@/components/ui/button'
+import { cn } from '@/lib/utils'
 import { SidebarSettingsHelpMenu } from './SidebarSettingsHelpMenu'
 import SidebarNav from './SidebarNav'
 import {
+  NAVIGATION_RAIL_COLLAPSE_THRESHOLD,
   NAVIGATION_RAIL_DEFAULT_WIDTH,
+  getNavigationRailExpandedWidth,
   getNavigationRailWidth,
+  isNavigationRailCompact,
+  resetNavigationRailToDefault,
+  setNavigationRailCompact,
   setNavigationRailWidth,
+  toggleNavigationRailCompact,
+  useNavigationRailCompact,
   useNavigationRailWidth
 } from './navigation-rail-width'
+import { NavigationRailPresentationContext } from './NavigationRailContext'
 import { translate } from '@/i18n/i18n'
 import { StudioPendingActionsWatcher } from '../studio-ops/StudioPendingActionsWatcher'
 
@@ -15,10 +26,23 @@ function beginRailResize(event: React.PointerEvent<HTMLButtonElement>): void {
   event.preventDefault()
   const startX = event.clientX
   const startWidth = getNavigationRailWidth()
-  const move = (next: PointerEvent): void =>
-    setNavigationRailWidth(startWidth + next.clientX - startX, false)
+  const startedCompact = isNavigationRailCompact()
+  const startExpandedWidth = getNavigationRailExpandedWidth()
+  const apply = (clientX: number, persist: boolean): void => {
+    const nextWidth = startWidth + clientX - startX
+    if (nextWidth < NAVIGATION_RAIL_COLLAPSE_THRESHOLD) {
+      setNavigationRailCompact(true, persist)
+      return
+    }
+    if (startedCompact && nextWidth <= startExpandedWidth) {
+      setNavigationRailCompact(false, persist)
+      return
+    }
+    setNavigationRailWidth(nextWidth, persist)
+  }
+  const move = (next: PointerEvent): void => apply(next.clientX, false)
   const end = (next: PointerEvent): void => {
-    setNavigationRailWidth(startWidth + next.clientX - startX, true)
+    apply(next.clientX, true)
     window.removeEventListener('pointermove', move)
     window.removeEventListener('pointerup', end)
     document.body.style.cursor = ''
@@ -46,32 +70,69 @@ export const APP_NAVIGATION_RAIL_WIDTH = NAVIGATION_RAIL_DEFAULT_WIDTH
  */
 export function AppNavigationRail({ style }: { style?: React.CSSProperties }): React.JSX.Element {
   const width = useNavigationRailWidth()
+  const compact = useNavigationRailCompact()
+  const presentation = useMemo(() => ({ compact, tooltipAvailable: true }), [compact])
+  const toggleLabel = compact
+    ? translate('agentStudio.navigation.expandRail', 'Expand navigation')
+    : translate('agentStudio.navigation.collapseRail', 'Collapse navigation')
+
   return (
     <TooltipProvider delayDuration={400}>
-      <div
-        data-app-navigation-rail=""
-        className="relative flex min-h-0 shrink-0 flex-col overflow-hidden border-r border-worktree-sidebar-border bg-worktree-sidebar"
-        style={{ ...style, width }}
-      >
-        <button
-          type="button"
-          data-app-navigation-rail-resize
-          aria-label={translate('agentStudio.navigation.resize', 'Resize navigation')}
-          title={translate('agentStudio.navigation.resize', 'Resize navigation')}
-          onPointerDown={beginRailResize}
-          onDoubleClick={() => setNavigationRailWidth(NAVIGATION_RAIL_DEFAULT_WIDTH, true)}
-          className="group absolute right-0 top-0 z-30 flex h-full w-2 cursor-col-resize items-stretch justify-end"
+      <NavigationRailPresentationContext.Provider value={presentation}>
+        <div
+          data-app-navigation-rail=""
+          data-navigation-rail-compact={compact ? 'true' : 'false'}
+          className="relative flex min-h-0 shrink-0 flex-col overflow-hidden border-r border-worktree-sidebar-border bg-worktree-sidebar"
+          style={{ ...style, width }}
         >
-          <span className="h-full w-px bg-transparent transition-colors group-hover:bg-ring/50 group-active:bg-ring" />
-        </button>
-        <StudioPendingActionsWatcher />
-        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-sleek">
-          <SidebarNav />
+          <button
+            type="button"
+            data-app-navigation-rail-resize
+            aria-label={translate('agentStudio.navigation.resize', 'Resize navigation')}
+            title={translate('agentStudio.navigation.resize', 'Resize navigation')}
+            onPointerDown={beginRailResize}
+            onDoubleClick={resetNavigationRailToDefault}
+            className="group absolute right-0 top-0 z-30 flex h-full w-2 cursor-col-resize items-stretch justify-end"
+          >
+            <span className="h-full w-px bg-transparent transition-colors group-hover:bg-ring/50 group-active:bg-ring" />
+          </button>
+          <StudioPendingActionsWatcher />
+          <div className="flex min-h-0 flex-1 flex-col overflow-y-auto scrollbar-sleek">
+            <SidebarNav />
+          </div>
+          <div
+            className={cn(
+              'mt-auto flex shrink-0 border-t border-worktree-sidebar-border py-1.5',
+              compact ? 'flex-col items-center gap-1 px-1.5' : 'items-center justify-between px-2'
+            )}
+          >
+            <SidebarSettingsHelpMenu />
+            <Tooltip>
+              <TooltipTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon-xs"
+                  data-app-navigation-rail-toggle=""
+                  aria-label={toggleLabel}
+                  aria-pressed={compact}
+                  className="text-muted-foreground"
+                  onClick={toggleNavigationRailCompact}
+                >
+                  {compact ? (
+                    <PanelLeftOpen className="size-3.5" />
+                  ) : (
+                    <PanelLeftClose className="size-3.5" />
+                  )}
+                </Button>
+              </TooltipTrigger>
+              <TooltipContent side={compact ? 'right' : 'top'} sideOffset={4}>
+                {toggleLabel}
+              </TooltipContent>
+            </Tooltip>
+          </div>
         </div>
-        <div className="mt-auto flex shrink-0 items-center border-t border-worktree-sidebar-border px-2 py-1.5">
-          <SidebarSettingsHelpMenu />
-        </div>
-      </div>
+      </NavigationRailPresentationContext.Provider>
     </TooltipProvider>
   )
 }

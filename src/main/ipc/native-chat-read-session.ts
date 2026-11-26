@@ -12,6 +12,7 @@ import { compactArchiveBeforeOffset } from '../../shared/native-chat-compact-bou
 import { resolveNativeChatTranscriptAgent } from '../../shared/native-chat-agent-support'
 import type { ReadTranscriptResult } from '../native-chat/transcript-reader'
 import type { NativeChatMessageQueue } from '../native-chat/native-chat-message-queue'
+import { applyAgentRoundMarks } from '../native-chat/native-chat-agent-round-marks'
 
 export type NativeChatReadSessionArgs = Pick<
   NativeSessionBinding,
@@ -26,6 +27,19 @@ export type NativeChatReadSessionArgs = Pick<
 }
 
 export async function readNativeChatSession(
+  args: NativeChatReadSessionArgs,
+  adapters: ReadonlyMap<string, NativeSessionAdapter>,
+  queue?: Pick<NativeChatMessageQueue, 'list'>
+): Promise<ReadTranscriptResult> {
+  const result = await readUnmarkedSession(args, adapters, queue)
+  // Why: no provider history keeps where an agent woke and began a new round on its own; every
+  // system's history passes here, so the boundaries Studio recorded live are restored once.
+  return 'messages' in result
+    ? { ...result, messages: applyAgentRoundMarks(args.agent, args.sessionId, result.messages) }
+    : result
+}
+
+async function readUnmarkedSession(
   args: NativeChatReadSessionArgs,
   adapters: ReadonlyMap<string, NativeSessionAdapter>,
   queue?: Pick<NativeChatMessageQueue, 'list'>

@@ -13,10 +13,6 @@ import type { RoomV2Database } from './room-v2-database'
 import type { RoomV2DomainStore } from './room-v2-domain-store'
 import { readJson, readJsonList } from './room-v2-record-utils'
 import { assertMembershipEpoch, readMembership } from './room-v2-membership'
-import {
-  reopenNativeDeliveryForQuota,
-  type RoomNativeQuotaReopen
-} from './room-v2-native-quota-reopen'
 
 /** Durable creation permits, not a second wake queue. Unknown effects never auto-retry. */
 export class RoomV2ConversationStore {
@@ -43,11 +39,6 @@ export class RoomV2ConversationStore {
   binding(roomId: string, agentId: string): RoomV2ConversationBinding | null {
     this.guard?.(roomId)
     return this.domain.getConversationBinding(roomId, agentId)
-  }
-
-  /** A proven-unexecuted quota failure goes back to a resumable hold in one transaction. */
-  reopenForQuota(input: RoomNativeQuotaReopen): void {
-    reopenNativeDeliveryForQuota(this.db, this.domain, input)
   }
 
   get(roomId: string, agentId: string): RoomV2CreationClaim | null {

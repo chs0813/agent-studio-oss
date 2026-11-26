@@ -13,6 +13,10 @@ const {
 }))
 
 vi.mock('electron', () => ({
+  app: {
+    userAgentFallback:
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.7871.250 AgentStudioTest/1.0.0 Electron/43.7.0 Safari/537.36'
+  },
   session: {
     fromPartition: sessionFromPartitionMock
   },
@@ -820,52 +824,36 @@ describe('BrowserSessionRegistry', () => {
       })
     })
 
-    it('presents a Firefox UA and strips client hints on Google auth hosts', () => {
+    it("presents Electron's stock UA on Google auth hosts and keeps Chromium's client hints", () => {
       const callback = vi.fn()
       install()(
         {
           url: 'https://accounts.google.com/v3/signin/identifier',
           requestHeaders: {
             'User-Agent': 'Chrome/147',
-            'sec-ch-ua': 'old',
-            'SEC-CH-UA-Full-Version-List': 'old',
+            'sec-ch-ua': 'browser-owned',
             'sec-ch-ua-platform': '"macOS"',
             Accept: 'text/html'
           }
         },
         callback
       )
-      const modified = callback.mock.calls[0][0].requestHeaders
-      expect(modified['User-Agent']).toMatch(/Firefox\/\d/)
-      expect(modified['User-Agent']).not.toContain('Chrome')
-      expect(Object.keys(modified).some((key) => key.toLowerCase().startsWith('sec-ch-ua'))).toBe(
-        false
-      )
-      expect(modified.Accept).toBe('text/html')
+      expect(callback.mock.calls[0][0].requestHeaders).toEqual({
+        'User-Agent': googleAuthUserAgent(),
+        'sec-ch-ua': 'browser-owned',
+        'sec-ch-ua-platform': '"macOS"',
+        Accept: 'text/html'
+      })
     })
 
-    it('strips client hints on a cross-host request that carries the Firefox auth UA', () => {
+    it('leaves cross-host requests from the auth document untouched', () => {
       const callback = vi.fn()
+      const requestHeaders = { 'User-Agent': googleAuthUserAgent(), 'sec-ch-ua': 'browser-owned' }
       install()(
-        {
-          url: 'https://play.google.com/log',
-          requestHeaders: {
-            'User-Agent': googleAuthUserAgent(),
-            'sec-ch-ua': 'old',
-            'sec-ch-ua-full-version-list': 'old',
-            'sec-ch-ua-platform': '"macOS"',
-            'sec-ch-ua-mobile': '?0'
-          }
-        },
+        { url: 'https://play.google.com/log', requestHeaders: { ...requestHeaders } },
         callback
       )
-      const modified = callback.mock.calls[0][0].requestHeaders
-      // UA stays Firefox and every client hint is dropped — one consistent identity.
-      expect(modified['User-Agent']).toBe(googleAuthUserAgent())
-      expect(modified['sec-ch-ua']).toBeUndefined()
-      expect(modified['sec-ch-ua-full-version-list']).toBeUndefined()
-      expect(modified['sec-ch-ua-platform']).toBeUndefined()
-      expect(modified['sec-ch-ua-mobile']).toBeUndefined()
+      expect(callback.mock.calls[0][0].requestHeaders).toEqual(requestHeaders)
     })
 
     it('keeps the session identity on Google app subdomains', () => {

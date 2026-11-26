@@ -7,7 +7,7 @@ import { failedAttentionDelivery, roomDeliveryFailurePlan } from './room-v2-deli
 export function startRoomFailedDeliveryRecovery(
   ticks: AutomationInspectionTicks,
   repository: RoomV2Repository,
-  delivery: Pick<RoomV2NativeDelivery, 'retryQuotaHeld'>
+  delivery: Pick<RoomV2NativeDelivery, 'retryHeld'>
 ): () => Promise<void> {
   let pending: Promise<void> | undefined
   let closed = false
@@ -48,7 +48,7 @@ export function startRoomFailedDeliveryRecovery(
         }
         repository.putDelivery({ ...failed, status: 'held', updatedAt: new Date().toISOString() })
         try {
-          await delivery.retryQuotaHeld(event, failed.attemptId, failed.agentId)
+          await delivery.retryHeld(event, failed.attemptId, failed.agentId)
         } catch {
           // A successor owns any later failure. A rejected admission must not leave the parent held.
           if (

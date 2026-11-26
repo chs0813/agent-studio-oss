@@ -73,17 +73,12 @@ export function StudioPendingActionRow({
           className="max-h-32 overflow-y-auto scrollbar-sleek whitespace-pre-wrap break-words pr-1 text-sm"
         >
           {item.summary ||
-            (target.kind === 'quota'
-              ? translate('agentStudio.pendingActions.quota', '额度恢复后需要你确认继续')
-              : target.kind === 'session'
-                ? translate(
-                    'agentStudio.pendingActions.sessionUnavailable',
-                    '权限请求暂时无法读取，请前往原会话'
-                  )
-                : translate(
-                    'agentStudio.pendingActions.terminalWaiting',
-                    '原终端正在等待你的输入'
-                  ))}
+            (target.kind === 'session'
+              ? translate(
+                  'agentStudio.pendingActions.sessionUnavailable',
+                  '权限请求暂时无法读取，请前往原会话'
+                )
+              : translate('agentStudio.pendingActions.terminalWaiting', '原终端正在等待你的输入'))}
         </p>
       ) : null}
       <p className={overdue ? 'text-xs text-agent-question-text' : 'text-xs text-muted-foreground'}>
@@ -97,6 +92,7 @@ export function StudioPendingActionRow({
       {target.kind === 'native_approval' ? (
         <NativeChatProviderApprovals
           approvals={[target.request.approval]}
+          variant="embedded"
           acknowledge={
             window.api.nativeChat.acknowledgeApproval
               ? (id) => window.api.nativeChat.acknowledgeApproval!(target.request.binding, id)

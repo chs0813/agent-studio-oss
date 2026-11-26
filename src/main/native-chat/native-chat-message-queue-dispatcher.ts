@@ -1,15 +1,16 @@
-import { nativeChatQueuePrompt } from '../../shared/native-chat-message-queue'
 import { drainNativeChatQueue } from './native-chat-queue-drain'
 import { prepareStudioSessionModel } from '../studio-staffing/studio-session-model-policy'
-import { nativeQueueRequestOrigin } from './native-chat-message-queue-attempt'
-import type { NativeQuotaIdentity } from '../../shared/native-session-adapter-types'
-import { findNativeQuotaHold } from './native-chat-quota-preview'
-import { AcpRequestError } from '../native-session/acp-json-rpc-connection'
+import {
+  nativeQueueRequestOrigin,
+  nativeQueueSendFailure
+} from './native-chat-message-queue-attempt'
 import * as queue from './native-chat-queue-receipt-selection'
 import { subscribeNativeSessionEvents } from '../native-session/native-session-adapter-registry'
-import type {
-  NativeChatQueueItem,
-  NativeChatQueueScope
+import {
+  nativeChatQueuePrompt,
+  isActiveNativeChatQueueStatus as isActive,
+  type NativeChatQueueItem,
+  type NativeChatQueueScope
 } from '../../shared/native-chat-message-queue'
 import type { NativeSessionAttachment } from '../../shared/native-session-attachments'
 import {
@@ -27,14 +28,13 @@ import {
   studioDiagnosticRef
 } from '../observability/studio-diagnostic-fields'
 import { startNativeSessionOperationSpan } from '../native-session/native-session-diagnostics'
-import { nativeChatQueueErrorCode } from './native-chat-message-queue-identity'
+import { nativeChatQueueErrorFields } from './native-chat-message-queue-identity'
+import { settleOperatorStoppedSend } from './native-chat-operator-stop'
 import { assertWorkingFolder } from './native-chat-working-folder'
 import type { NativeChatMessageQueueStore } from './native-chat-message-queue-store'
 import { nativeChatQueueScopeKey } from './native-chat-message-queue-store'
 import { NativeChatFolderWaiters } from './native-chat-folder-lock'
 import { prepareNativeNotificationContext } from './native-chat-notification-context'
-
-const activeStatuses = new Set(['dispatching', 'submitted', 'working'])
 
 type DispatcherDependencies = {
   store: NativeChatMessageQueueStore
@@ -42,6 +42,8 @@ type DispatcherDependencies = {
   now: () => Date
   validateAttachments: (input: unknown) => Promise<NativeSessionAttachment[]>
   onChange: (scope: NativeChatQueueScope) => void
+  /** Auto steer watches each reply in progress: when it is sent and as its tool calls move. */
+  turnActivity?: { submitted(scopeKey: string): void; event(event: NativeSessionEvent): void }
   /** Whether a chat's working folder exists; the host checks the disk, tests may omit it. */
   workingFolderExists?: (path: string) => Promise<boolean>
 }
@@ -145,7 +147,11 @@ export class NativeChatMessageQueueDispatcher {
       return
     }
     let current = recordNativeChatQueueStatus(this.deps, item, 'dispatching')
-    current = prepareNativeNotificationContext(this.deps.store, current)
+    current = prepareNativeNotificationContext(
+      this.deps.store,
+      current,
+      this.deps.now().toISOString()
+    )
     item = current
     let crossedSendGate = false
     let providerCallStarted = false
@@ -179,16 +185,12 @@ export class NativeChatMessageQueueDispatcher {
         span.end()
         return
       }
-      const beforeSend = (identity?: NativeQuotaIdentity) => {
+      const beforeSend = () => {
         if (crossedSendGate) {
           return
         }
         if (this.closed || this.deps.store.get(item.id)?.status !== 'dispatching') {
           throw new Error('native_chat_queue_submission_cancelled')
-        }
-        if (identity && findNativeQuotaHold(this.deps.store, identity)) {
-          this.deps.store.put({ ...current, quotaIdentity: identity })
-          throw new Error('native_chat_quota_paused')
         }
         crossedSendGate = true
         current = recordNativeChatQueueStatus(this.deps, current, 'submitted')
@@ -226,7 +228,7 @@ export class NativeChatMessageQueueDispatcher {
       if (!result?.turnId) {
         throw new Error('native_chat_queue_turn_receipt_missing')
       }
-      if (latest && activeStatuses.has(latest.status)) {
+      if (latest && isActive(latest.status)) {
         this.deps.store.put({
           ...latest,
           turnId: result.turnId,
@@ -244,7 +246,7 @@ export class NativeChatMessageQueueDispatcher {
           this.acceptEvent(event)
         }
         const afterEvents = this.deps.store.get(item.id)
-        if (hasTerminalReceipt && afterEvents && activeStatuses.has(afterEvents.status)) {
+        if (hasTerminalReceipt && afterEvents && isActive(afterEvents.status)) {
           this.deps.store.put({
             ...afterEvents,
             status: 'completed',
@@ -258,7 +260,7 @@ export class NativeChatMessageQueueDispatcher {
       span.end()
     } catch (error) {
       const latest = this.closed ? null : this.deps.store.get(item.id)
-      if (!latest || !activeStatuses.has(latest.status)) {
+      if (!latest || !isActive(latest.status)) {
         return
       }
       const early = this.earlyLifecycles.get(nativeChatQueueScopeKey(item))
@@ -270,23 +272,18 @@ export class NativeChatMessageQueueDispatcher {
         span.end()
         return
       }
+      if (settleOperatorStoppedSend(this.deps, latest, (key) => this.requestDrain(key))) {
+        span.setAttribute('outcome', 'interrupted')
+        return span.end()
+      }
       const notSent = !providerCallStarted || (adapter.supportsSendGuard && !crossedSendGate)
-      // An agent that answered the turn with an error ended it: a known failure, not a
-      // send whose outcome needs review, so the queue keeps moving.
-      const answeredFailure = !notSent && error instanceof AcpRequestError
-      const status = notSent || answeredFailure ? 'failed' : 'unknown'
-      const errorCode = nativeChatQueueErrorCode(error)
-      if (notSent && errorCode === 'native_chat_quota_paused') {
-        recordNativeChatQueueStatus(this.deps, latest, 'queued')
-        span.setAttribute('outcome', 'quota_paused')
-        span.end()
-        return
+      const { answeredFailure, status, failureKind } = nativeQueueSendFailure(notSent, error)
+      const { errorCode, errorDetail } = nativeChatQueueErrorFields(error)
+      if (errorDetail) {
+        console.warn(`[native-chat-queue] ${item.binding.agent} dispatch failed: ${errorDetail}`)
       }
       if (phase === 'adapter_send') {
-        phase =
-          !providerCallStarted || (adapter.supportsSendGuard && !crossedSendGate)
-            ? 'adapter_before_send'
-            : 'adapter_after_send'
+        phase = notSent ? 'adapter_before_send' : 'adapter_after_send'
       }
       const diagnosticErrorCode = studioDiagnosticErrorCode(
         error,
@@ -295,8 +292,9 @@ export class NativeChatMessageQueueDispatcher {
       this.deps.store.put({
         ...latest,
         status,
-        failureKind: answeredFailure ? 'execution' : status === 'failed' ? 'not_sent' : undefined,
+        failureKind,
         errorCode,
+        ...(errorDetail ? { errorDetail } : {}),
         updatedAt: this.deps.now().toISOString()
       })
       this.deps.onChange(latest)

@@ -13,6 +13,7 @@ import { workflowReviewDeliveryTool } from '../room-v2/room-v2-workflow-review-d
 import { studioMessagingTools } from './studio-agent-messaging'
 import { studioApprovalTools } from './studio-approval-tools'
 import { studioKnowledgeTools } from '../studio-knowledge/studio-knowledge-tools'
+import { feishuSupportTools } from '../feishu-support/feishu-support-tool'
 
 export const registeredStudioTools = [
   ...roomOrganizationTools,
@@ -22,6 +23,7 @@ export const registeredStudioTools = [
   ...studioMessagingTools,
   ...studioApprovalTools,
   ...studioKnowledgeTools,
+  ...feishuSupportTools,
   workflowReviewRoundTool,
   workflowReviewDeliveryTool
 ]
@@ -36,9 +38,19 @@ const details: Record<StudioPermissionId, Detail> = {
   [IDs.appoint]: { label: 'Appoint a post holder', group: 'organization', risk: 'high' },
   [IDs.handOverPost]: { label: 'Hand a post over', group: 'organization', risk: 'high' },
   [IDs.setPostTier]: { label: 'Set a post holder model tier', group: 'organization', risk: 'high' },
+  [IDs.setMemberWorkspace]: {
+    label: 'Move a post holder working directory',
+    group: 'organization',
+    risk: 'medium'
+  },
   [IDs.listTickets]: { label: 'Read tickets', group: 'tickets', risk: 'low' },
   [IDs.searchKnowledge]: { label: 'Search knowledge', group: 'tickets', risk: 'low' },
   [IDs.knowledgeFeedback]: { label: 'Report knowledge use', group: 'tickets', risk: 'low' },
+  [IDs.feishuSend]: {
+    label: 'Send to a Feishu support group',
+    group: 'communication',
+    risk: 'medium'
+  },
   [IDs.assignTicket]: { label: 'Assign a ticket', group: 'tickets', risk: 'medium' },
   [IDs.deliverTicket]: { label: 'Deliver a ticket', group: 'tickets', risk: 'medium' },
   [IDs.reviewTicket]: { label: 'Review a ticket', group: 'tickets', risk: 'high' },

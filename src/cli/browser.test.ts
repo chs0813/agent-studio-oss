@@ -152,6 +152,25 @@ describe('orca cli browser page targeting', () => {
     expect(call[1]).not.toHaveProperty('focus')
   })
 
+  it('creates a tab in the chat workspace, independent of cwd', async () => {
+    vi.stubEnv('ORCA_STRUCTURED_SESSION', '1')
+    vi.stubEnv('ORCA_AGENT_SESSION_ID', 'chat-session')
+    vi.stubEnv('ORCA_AGENT_WORKSPACE_ID', 'folder:chat-workspace')
+    queueFixtures(callMock, okFixture('req_chat_create', { browserPageId: 'page-chat' }))
+    vi.spyOn(console, 'log').mockImplementation(() => {})
+
+    try {
+      await main(['tab', 'create', '--json'], '/tmp/unrelated')
+      expect(callMock).toHaveBeenCalledWith(
+        'browser.tabCreate',
+        expect.objectContaining({ worktree: 'id:folder:chat-workspace' }),
+        { timeoutMs: 60_000 }
+      )
+    } finally {
+      vi.unstubAllEnvs()
+    }
+  })
+
   it('passes explicit profile ids to tab create', async () => {
     queueFixtures(callMock, okFixture('req_create', { browserPageId: 'page-3' }))
     vi.spyOn(console, 'log').mockImplementation(() => {})

@@ -5,7 +5,7 @@ import { getDefaultSettings } from '../../../../shared/constants'
 import { DirectMessageSettings } from './DirectMessageSettings'
 vi.mock('@/i18n/i18n', () => ({ translate: (_key: string, fallback: string) => fallback }))
 afterEach(cleanup)
-it('validates pair limits and resets to six without overwriting other parameters', () => {
+it('validates pair limits and resets to twenty without overwriting other parameters', () => {
   const update = vi.fn()
   render(
     <DirectMessageSettings
@@ -14,7 +14,7 @@ it('validates pair limits and resets to six without overwriting other parameters
     />
   )
   const input = screen.getByRole('spinbutton')
-  expect(input).toHaveProperty('value', '6')
+  expect(input).toHaveProperty('value', '20')
   fireEvent.change(input, { target: { value: '0' } })
   fireEvent.change(input, { target: { value: '101' } })
   expect(update).not.toHaveBeenCalled()
@@ -24,6 +24,6 @@ it('validates pair limits and resets to six without overwriting other parameters
   })
   fireEvent.click(screen.getByRole('button', { name: '恢复默认' }))
   expect(update).toHaveBeenLastCalledWith({
-    studioRuntimeParameters: { unknownMinutes: 45, directMessageHourlyLimit: 6 }
+    studioRuntimeParameters: { unknownMinutes: 45, directMessageHourlyLimit: 20 }
   })
 })

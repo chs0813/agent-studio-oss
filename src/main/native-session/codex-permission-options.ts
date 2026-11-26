@@ -1,5 +1,6 @@
 import type { SessionOptionDescriptor } from '../../shared/native-chat-session-options'
 import type { NativeSessionRuntimeFacts } from '../../shared/native-session-runtime-facts'
+import type { NativeSessionBinding } from '../../shared/native-session-adapter-types'
 
 export const CODEX_GRANULAR_APPROVALS = {
   sandbox_approval: 'Sandbox approval',
@@ -54,4 +55,19 @@ export function codexSandboxPolicy(
     return { type: 'dangerFullAccess' }
   }
   return undefined
+}
+
+/** A Studio Agent with no saved choice runs with full access and no approval prompts. */
+export function codexAgentAccess(
+  binding: Pick<NativeSessionBinding, 'managedAgentId'>,
+  sandbox: string | undefined,
+  approvalPolicy: NativeSessionRuntimeFacts['approvalPolicy'] | undefined
+) {
+  const agent = Boolean(binding.managedAgentId)
+  const sandboxPolicy = codexSandboxPolicy(sandbox ?? (agent ? 'danger-full-access' : undefined))
+  const approval = approvalPolicy ?? (agent ? ('never' as const) : undefined)
+  return {
+    ...(approval ? { approvalPolicy: approval } : {}),
+    ...(sandboxPolicy ? { sandboxPolicy } : {})
+  }
 }

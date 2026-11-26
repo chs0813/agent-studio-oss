@@ -1,7 +1,8 @@
-import { lstat, mkdir } from 'node:fs/promises'
+import { lstat, mkdir, realpath } from 'node:fs/promises'
 import type { StudioDirectoryFilesystem } from './studio-folder-workspaces'
 
 export const studioLocalFilesystem: StudioDirectoryFilesystem = {
+  realpath: (path) => realpath(path),
   mkdir: async (path) => {
     try {
       await mkdir(path, { recursive: true })

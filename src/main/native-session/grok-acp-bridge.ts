@@ -1,6 +1,8 @@
+import { watchBackgroundWork } from './native-session-background-registry'
 import { AcpRequestError } from './acp-json-rpc-connection'
 import { randomUUID } from 'node:crypto'
 import { acpPromptRefusalReason } from './acp-prompt-refusal'
+import { acpModelUnavailableFailure } from './acp-model-unavailable'
 import type { NativeChatMessage } from '../../shared/native-chat-types'
 import type {
   NativeSessionBinding,
@@ -25,6 +27,11 @@ export class GrokAcpBridge extends GrokAcpTransport {
   private selectedMcp: StudioMcpResolvedServer[] = []
   private closing: Promise<void> | null = null
 
+  constructor(...args: ConstructorParameters<typeof GrokAcpTransport>) {
+    super(...args)
+    watchBackgroundWork(this, () => this.binding)
+  }
+
   servesMcp(values: StudioMcpResolvedServer[]): boolean {
     return JSON.stringify(values) === JSON.stringify(this.selectedMcp)
   }
@@ -39,6 +46,15 @@ export class GrokAcpBridge extends GrokAcpTransport {
       (tools ? Boolean(this.mcp?.serves(tools)) : !this.mcp) &&
       grokAcpBindingsMatch(this.binding, binding)
     )
+  }
+
+  /**
+   * Reading the pickers needs only the same session and selection, not the same folder or Agent.
+   * Why: two views of one session with different bindings each reopened it for the other.
+   */
+  answersControlsRead(binding: NativeSessionBinding): boolean {
+    const { cwd, managedAgentId, agentInstanceId } = this.binding
+    return grokAcpBindingsMatch(this.binding, { ...binding, cwd, managedAgentId, agentInstanceId })
   }
 
   async resume(
@@ -156,10 +172,17 @@ export class GrokAcpBridge extends GrokAcpTransport {
       if (this.executionState !== 'exited') {
         this.executionState = 'unverifiable'
       }
-      if (!active.aborted) {
-        this.eventState.finishPrompt(active, error instanceof Error ? error.message : String(error))
+      // A process that lost the session's model fails every later turn; the next send reopens it.
+      const failure = acpModelUnavailableFailure(error, 'Grok')
+      if (failure) {
+        this.quarantined = true
       }
-      throw error
+      const reported = failure ?? error
+      if (!active.aborted) {
+        const message = reported instanceof Error ? reported.message : String(reported)
+        this.eventState.finishPrompt(active, message)
+      }
+      throw reported
     } finally {
       this.controls.approvals.cancel()
       this.promptInFlight = false
@@ -213,6 +236,11 @@ export class GrokAcpBridge extends GrokAcpTransport {
 
   isBusy(): boolean {
     return this.promptInFlight
+  }
+
+  /** The agent still works after its turn (a background command); closing would cancel it. */
+  hasBackgroundWork(): boolean {
+    return !this.promptInFlight && !this.quarantined && this.eventState.hasBackgroundWork()
   }
 
   isQuarantined(): boolean {

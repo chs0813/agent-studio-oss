@@ -1,13 +1,20 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 
-import { googleAuthUserAgent } from './browser-google-auth-ua'
+vi.mock('electron', () => ({
+  app: {
+    userAgentFallback:
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.7871.250 AgentStudioTest/1.0.0 Electron/43.7.0 Safari/537.36'
+  }
+}))
+
+import { googleAuthUserAgent, googleAuthUserAgentMetadata } from './browser-google-auth-ua'
 import { buildViewportUserAgentOverride } from './browser-viewport-user-agent'
 
 const CHROME_UA =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/134.0.0.0 Safari/537.36'
 
 describe('buildViewportUserAgentOverride', () => {
-  it('presents the Firefox UA on Google auth hosts regardless of the preset', () => {
+  it("presents the stock UA with Chromium's own metadata on Google auth hosts regardless of the preset", () => {
     for (const mobile of [false, true]) {
       const override = buildViewportUserAgentOverride({
         url: 'https://accounts.google.com/v3/signin/identifier',
@@ -15,8 +22,8 @@ describe('buildViewportUserAgentOverride', () => {
         baseUserAgent: CHROME_UA
       })
       expect(override.userAgent).toBe(googleAuthUserAgent())
-      // Real Firefox emits no client hints, so Chrome brands would contradict the stripped headers.
-      expect(override.userAgentMetadata).toBeUndefined()
+      // Without metadata the CDP override would empty navigator.userAgentData.
+      expect(override.userAgentMetadata).toEqual(googleAuthUserAgentMetadata())
     }
   })
 
@@ -50,7 +57,8 @@ describe('buildViewportUserAgentOverride', () => {
     const override = buildViewportUserAgentOverride({
       url: 'https://example.com/',
       mobile: true,
-      baseUserAgent: googleAuthUserAgent()
+      baseUserAgent:
+        'Mozilla/5.0 (Macintosh; Intel Mac OS X 10.15; rv:140.0) Gecko/20100101 Firefox/140.0'
     })
     expect(override.userAgent).toContain('CriOS/134.0.0.0')
   })

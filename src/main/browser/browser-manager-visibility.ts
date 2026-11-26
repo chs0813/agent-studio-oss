@@ -1,3 +1,5 @@
+import { webContents } from 'electron'
+import { rendererPublicationThrottle } from '../window/renderer-publication-throttle'
 import {
   AUTOMATION_VISIBILITY_ACQUIRE_TIMEOUT_MS,
   createNoopRestoreForTimedOutAutomationAcquire,
@@ -6,8 +8,36 @@ import {
   resolveWithTimeout
 } from './browser-manager-types'
 import { BrowserManagerState } from './browser-manager-state'
+import { BrowserPageEvents, type BrowserPageEvent } from './browser-page-events'
+import { focusGuardUnavailableError, guardPaneFocusForAgentInput } from './agent-input-focus-guard'
 
 export abstract class BrowserManagerVisibility extends BrowserManagerState {
+  protected readonly pageEvents = new BrowserPageEvents()
+
+  // Why: tabs requested, popup outcomes and downloads attributed to the page, as they happen.
+  observePageEvents(
+    browserPageId: string,
+    listener: (event: BrowserPageEvent) => void
+  ): () => void {
+    return this.pageEvents.observe(browserPageId, listener)
+  }
+
+  // Why: a guest throttles while idle; a command, capture or stream leases it active until released.
+  holdGuestActive(guestWebContentsId: number): () => void {
+    const guest = webContents.fromId(guestWebContentsId)
+    return guest && !guest.isDestroyed() ? rendererPublicationThrottle.acquire(guest) : () => {}
+  }
+
+  // Why: an agent press moves Chromium focus into the guest; its pane puts the user's focus back.
+  guardUserFocusForAgentInput(guestWebContentsId: number): Promise<() => void> {
+    const browserPageId = this.resolveBrowserTabIdForGuestWebContentsId(guestWebContentsId)
+    const renderer = browserPageId ? this.resolveRendererForBrowserTab(browserPageId) : null
+    if (!browserPageId || !renderer || renderer.isDestroyed()) {
+      return Promise.reject(focusGuardUnavailableError())
+    }
+    return guardPaneFocusForAgentInput(renderer, browserPageId)
+  }
+
   // Why: screenshots target page ids but visible chrome is keyed by workspace id; activate by workspace or the webview stays hidden and capture times out.
   async ensureWebviewVisible(guestWebContentsId: number): Promise<() => void> {
     const browserPageId = this.resolveBrowserTabIdForGuestWebContentsId(guestWebContentsId)

@@ -27,8 +27,7 @@ export abstract class BrowserManagerGuestPolicy extends BrowserManagerGuestClean
       this.popupOwnerContextByGuestId.set(guest.id, inheritedOwnerContext)
     }
     const disposeAuthDetachTracking = this.trackDebuggerDetachForAuthUserAgent(guest)
-    // Why: disable throttling so background screenshots still get frames; else the compositor stalls and capture returns empty.
-    guest.setBackgroundThrottling(false)
+    // Why: idle guests may throttle; commands, captures and streams lease the guest active via holdGuestActive.
     const disposePopupPolicy = this.installGuestPopupPolicy(guest, !inheritedOwnerContext)
     const disposeNavigationPolicy = this.installGuestNavigationPolicy(guest)
 

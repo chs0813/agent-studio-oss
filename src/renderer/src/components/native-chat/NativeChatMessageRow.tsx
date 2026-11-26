@@ -135,8 +135,10 @@ export const MessageRow = memo(function MessageRow({
             the prompt reads apart from the assistant's body copy. */}
         <div
           className={cn(
-            'max-w-[85%] rounded-lg px-3.5 py-2.5 text-sm text-foreground',
-            delivery?.origin ? 'rounded-tl-sm border bg-background' : 'rounded-tr-sm bg-muted'
+            'max-w-[85%] rounded-xl px-4 py-2.5 text-sm leading-relaxed text-foreground shadow-xs',
+            delivery?.origin
+              ? 'rounded-tl-sm border bg-background'
+              : 'rounded-br-sm border border-border/40 bg-muted/80'
           )}
         >
           {markdown ? (

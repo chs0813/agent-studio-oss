@@ -1,3 +1,4 @@
+import { codexThreadBrowserEnvConfig } from './codex-thread-browser-env'
 import { expect, it, vi } from 'vitest'
 import type { StudioMcpResolvedServer } from '../../shared/studio-mcp'
 import { CodexMcpSessions } from './codex-mcp-sessions'
@@ -14,7 +15,13 @@ it('applies per-thread additions and removes only its prior additional override'
   const guard = vi.fn()
   const request = vi.fn(async (method: string) =>
     method === 'config/read'
-      ? { config: { mcp_servers: { notes: { command: 'now-native', args: [] } } }, layers: [] }
+      ? {
+          config: {
+            ...codexThreadBrowserEnvConfig(binding),
+            mcp_servers: { notes: { command: 'now-native', args: [] } }
+          },
+          layers: []
+        }
       : {}
   )
   const policy = new CodexMcpSessions(async () => values)
@@ -23,7 +30,10 @@ it('applies per-thread additions and removes only its prior additional override'
     threadId: 'original',
     cwd: '/local/checkout',
     excludeTurns: true,
-    config: { mcp_servers: { notes: { command: 'fixture', args: [] } } }
+    config: {
+      ...codexThreadBrowserEnvConfig(binding),
+      mcp_servers: { notes: { command: 'fixture', args: [] } }
+    }
   })
   expect(guard).toHaveBeenCalledOnce()
   await policy.beforeSend(binding, request, () => false, guard)
@@ -34,7 +44,10 @@ it('applies per-thread additions and removes only its prior additional override'
     threadId: 'original',
     cwd: '/local/checkout',
     excludeTurns: true,
-    config: { mcp_servers: { notes: { command: 'now-native', args: [] } } }
+    config: {
+      ...codexThreadBrowserEnvConfig(binding),
+      mcp_servers: { notes: { command: 'now-native', args: [] } }
+    }
   })
 })
 
@@ -52,11 +65,17 @@ it('does not mutate a live turn or start an RPC when no distribution exists', as
 
 it('preserves active original project declarations without forwarding their server values', async () => {
   const request = vi.fn(async () => ({
-    config: { mcp_servers: { notes: { command: 'private-project-value', args: [] } } },
+    config: {
+      ...codexThreadBrowserEnvConfig(binding),
+      mcp_servers: { notes: { command: 'private-project-value', args: [] } }
+    },
     layers: [
       {
         name: { type: 'project' },
-        config: { mcp_servers: { notes: { command: 'private-project-value' } } },
+        config: {
+          ...codexThreadBrowserEnvConfig(binding),
+          mcp_servers: { notes: { command: 'private-project-value' } }
+        },
         disabledReason: null
       }
     ]

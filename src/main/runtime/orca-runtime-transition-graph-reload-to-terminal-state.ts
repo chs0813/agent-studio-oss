@@ -12,6 +12,7 @@ import type { TerminalWorkspaceLaunchScope } from './runtime-legacy-worker-termi
 import { getSshFilesystemProvider } from '../providers/ssh-filesystem-dispatch'
 import { folderWorkspaceKey, parseWorkspaceKey } from '../../shared/workspace-scope'
 import type { ResolvedWorktree } from './runtime-worktree-path-identity'
+import { FLOATING_TERMINAL_WORKTREE_ID } from '../../shared/constants'
 import type { BrowserExecutionHostKeyResolution } from './runtime-browser-client-page-adoption'
 import { browserNetworkExecutionHostKey } from '../browser/browser-network-execution-route'
 import type { ClientHostedBrowserRpcRoute } from './runtime-browser-client-automation'
@@ -151,7 +152,12 @@ export class OrcaRuntimeWithTransitionGraphReloadToTerminalState extends OrcaRun
       : (await this.resolveWorktreeSelector(selector)).id
   }
 
-  protected async resolveBrowserWorkspace(selector: string): Promise<ResolvedWorktree> {
+  protected async resolveBrowserWorkspace(
+    selector: string
+  ): Promise<Pick<ResolvedWorktree, 'id' | 'hostId' | 'repoId'> | { id: string; hostId: 'local' }> {
+    if (selector === `id:${FLOATING_TERMINAL_WORKTREE_ID}`) {
+      return { id: FLOATING_TERMINAL_WORKTREE_ID, hostId: 'local' }
+    }
     const folderScope = await this.resolveFolderWorkspaceLaunchScope(selector)
     return folderScope?.folderWorkspace
       ? this.folderWorkspaceToResolvedWorktree(folderScope.folderWorkspace)
@@ -181,7 +187,7 @@ export class OrcaRuntimeWithTransitionGraphReloadToTerminalState extends OrcaRun
   async resolveBrowserExecutionHostKeyForWorkspace(
     workspaceId: string
   ): Promise<BrowserExecutionHostKeyResolution> {
-    let worktree: ResolvedWorktree
+    let worktree: Awaited<ReturnType<typeof this.resolveBrowserWorkspace>>
     try {
       worktree = await this.resolveBrowserWorkspace(`id:${workspaceId}`)
     } catch {

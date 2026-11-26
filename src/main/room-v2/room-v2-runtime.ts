@@ -1,6 +1,7 @@
 import { nativeRecovery, operatorGrants } from './room-v2-runtime-owners'
 import { startRoomBriefAutomation, type RoomV2BriefAutomation } from './room-v2-brief-automation'
 import type { ManagedAgentInstance } from '../../shared/managed-agent-types'
+import type { StudioAgentWorkspaceMigrationResult } from '../../shared/studio-agent-workspace-migration'
 import { AutomationInspectionTicks } from '../automations/automation-inspection-ticks'
 import {
   roomAgentActionCaller,
@@ -16,12 +17,11 @@ import { RoomV2Repository } from './room-v2-repository'
 import type { CollaborationKernelRepository } from '../collaboration-kernel/collaboration-kernel-repository'
 import { reconcileRoomNativeWakes } from './room-v2-restart-recovery'
 import { repairRoomDeliveryAttention } from './room-v2-delivery-attention'
+import { retireRoomQuotaHolds } from './room-v2-quota-retirement'
 import { RoomV2NativeConversations } from './room-v2-native-conversations'
 import { checkRoomMemberDeliverable } from './room-v2-member-deliverable'
 import { RoomV2NativeDelivery } from './room-v2-native-delivery'
 import { RoomV2NativeRecovery } from './room-v2-native-recovery'
-import { RoomV2QuotaRecovery, startRoomQuotaMonitor } from './room-v2-quota-recovery'
-import type { StudioQuotaRecoveryMonitor } from '../studio-ops/studio-quota-recovery-monitor'
 import { RoomV2AgentActions } from './room-v2-agent-actions'
 import type { RoomV2DiscussionRounds } from './room-v2-discussion-rounds'
 import { composeRoomConversationFlow } from './room-v2-conversation-flow'
@@ -51,13 +51,13 @@ export type {
  */
 export class RoomV2Runtime {
   createAgentWithWorkspace?: (value: unknown) => Promise<ManagedAgentInstance>
+  /** The guarded default-directory move, registered with the managed-Agent workspace IPC. */
+  migrateAgentWorkspace?: (value: unknown) => Promise<StudioAgentWorkspaceMigrationResult>
   private briefAutomation: RoomV2BriefAutomation | null = null
   private store: RoomV2Repository | null = null
   private delivery: RoomV2NativeDelivery | null = null
   private conversations: RoomV2NativeConversations | null = null
   private recovery: RoomV2NativeRecovery | null = null
-  private quotaRecovery: RoomV2QuotaRecovery | null = null
-  private quotaMonitor: StudioQuotaRecoveryMonitor | null = null
   private agentActions: RoomV2AgentActions | null = null
   private agentToolBridge: RoomV2AgentToolBridge | null = null
   private operatorGrants: RoomV2OperatorGrants | null = null
@@ -131,13 +131,11 @@ export class RoomV2Runtime {
             conversations,
             replyCommitted,
             native.describeAgent,
-            describePeers,
-            native.getQuotaHold
+            describePeers
           )
           this.delivery = new RoomV2NativeDelivery({
             settleExitedBusyWake: this.recovery.settleExitedBusyWake,
             subscribeTick: this.automationTicks.subscribeTick.bind(this.automationTicks),
-            getQuotaHold: native.getQuotaHold,
             repository: this.repository,
             kernel,
             coordinator: native.coordinator,
@@ -158,12 +156,6 @@ export class RoomV2Runtime {
               : {})
           })
           this.recovery.startInspection(this.automationTicks, this.delivery)
-          this.quotaRecovery = new RoomV2QuotaRecovery(
-            this.repository,
-            conversations,
-            this.delivery,
-            native
-          )
           if (bridge || native.resolveAgentActionCaller) {
             this.agentActions = new RoomV2AgentActions({
               repository: this.repository,
@@ -183,8 +175,8 @@ export class RoomV2Runtime {
           this.kernel
         )
       }
+      retireRoomQuotaHolds(this.repository, new Date().toISOString())
       this.status = { ready: true, legacyImport: receipt, errorCode: null }
-      this.quotaMonitor = startRoomQuotaMonitor(this.quotaRecovery, native, this.automationTicks)
       console.info('[room-v2] ready', {
         replayed: receipt.replayed,
         rooms: receipt.roomCount,
@@ -265,20 +257,6 @@ export class RoomV2Runtime {
   nativeRecoveryReference = (roomId: string, attentionId: string) =>
     this.requireNativeRecovery().reference(roomId, attentionId)
 
-  previewQuotaRecovery(roomId: string, attentionId: string) {
-    if (!this.quotaRecovery) {
-      return Promise.reject(new Error('room_quota_recovery_unavailable'))
-    }
-    return this.quotaRecovery.preview(roomId, attentionId)
-  }
-
-  resumeQuotaDelivery(roomId: string, attentionId: string, expectedItemIds: readonly string[]) {
-    if (!this.quotaRecovery) {
-      return Promise.reject(new Error('room_quota_recovery_unavailable'))
-    }
-    return this.quotaRecovery.resume(roomId, attentionId, expectedItemIds)
-  }
-
   recoverNativeReply = async (roomId: string, attentionId: string) =>
     this.requireNativeRecovery().recover(roomId, attentionId)
 
@@ -323,8 +301,6 @@ export class RoomV2Runtime {
     const briefs = this.briefAutomation?.close()
     this.tickets?.close()
     const inspection = this.recovery?.close()
-    const monitoring = this.quotaMonitor?.close()
-    this.quotaMonitor = null
     this.agentToolBridge?.close()
     this.agentActions?.close()
     if (this.store) {
@@ -333,10 +309,9 @@ export class RoomV2Runtime {
     this.operatorGrants = null
     this.delivery = null
     this.conversations = null
-    this.quotaRecovery = null
     this.store = null
     this.closePromise = delivery
-      ? Promise.all([delivery.close(), monitoring, inspection, briefs]).then(() => store?.close())
+      ? Promise.all([delivery.close(), inspection, briefs]).then(() => store?.close())
       : Promise.all([inspection, briefs]).then(() => store?.close())
     return this.closePromise
   }

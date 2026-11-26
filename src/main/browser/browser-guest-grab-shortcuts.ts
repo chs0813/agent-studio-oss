@@ -1,3 +1,4 @@
+import { isAgentInjectingInput } from './agent-input-injection'
 import { keybindingMatchesAction, type KeybindingOverrides } from '../../shared/keybindings'
 import type { ResolveRenderer } from './browser-guest-renderer-target'
 
@@ -11,6 +12,10 @@ export function setupGrabShortcutForwarding(args: {
 }): () => void {
   const { browserTabId, guest, resolveRenderer, hasActiveGrabOp, getKeybindings } = args
   const handler = (event: Electron.Event, input: Electron.Input): void => {
+    // Why: agent-injected keys must not run Orca shortcuts or grab actions (#20595).
+    if (isAgentInjectingInput(guest)) {
+      return
+    }
     if (input.type !== 'keyDown') {
       return
     }

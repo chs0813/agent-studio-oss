@@ -31,8 +31,6 @@ import type {
   RoomV2RoomRequest,
   RoomV2RecoveryRequest,
   RoomV2RecoveryReview,
-  RoomV2QuotaResumeRequest,
-  RoomV2QuotaRecoveryPreview,
   RoomV2SessionLocationRequest,
   RoomV2SessionLocation,
   RoomV2RuntimeStatus,
@@ -45,6 +43,7 @@ import type {
   RoomV2UndeliveredResolveRequest,
   RoomV2UpdateRequest
 } from '../../shared/room-v2-api-types'
+import type { ManagedAgentConversation } from '../../shared/managed-agent-session-ownership'
 export type { RoomV2Event }
 
 export type RoomV2Api = {
@@ -52,11 +51,10 @@ export type RoomV2Api = {
   findSessionLocation: (
     request: RoomV2SessionLocationRequest
   ) => Promise<RoomV2SessionLocation | null>
+  listConversationOwners: () => Promise<ManagedAgentConversation[]>
   listRooms: (request?: RoomV2ListRequest) => Promise<RoomV2Overview[]>
   getRoom: (request: RoomV2RoomRequest) => Promise<RoomV2Snapshot>
   reviewRecovery: (request: RoomV2RecoveryRequest) => Promise<RoomV2RecoveryReview>
-  previewQuotaRecovery: (request: RoomV2RecoveryRequest) => Promise<RoomV2QuotaRecoveryPreview>
-  resumeQuotaDelivery: (request: RoomV2QuotaResumeRequest) => Promise<WakeReceipt>
   recoverReply: (request: RoomV2RecoveryRequest) => Promise<RoomV2Event>
   abandonDelivery: (request: RoomV2RecoveryRequest) => Promise<RoomV2Event>
   listMessageReceipts: (
@@ -126,6 +124,12 @@ export type RoomV2Api = {
   reassignTicket: (request: { ticketId: string; department: string }) => Promise<StudioTicket>
   /** Add a department the think tank asked for, with its preset posts and no Agents yet. */
   createDepartment: (request: { name: string; purpose?: string }) => Promise<{ unitId: string }>
+  /** A project department under `parentId`, working in an added repository or folder. */
+  createProjectDepartment: (request: {
+    parentId: string
+    name: string
+    repoId: string
+  }) => Promise<{ unitId: string }>
   /** Give an organization unit its lead, project and Room so it can take tickets. */
   setupDepartment: (request: {
     unitId: string

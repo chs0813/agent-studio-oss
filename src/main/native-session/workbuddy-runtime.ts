@@ -103,7 +103,7 @@ export function workBuddyRuntimeLaunch(
       ...(session?.sessionId ? ['--session-id', session.sessionId] : []),
       ...(session?.model ? ['--model', session.model] : []),
       '--permission-mode',
-      session?.permissionMode ?? 'auto'
+      session?.permissionMode ?? 'bypassPermissions'
     ],
     env: {
       ...env,

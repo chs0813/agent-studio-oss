@@ -20,7 +20,7 @@ import type { AutomationRunTargetResult } from './run-target-resolution'
 import { writeAutomationRunUsage } from './run-usage-collection'
 import type { HeadlessAutomationDispatcher } from './headless-dispatch'
 import { clearAutomationDispatchTokens } from './dispatch-tokens'
-import { dispatchTerminalAutomation } from './terminal-automation-dispatch'
+import { requestAutomationDispatch } from './automation-request-dispatch'
 import { AutomationRunCompletionWatcher } from './run-completion-watcher'
 import { createAutomationRunWriter, type AutomationRunWriter } from './automation-run-writer'
 import { recordRefusedAutomationRun } from './dispatch-refusal'
@@ -29,10 +29,7 @@ import type {
   PublishAutomationsChanged
 } from '../../shared/runtime-client-events'
 import type { WorkflowRunRecord } from '../../shared/agent-studio/workflow-types'
-import {
-  dispatchWorkflowAutomation,
-  reconcileWorkflowAutomationRuns
-} from './workflow-automation-lifecycle'
+import { reconcileWorkflowAutomationRuns } from './workflow-automation-lifecycle'
 import {
   isAutomationRendererDispatchAvailable,
   resolveAutomationDispatchTarget
@@ -67,6 +64,7 @@ export class AutomationService {
   private webContents: AutomationRendererChannel | null = null
   private rendererReady = false
   private evaluating = false
+  private stopped = false
   private readonly claudeUsage: ClaudeUsageStore | null
   private readonly codexUsage: CodexUsageStore | null
   private readonly allowRemoteHostScheduling: boolean
@@ -126,13 +124,16 @@ export class AutomationService {
   /** The execution authority remains the source of truth; automation retains only its trigger history. */
   setWorkflowRunReader(reader: (() => WorkflowRunRecord[]) | null): void {
     this.workflowRunReader = reader
-    void this.reconcileWorkflowRuns()
+    if (!this.stopped) {
+      void this.reconcileWorkflowRuns()
+    }
   }
 
   start(): void {
     if (this.timer) {
       return
     }
+    this.stopped = false
     this.inspectionTicks.pulse()
     let lastScheduleScan = Date.now()
     const delay = () =>
@@ -176,6 +177,7 @@ export class AutomationService {
   }
 
   stop(): void {
+    this.stopped = true
     this.completionWatcher?.dispose()
     if (!this.timer) {
       return
@@ -248,78 +250,58 @@ export class AutomationService {
   }
 
   private async evaluateDueRuns(): Promise<void> {
-    if (this.evaluating) {
+    if (this.evaluating || this.stopped) {
       return
     }
     this.evaluating = true
     try {
-      await this.reconcileWorkflowRuns()
-      await this.studioActions?.reconcile(this.runs)
-      await evaluateAutomationSchedules({
-        store: this.store,
-        runs: this.runs,
-        studioActions: this.studioActions,
-        resolveTarget: (automation) => this.resolveTarget(automation),
-        n8nDispatcherAvailable: Boolean(this.n8nWorkflowDispatcher),
-        canDispatch: (automation) =>
-          Boolean(automation.managedAgentId && this.nativeDispatcher) ||
-          Boolean(automation.workflowRef && !isN8nAutomationWorkflowRef(automation.workflowRef)) ||
-          isAutomationRendererDispatchAvailable(this.webContents, this.rendererReady) ||
-          Boolean(this.headlessDispatcher) ||
-          (isN8nAutomationWorkflowRef(automation.workflowRef) &&
-            Boolean(this.n8nWorkflowDispatcher)),
-        requestDispatch: (automation, run, target) => this.requestDispatch(automation, run, target)
-      })
+      await this.evaluateDueRunsOnce()
+    } catch (error) {
+      // Why: quit closes the store's database while a pass may still be awaiting; that pass
+      // ending on "database is not open" is shutdown, not a failure worth an unhandled rejection.
+      if (!this.stopped) {
+        throw error
+      }
     } finally {
       this.evaluating = false
     }
+  }
+
+  private async evaluateDueRunsOnce(): Promise<void> {
+    await this.reconcileWorkflowRuns()
+    await this.studioActions?.reconcile(this.runs)
+    await evaluateAutomationSchedules({
+      store: this.store,
+      runs: this.runs,
+      studioActions: this.studioActions,
+      resolveTarget: (automation) => this.resolveTarget(automation),
+      n8nDispatcherAvailable: Boolean(this.n8nWorkflowDispatcher),
+      canDispatch: (automation) =>
+        Boolean(automation.managedAgentId && this.nativeDispatcher) ||
+        Boolean(automation.workflowRef && !isN8nAutomationWorkflowRef(automation.workflowRef)) ||
+        isAutomationRendererDispatchAvailable(this.webContents, this.rendererReady) ||
+        Boolean(this.headlessDispatcher) ||
+        (isN8nAutomationWorkflowRef(automation.workflowRef) && Boolean(this.n8nWorkflowDispatcher)),
+      requestDispatch: (automation, run, target) => this.requestDispatch(automation, run, target)
+    })
   }
   private resolveTarget(automation: Automation): AutomationRunTargetResult {
     return resolveAutomationDispatchTarget(this.store, automation, this.allowRemoteHostScheduling)
   }
 
-  private async requestDispatch(
+  private requestDispatch(
     automation: Automation,
     run: AutomationRun,
     target: AutomationRunTargetResult
   ): Promise<AutomationRun> {
-    if (!target.ok) {
-      return this.runs.updateRun({
-        runId: run.id,
-        status: 'skipped_unavailable',
-        workspaceId: automation.workspaceId,
-        error: target.error
-      })
-    }
-    // Workflow definitions are owned by the Workflow execution authority.
-    // Never fall back to a terminal prompt and silently bypass the referenced
-    // published version when an interactive renderer is unavailable.
-    const workflowRun = await dispatchWorkflowAutomation({
-      automation,
-      run,
-      store: this.store,
-      runs: this.runs,
-      n8nDispatcher: this.n8nWorkflowDispatcher,
-      runPrecheck: () => this.runPrecheck(automation.id, run.id)
-    })
-    if (workflowRun) {
-      return workflowRun
-    }
-    if (run.nativeTarget) {
-      if (this.nativeDispatcher) {
-        return this.nativeDispatcher.dispatch(run)
-      }
-      return this.runs.updateRun({
-        runId: run.id,
-        status: 'skipped_unavailable',
-        error: 'automation_native_owner_unavailable'
-      })
-    }
-    return dispatchTerminalAutomation({
+    return requestAutomationDispatch({
       automation,
       run,
       target,
+      store: this.store,
       runs: this.runs,
+      n8nDispatcher: this.n8nWorkflowDispatcher,
+      nativeDispatcher: this.nativeDispatcher,
       webContents: this.webContents,
       rendererReady: this.rendererReady,
       headlessDispatcher: this.headlessDispatcher,

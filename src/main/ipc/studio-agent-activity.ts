@@ -6,9 +6,13 @@ import type { StudioAgentActivitySnapshot } from '../../shared/studio-agent-acti
 import { agentHookServer } from '../agent-hooks/server'
 import type { StudioAgentActivity } from '../../shared/studio-agent-activity'
 import { readStudioAgentActivity } from '../studio-ops/studio-agent-activity'
+import { readBackgroundWorkActivity } from '../studio-ops/studio-background-activity'
+import type { NativeSessionBackgroundWork } from '../../shared/native-session-adapter-types'
+import { listNativeSessionBackgroundWork } from '../native-session/native-session-background-registry'
 import { readStudioUnmanagedRunning } from '../studio-ops/studio-unmanaged-activity'
 import type { StudioUnmanagedRunning } from '../../shared/studio-agent-activity'
 import { StudioActivityProjection } from '../studio-ops/studio-activity-projection'
+import { claimNativeChatSessionsForAgents } from '../native-chat/native-chat-session-agent-claim'
 import {
   scheduleStudioStatusFlush,
   subscribeStudioStatusFlush,
@@ -28,6 +32,7 @@ export function registerStudioAgentActivityHandlers(
   const projection = new StudioActivityProjection()
   let snapshot: StudioAgentActivitySnapshot = { revision: 0, items: [], unavailable: false }
   let closed = false
+  let backgroundKey = ''
   const refresh = () => {
     let items = snapshot.items
     let unmanagedRunning = snapshot.unmanagedRunning ?? []
@@ -36,18 +41,25 @@ export function registerStudioAgentActivityHandlers(
       if (rooms && !rooms.getStatus().ready) {
         throw new Error('room_v2_not_ready')
       }
+      const agents = store.getManagedAgentInstances()
+      const work = listNativeSessionBackgroundWork()
+      backgroundKey = backgroundWorkKey(work)
       items = readStudioAgentActivity(
         {
           rooms: rooms?.repository ?? null,
-          agents: () => store.getManagedAgentInstances(),
-          queue: () => queue.listActivity(),
+          agents,
+          queue: () => queue.listActivity(claimNativeChatSessionsForAgents(agents)),
           hooks: () => agentHookServer.getStatusSnapshot()
         },
-        { projection, reasons: projection.takeReasons() }
+        { projection, reasons: projection.takeReasons() },
+        readBackgroundWorkActivity({ work, agents, rooms: rooms?.repository ?? null })
       )
       unmanagedRunning = readStudioUnmanagedRunning({
-        agents: store.getManagedAgentInstances(),
-        queueItems: queue.listOpenItems?.() ?? [],
+        agents,
+        queueItems: [
+          ...(queue.listOpenItems?.() ?? []),
+          ...work.map(({ binding }) => ({ status: 'working' as const, binding }))
+        ],
         hooks: agentHookServer.getStatusSnapshot()
       })
     } catch {
@@ -74,6 +86,14 @@ export function registerStudioAgentActivityHandlers(
       scheduleStudioStatusFlush(reason)
     }
   }
+  // Background work ends without a queue or room change; re-read when the set it covers moved.
+  const checkBackground = () => {
+    if (!closed && backgroundWorkKey(listNativeSessionBackgroundWork()) !== backgroundKey) {
+      schedule('global')
+    }
+  }
+  const backgroundTimer = setInterval(checkBackground, BACKGROUND_CHECK_MS)
+  backgroundTimer.unref?.()
   const repository = rooms?.getStatus().ready ? rooms.repository : null
   releaseActivityFlush?.()
   const releaseFlush = subscribeStudioStatusFlush(() => {
@@ -84,6 +104,7 @@ export function registerStudioAgentActivityHandlers(
   releaseActivityFlush = releaseFlush
   const cleanup = [
     releaseFlush,
+    () => clearInterval(backgroundTimer),
     queue.subscribeAll((next) => {
       projection.noteQueue(next)
       schedule('queue')
@@ -124,6 +145,19 @@ export function registerStudioAgentActivityHandlers(
     clients.clear()
     ipcMain.removeHandler('studioAgentActivity:getSnapshot')
   })
+}
+
+/**
+ * A turn's end already refreshes the snapshot through its queue row; the work it leaves running
+ * ends with no queue or room change, so the set is re-read on this interval.
+ */
+const BACKGROUND_CHECK_MS = 10_000
+
+function backgroundWorkKey(work: readonly NativeSessionBackgroundWork[]): string {
+  return work
+    .map(({ binding, since }) => `${binding.agent}\n${binding.sessionId}\n${since}`)
+    .sort()
+    .join('\n\n')
 }
 
 function sameWhere(

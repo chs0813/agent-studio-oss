@@ -3,6 +3,11 @@ import { access, lstat, open, readdir, readFile, stat, type FileHandle } from 'n
 import { Readable } from 'node:stream'
 import { StringDecoder } from 'node:string_decoder'
 import { isWslUncPath } from '../../shared/wsl-paths'
+import {
+  decompressedTranscriptStream,
+  isCompressedTranscriptPath,
+  readDecompressedSlice
+} from './compressed-transcript'
 import { runWslTranscriptFsTask, type WslTranscriptFsTaskPriority } from './wsl-transcript-fs-gate'
 import {
   closeWslTranscriptFsProcess,
@@ -177,6 +182,13 @@ export async function readTranscriptSlice(
   priority: WslTranscriptFsTaskPriority,
   signal?: AbortSignal
 ): Promise<Buffer> {
+  if (isCompressedTranscriptPath(path)) {
+    return readDecompressedSlice(
+      openTranscriptReadStream(path, {}, priority, signal),
+      position,
+      length
+    )
+  }
   const handle = await wslGatedOpen(path, priority, signal)
   try {
     const buffer = Buffer.allocUnsafe(length)
@@ -275,6 +287,12 @@ export function openTranscriptReadStream(
   priority: WslTranscriptFsTaskPriority,
   signal?: AbortSignal
 ): Readable {
+  if (isCompressedTranscriptPath(path)) {
+    const raw = isWslUncPath(path)
+      ? Readable.from(gatedChunks(path, {}, priority, signal))
+      : createReadStream(path, { signal })
+    return decompressedTranscriptStream(raw, options)
+  }
   if (!isWslUncPath(path)) {
     // Node destroys the stream with an AbortError on abort, matching how the
     // gated branch surfaces cancellation to the same consumers.

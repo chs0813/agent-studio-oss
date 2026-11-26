@@ -286,6 +286,29 @@ describe('NativeCliSessionAdapter', () => {
     await adapter.close()
   })
 
+  it('starts the next turn only after the stopped Claude process has exited', async () => {
+    const stopped = new FakeChild()
+    const next = new FakeChild()
+    const children = [stopped, next]
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: these test children supply the streams/events consumed by the adapter; no process starts.
+    const spawnProcess = vi.fn(() => children.shift() as never)
+    const adapter = new NativeCliSessionAdapter('claude', { command: 'claude-test', spawnProcess })
+    const binding = { agent: 'claude', sessionId: 'stored-steer' } as const
+    await adapter.send(binding, 'long task')
+    // The queue sends next as soon as the stopped send rejects, before abort() has resolved.
+    const aborting = adapter.abort(binding)
+    const sending = adapter.send(binding, 'steered message')
+    await new Promise((resolve) => setImmediate(resolve))
+    // Two CLI processes on one session would both write its transcript.
+    expect(spawnProcess).toHaveBeenCalledTimes(1)
+    stopped.emit('close')
+    await aborting
+    await sending
+    expect(spawnProcess).toHaveBeenCalledTimes(2)
+    next.emit('exit', 0, null)
+    await adapter.close()
+  })
+
   it('normalizes a streaming assistant frame into a live central-chat message', async () => {
     const child = new FakeChild()
     const adapter = new NativeCliSessionAdapter('claude', {

@@ -40,7 +40,8 @@ function noClaudeManagedCredentialsResult(): ProviderRateLimits {
     weekly: null,
     updatedAt: Date.now(),
     error: 'No credentials',
-    status: 'error'
+    status: 'error',
+    loginUnusable: true
   }
 }
 

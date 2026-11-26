@@ -3,6 +3,8 @@ import { emptyDirectoryGovernance } from '../../shared/managed-agent-directory-t
 import type { ManagedAgentDirectorySnapshot } from '../../shared/managed-agent-directory-types'
 import { MANAGED_AGENT_ROLE_TEMPLATES } from '../../shared/managed-agent-role-template-catalog'
 import {
+  STUDIO_BUILTIN_BROWSER_GUIDANCE,
+  STUDIO_HEAVY_CHECK_GUIDANCE,
   recordManagedAgentRoleContext,
   resolveManagedAgentRoleContext,
   managedAgentRolePrompt
@@ -37,27 +39,37 @@ function fixture(system: string) {
 }
 
 describe('manual Agent roles and responsibilities reach the shared native context', () => {
-  it.each(['codex', 'claude', 'grok', 'hermes', 'openclaw', 'workbuddy'] as const)(
-    'uses %s duties without requiring or pretending to apply a template',
-    (agent) => {
-      const f = fixture(agent)
-      const binding = { agent, sessionId: 'private', managedAgentId: 'a' }
-      const context = resolveManagedAgentRoleContext(f.store, binding)
-      expect(context?.text).toContain('Project: Product project')
-      expect(context?.text).toContain('Role: 执行')
-      expect(context?.text).toContain('在授权范围内实现、验证并交付任务。')
-      expect(context?.text).toContain('Verify the delivery before reporting completion.')
-      expect(context?.text).toContain('grants no tools, access, memory, or permissions')
-      expect(context?.text).toContain('可以通过 studio_request_hire 的 ruleException')
-      expect(context?.text).toContain('总管不能代批')
-      expect(context?.template).toBeUndefined()
-      expect(resolveManagedAgentRoleContext(f.store, { ...binding, sessionId: 'room' })).toEqual(
-        context
-      )
-      recordManagedAgentRoleContext(f.store, binding, context, 'turn')
-      expect(f.record).not.toHaveBeenCalled()
-    }
-  )
+  it.each([
+    'codex',
+    'claude',
+    'grok',
+    'hermes',
+    'openclaw',
+    'workbuddy',
+    'antigravity',
+    'opencode'
+  ] as const)('uses %s duties without requiring or pretending to apply a template', (agent) => {
+    const f = fixture(agent)
+    const binding = { agent, sessionId: 'private', managedAgentId: 'a' }
+    const context = resolveManagedAgentRoleContext(f.store, binding)
+    expect(context?.text).toContain('Project: Product project')
+    expect(context?.text).toContain('Role: 执行')
+    expect(context?.text).toContain('在授权范围内实现、验证并交付任务。')
+    expect(context?.text).toContain('Verify the delivery before reporting completion.')
+    expect(context?.text).toContain('grants no tools, access, memory, or permissions')
+    expect(context?.text).toContain('可以通过 studio_request_hire 的 ruleException')
+    expect(context?.text).toContain('总管不能代批')
+    expect(context?.text).toContain(STUDIO_BUILTIN_BROWSER_GUIDANCE)
+    expect(context?.text).toContain(STUDIO_HEAVY_CHECK_GUIDANCE)
+    expect(context?.text).toContain('Studio 内置浏览器')
+    expect(context?.text).toContain('chrome-devtools-mcp --autoConnect')
+    expect(context?.template).toBeUndefined()
+    expect(resolveManagedAgentRoleContext(f.store, { ...binding, sessionId: 'room' })).toEqual(
+      context
+    )
+    recordManagedAgentRoleContext(f.store, binding, context, 'turn')
+    expect(f.record).not.toHaveBeenCalled()
+  })
 
   it.each(['codex', 'claude', 'grok', 'hermes', 'openclaw', 'workbuddy'] as const)(
     'keeps the actual %s request visible before long role and workspace guidance',
@@ -119,8 +131,8 @@ describe('manual Agent roles and responsibilities reach the shared native contex
       })
     ).toBeNull()
     expect(
-      resolveManagedAgentRoleContext(fixture('opencode').store, {
-        agent: 'opencode',
+      resolveManagedAgentRoleContext(fixture('gemini').store, {
+        agent: 'gemini',
         sessionId: 's',
         managedAgentId: 'a'
       })
@@ -147,15 +159,4 @@ describe('manual Agent roles and responsibilities reach the shared native contex
     expect(after?.text).toContain('Escalate unresolved customer questions.')
     expect(after?.contextHash).not.toBe(before?.contextHash)
   })
-})
-
-it('preserves the existing unsupported OpenCode role-context boundary', () => {
-  const f = fixture('opencode')
-  expect(
-    resolveManagedAgentRoleContext(f.store, {
-      agent: 'opencode',
-      sessionId: 'private',
-      managedAgentId: 'a'
-    })
-  ).toBeNull()
 })

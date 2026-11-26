@@ -1,12 +1,16 @@
-// Why: Google binds a signed-in session to the browser identity that created it.
-// Cookies copied in from another browser (or sent under a UA that doesn't match a
-// real first-party browser) get flagged by anti-fraud on accounts.google.com and
-// expire within ~1h. Presenting a Firefox identity scoped
-// to Google's auth hosts lets the user sign in *inside* the embedded browser, so
-// Google issues cookies bound to THIS browser that self-refresh — instead of us
-// transplanting cookies that go stale. Scope is deliberately the auth hosts only:
-// post-auth app surfaces (mail.google.com, myaccount.google.com, drive, etc.) keep
-// the profile's real identity so nothing else about the session shifts.
+import { release } from 'node:os'
+
+import { app } from 'electron'
+
+// Why: Google binds a signed-in session to the browser identity that created it, and its sign-in
+// risk check rejects ("This browser or app may not be secure") any identity that contradicts the
+// engine underneath. A Firefox or cleaned-Chrome UA on a Chromium engine (navigator.vendor
+// "Google Inc.", Chromium client hints, Chromium JS surface) is exactly such a contradiction —
+// measured against live Google, both are refused while Electron's own stock UA passes
+// (stablyai/orca#36519, t3code-panes#15). So the sign-in hosts get the engine's honest identity.
+// Scope is deliberately the auth hosts only: post-auth app surfaces (mail.google.com,
+// myaccount.google.com, drive, …) keep the profile's cleaned identity, which LinkedIn/x.com-style
+// session checks need (STA-7147).
 
 // Why: exact hostname match — subdomains such as myaccount.google.com are post-auth
 // app surfaces, not the sign-in flow, and must retain the profile's real identity.
@@ -20,26 +24,79 @@ export function isGoogleAuthUrl(rawUrl: string): boolean {
   }
 }
 
-// Why: rv:/Gecko/Firefox tokens must line up with a real released build and the
-// platform token must match the host OS, or the UA is internally inconsistent and
-// itself a bot tell.
+// Why: app.userAgentFallback is the UA Chromium itself built for this Electron, tokens included;
+// nothing in main overrides it, so it is the one identity every engine surface already agrees with.
 export function googleAuthUserAgent(): string {
-  const platform =
-    process.platform === 'darwin'
-      ? 'Macintosh; Intel Mac OS X 10.15'
-      : process.platform === 'win32'
-        ? 'Windows NT 10.0; Win64; x64'
-        : 'X11; Linux x86_64'
-  return `Mozilla/5.0 (${platform}; rv:140.0) Gecko/20100101 Firefox/140.0`
+  return app.userAgentFallback
 }
 
-// Why: real Firefox emits no sec-ch-ua* client hints; leaving Chromium's hints on a
-// Firefox UA is a sharper mismatch than either signal alone.
-export function stripClientHints(headers: Record<string, string>): void {
-  for (const key of Object.keys(headers)) {
-    if (key.toLowerCase().startsWith('sec-ch-ua')) {
-      delete headers[key]
+export type GoogleAuthUserAgentBrand = { brand: string; version: string }
+
+export type GoogleAuthUserAgentMetadata = {
+  brands: GoogleAuthUserAgentBrand[]
+  fullVersionList: GoogleAuthUserAgentBrand[]
+  fullVersion: string
+  platform: string
+  platformVersion: string
+  architecture: string
+  model: string
+  mobile: boolean
+  bitness: string
+  wow64: boolean
+}
+
+// Chromium's GREASE inputs (components/embedder_support/user_agent_utils.cc).
+const GREASE_CHARS = [' ', '(', ':', '-', '.', '/', ')', ';', '=', '?', '_']
+const GREASE_VERSIONS = ['8', '99', '24']
+
+function platformMetadata(): Pick<GoogleAuthUserAgentMetadata, 'platform' | 'platformVersion'> {
+  if (process.platform === 'darwin') {
+    // Chromium reports macOS as major.minor.bugfix.
+    const systemVersion =
+      (process as NodeJS.Process & { getSystemVersion?: () => string }).getSystemVersion?.() ?? ''
+    const parts = systemVersion.split('.').filter(Boolean)
+    while (parts.length < 3) {
+      parts.push('0')
     }
+    return { platform: 'macOS', platformVersion: parts.slice(0, 3).join('.') }
+  }
+  if (process.platform === 'win32') {
+    return { platform: 'Windows', platformVersion: '10.0.0' }
+  }
+  return { platform: 'Linux', platformVersion: release().split('-')[0] }
+}
+
+// Why: a CDP Emulation.setUserAgentOverride without userAgentMetadata empties
+// navigator.userAgentData (brands=[]) — no real Chromium looks like that. The mail.google.com →
+// accounts.google.com redirect must go through CDP (setUserAgent would abort it), so the override
+// carries the exact metadata Chromium publishes for the stock UA: its brand list (Chromium plus
+// one GREASE brand, seeded by the major version) and the host's platform fields.
+export function googleAuthUserAgentMetadata(
+  userAgent = googleAuthUserAgent()
+): GoogleAuthUserAgentMetadata {
+  const fullVersion = userAgent.match(/Chrome\/([\d.]+)/)?.[1] ?? '0.0.0.0'
+  const major = fullVersion.split('.')[0]
+  const seed = Number(major)
+  const greaseBrand = `Not${GREASE_CHARS[seed % 11]}A${GREASE_CHARS[(seed + 1) % 11]}Brand`
+  const greaseVersion = GREASE_VERSIONS[seed % 3]
+  const order = (grease: GoogleAuthUserAgentBrand, chromium: GoogleAuthUserAgentBrand) =>
+    seed % 2 === 0 ? [grease, chromium] : [chromium, grease]
+  return {
+    brands: order(
+      { brand: greaseBrand, version: greaseVersion },
+      { brand: 'Chromium', version: major }
+    ),
+    fullVersionList: order(
+      { brand: greaseBrand, version: `${greaseVersion}.0.0.0` },
+      { brand: 'Chromium', version: fullVersion }
+    ),
+    fullVersion,
+    ...platformMetadata(),
+    architecture: process.arch === 'arm64' || process.arch === 'arm' ? 'arm' : 'x86',
+    model: '',
+    mobile: false,
+    bitness: process.arch === 'ia32' || process.arch === 'arm' ? '32' : '64',
+    wow64: false
   }
 }
 
@@ -48,12 +105,4 @@ export function stripClientHints(headers: Record<string, string>): void {
 export function setUserAgentHeader(headers: Record<string, string>, value: string): void {
   const existing = Object.keys(headers).find((key) => key.toLowerCase() === 'user-agent')
   headers[existing ?? 'User-Agent'] = value
-}
-
-// Why: the outgoing header carries the WebContents UA override, so reading it
-// (case-insensitively) tells us whether a request originated from the Firefox
-// auth document even when its destination host isn't an auth host.
-export function currentUserAgent(headers: Record<string, string>): string | undefined {
-  const existing = Object.keys(headers).find((key) => key.toLowerCase() === 'user-agent')
-  return existing ? headers[existing] : undefined
 }

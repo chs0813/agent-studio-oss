@@ -59,7 +59,7 @@ export function agentActionProvider(agent: 'hermes' | 'codex', agentId: string):
     }
   }
   const adapter = {
-    capabilities: NATIVE_SESSION_CAPABILITY_PROFILES.hermesGateway,
+    capabilities: NATIVE_SESSION_CAPABILITY_PROFILES.grokAcp,
     turnCorrelation: 'provider',
     supportsSendGuard: true,
     createSession: vi.fn(async () => ({

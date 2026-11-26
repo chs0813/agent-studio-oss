@@ -8,6 +8,7 @@ export function nativeChatPermissionDescriptor(
   const t = (key: string, fallback: string): string => translate(key, fallback)
   const labels: Record<string, string> = {
     permissionMode: t('agentStudio.composer.permissions', 'Permissions'),
+    acpMode: t('agentStudio.composer.permissions', 'Permissions'),
     approvalsReviewer: t('agentStudio.composer.permissions', 'Permissions'),
     approvalPolicy: t('agentStudio.composer.approvalPolicy', 'Approval policy'),
     sandboxMode: t('agentStudio.composer.sandboxMode', 'File access'),

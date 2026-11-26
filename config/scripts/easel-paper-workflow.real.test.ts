@@ -4,7 +4,7 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { it } from 'vitest'
 import { z } from 'zod'
-import { HermesGatewayAdapter } from '../../src/main/native-session/hermes-gateway'
+import { HermesProfileRouterAdapter } from '../../src/main/native-session/hermes-profile-router'
 import { CollaborationKernelRepository } from '../../src/main/collaboration-kernel/collaboration-kernel-repository'
 import { NativeChatMessageQueue } from '../../src/main/native-chat/native-chat-message-queue'
 import { WorkflowDataPlane } from '../../src/main/workflow/workflow-data-plane'
@@ -36,7 +36,7 @@ it.skipIf(
       (value: { id: string }) => value.id === 'installed-hermes-ui-seed'
     )
     assert(original?.system === 'hermes')
-    const adapter = new HermesGatewayAdapter()
+    const adapter = new HermesProfileRouterAdapter()
     const adapters = new Map([['hermes', adapter]])
     const created = recovery
       ? null

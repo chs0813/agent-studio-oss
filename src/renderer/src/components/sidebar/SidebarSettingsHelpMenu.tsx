@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { CircleHelp, Keyboard, MessageSquareText, RotateCw, School, Settings } from 'lucide-react'
 import { toast } from 'sonner'
 import { StudioLogo } from '@/components/StudioLogo'
+import { cn } from '@/lib/utils'
 import { useAppStore } from '@/store'
 import { Button } from '@/components/ui/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
@@ -20,6 +21,7 @@ import { SetupGuideProgressRing } from '../setup-guide/SetupGuideProgressRing'
 import { useSetupGuideProgress } from '../setup-guide/use-setup-guide-progress'
 import { lazyWithRetry } from '@/lib/lazy-with-retry'
 import type * as SidebarFeedbackDialogModule from './SidebarFeedbackDialog'
+import { useNavigationRailPresentation } from './NavigationRailContext'
 import { translate } from '@/i18n/i18n'
 
 // Why lazy: the feedback form is only reachable from this menu's own item, so it does not
@@ -34,6 +36,7 @@ const SidebarFeedbackDialog = lazyWithRetry(
 )
 
 export function SidebarSettingsHelpMenu(): React.JSX.Element {
+  const { compact } = useNavigationRailPresentation()
   const openModal = useAppStore((s) => s.openModal)
   const openSettingsPage = useAppStore((s) => s.openSettingsPage)
   const openSettingsTarget = useAppStore((s) => s.openSettingsTarget)
@@ -50,6 +53,7 @@ export function SidebarSettingsHelpMenu(): React.JSX.Element {
 
   const showMilestones =
     setupProgress.ready && setupProgress.coreDoneCount < setupProgress.coreTotal
+  const tooltipSide = compact ? 'right' : 'top'
 
   const handleMenuOpenChange = (open: boolean): void => {
     setMenuOpen(open)
@@ -112,7 +116,7 @@ export function SidebarSettingsHelpMenu(): React.JSX.Element {
 
   return (
     <>
-      <div className="flex items-center gap-1">
+      <div className={cn('flex items-center gap-1', compact && 'flex-col')}>
         <Tooltip>
           <TooltipTrigger asChild>
             <Button
@@ -129,7 +133,7 @@ export function SidebarSettingsHelpMenu(): React.JSX.Element {
               <Settings className="size-3.5" />
             </Button>
           </TooltipTrigger>
-          <TooltipContent side="top" sideOffset={4} className="flex items-center gap-1.5">
+          <TooltipContent side={tooltipSide} sideOffset={4} className="flex items-center gap-1.5">
             {translate('auto.components.sidebar.SidebarSettingsHelpMenu.a428c25998', 'Settings')}
             {settingsShortcut.keys.length > 0 ? (
               <ShortcutKeyCombo
@@ -154,17 +158,28 @@ export function SidebarSettingsHelpMenu(): React.JSX.Element {
                     'auto.components.sidebar.SidebarSettingsHelpMenu.2991a0106c',
                     'Help'
                   )}
-                  className="text-muted-foreground"
+                  className="relative text-muted-foreground"
                 >
                   <CircleHelp className="size-3.5" />
+                  {showMilestones ? (
+                    <span
+                      data-nav-compact-dot=""
+                      className="absolute right-0.5 top-0.5 size-1.5 rounded-full bg-primary"
+                    />
+                  ) : null}
                 </Button>
               </DropdownMenuTrigger>
             </TooltipTrigger>
-            <TooltipContent side="top" sideOffset={4}>
+            <TooltipContent side={tooltipSide} sideOffset={4}>
               {translate('auto.components.sidebar.SidebarSettingsHelpMenu.2991a0106c', 'Help')}
             </TooltipContent>
           </Tooltip>
-          <DropdownMenuContent side="top" align="start" sideOffset={8} className="w-52">
+          <DropdownMenuContent
+            side={compact ? 'right' : 'top'}
+            align={compact ? 'end' : 'start'}
+            sideOffset={8}
+            className="w-52"
+          >
             <DropdownMenuItem onSelect={openShortcutsSettings}>
               <Keyboard className="size-3.5" />
               {translate(

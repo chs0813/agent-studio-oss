@@ -230,6 +230,17 @@ export const getAccountsWorkBuddySearchEntries = createLocalizedCatalog(() => [
   }
 ])
 
+export const getAccountsFeishuSupportSearchEntries = createLocalizedCatalog(() => [
+  {
+    title: translate('agentStudio.feishuSupport.title', 'Feishu support groups'),
+    description: translate(
+      'agentStudio.feishuSupport.searchDescription',
+      'A Feishu bot per project manager for customer support groups.'
+    ),
+    keywords: ['feishu', 'lark', '飞书', 'bot', '售后', 'support']
+  }
+])
+
 export const getAccountsAntigravitySearchEntries = createLocalizedCatalog(() => [
   {
     title: translate('agentStudio.antigravityAccount.title', 'Antigravity'),
@@ -253,5 +264,6 @@ export const getAccountsPaneSearchEntries = createLocalizedCatalog((): SettingsS
   ...getAccountsMiniMaxSearchEntries(),
   ...getAccountsGrokSearchEntries(),
   ...getAccountsWorkBuddySearchEntries(),
+  ...getAccountsFeishuSupportSearchEntries(),
   ...getAccountsAntigravitySearchEntries()
 ])

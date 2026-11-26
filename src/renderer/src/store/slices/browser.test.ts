@@ -123,12 +123,17 @@ describe('createBrowserSlice annotations', () => {
   it('keeps a requested canonical page identity distinct from its workspace', () => {
     const store = createTestStore()
     const tab = store.getState().createBrowserTab('wt-1', 'about:blank', {
-      browserPageId: 'page-canonical'
+      browserPageId: 'page-canonical',
+      agentSessionId: 'chat-a'
     })
 
     expect(tab.id).not.toBe('page-canonical')
     expect(tab.activePageId).toBe('page-canonical')
-    expect(store.getState().browserPagesByWorkspace[tab.id]?.[0]?.id).toBe('page-canonical')
+    expect(tab.agentSessionId).toBe('chat-a')
+    expect(store.getState().browserPagesByWorkspace[tab.id]?.[0]).toMatchObject({
+      id: 'page-canonical',
+      agentSessionId: 'chat-a'
+    })
     expect(() =>
       store.getState().createBrowserTab('wt-1', 'about:blank', {
         browserPageId: 'page-canonical'

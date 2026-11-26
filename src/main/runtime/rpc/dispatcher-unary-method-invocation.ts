@@ -7,6 +7,7 @@ import type {
   DurableMutationInvocation,
   OrchestrationMutationExecutor
 } from './orchestration-mutation-executor'
+import { runReportingActionEffects } from '../../browser/agent-browser-action-effects-scope'
 import { recordRuntimeFeatureInteraction } from './runtime-feature-interaction'
 
 type DispatcherUnaryMethodInvocation = {
@@ -61,22 +62,25 @@ export async function invokeDispatcherUnaryMethod({
       : undefined)
   const invoke = (mutation?: DurableMutationInvocation) => {
     const legacyCoordinatorRunId = legacyCoordinator?.revalidate()
-    return method.handler(effectiveParams, {
-      ...context,
-      authenticatedCallerFingerprint:
-        mutation?.identity.callerFingerprint ?? authenticatedCallerFingerprint,
-      recordMutationReceipt: mutation?.recordReceipt,
-      markWorkerDoneMutationEffectFree: mutation?.markWorkerDoneEffectFree,
-      markMutationEffectPossible: mutation?.markEffectPossible,
-      orchestrationMutation: mutation?.identity,
-      replayedMutationReceipt: mutation?.replayedReceipt,
-      legacyCoordinatorRunId,
-      legacyCoordinatorAuthority: legacyCoordinator?.authority,
-      revalidateLegacyCoordinator: legacyCoordinator?.revalidate,
-      orchestrationCompatibilityCallerAuthority:
-        compatibility.orchestrationCompatibilityCallerAuthority,
-      orchestrationCompatibilityEvidence: request.orchestrationCompatibilityEvidence
-    })
+    const handle = () =>
+      method.handler(effectiveParams, {
+        ...context,
+        authenticatedCallerFingerprint:
+          mutation?.identity.callerFingerprint ?? authenticatedCallerFingerprint,
+        recordMutationReceipt: mutation?.recordReceipt,
+        markWorkerDoneMutationEffectFree: mutation?.markWorkerDoneEffectFree,
+        markMutationEffectPossible: mutation?.markEffectPossible,
+        orchestrationMutation: mutation?.identity,
+        replayedMutationReceipt: mutation?.replayedReceipt,
+        legacyCoordinatorRunId,
+        legacyCoordinatorAuthority: legacyCoordinator?.authority,
+        revalidateLegacyCoordinator: legacyCoordinator?.revalidate,
+        orchestrationCompatibilityCallerAuthority:
+          compatibility.orchestrationCompatibilityCallerAuthority,
+        orchestrationCompatibilityEvidence: request.orchestrationCompatibilityEvidence
+      })
+    // Why: browser RPCs are agent actions, so their page commands report what they caused.
+    return request.method.startsWith('browser.') ? runReportingActionEffects(handle) : handle()
   }
   const result = await orchestrationMutations.run(
     request,

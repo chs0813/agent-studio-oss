@@ -7,6 +7,7 @@ import type { StudioPendingActionsApi } from '../shared/studio-pending-actions'
 import type { StudioAgentActivityApi } from '../shared/studio-agent-activity'
 import type { StudioOpsDashboardApi } from '../shared/studio-ops-dashboard'
 import type { WorkBuddyAccountApi } from '../shared/workbuddy-account-types'
+import type { FeishuSupportApi } from '../shared/feishu-support-types'
 import type {
   ClaudeAccountsApi,
   CodexAccountsApi,
@@ -118,6 +119,7 @@ export type PreloadApi = {
   codexAccounts: CodexAccountsApi
   claudeAccounts: ClaudeAccountsApi
   workbuddyAccount: WorkBuddyAccountApi
+  feishuSupport: FeishuSupportApi
   antigravityAcp: AntigravityAcpApi
   cli: CliApi
   codexConfigSync: CodexConfigSyncApi

@@ -3,6 +3,11 @@ import type {
   NativeSessionEvent
 } from '../../shared/native-session-adapter-types'
 import { guardNativeSessionAdapterDispatch } from './native-session-dispatch-admission'
+import {
+  NATIVE_SESSION_IDLE_RELEASE_MS,
+  NATIVE_SESSION_IDLE_SWEEP_MS,
+  NativeSessionActivity
+} from './native-session-idle-release'
 
 type NativeSessionEventListener = (event: NativeSessionEvent) => void
 type NativeSessionEventSource = ReadonlyMap<string, NativeSessionAdapter> & {
@@ -17,6 +22,8 @@ export class NativeSessionAdapterRegistry implements ReadonlyMap<string, NativeS
   private readonly closing = new Map<NativeSessionAdapter, Promise<void>>()
   private readonly listeners = new Set<NativeSessionEventListener>()
   private shutdown: Promise<void> | null = null
+  private idleSweep: ReturnType<typeof setInterval> | null = null
+  private readonly activity = new WeakMap<NativeSessionAdapter, NativeSessionActivity>()
 
   constructor(
     entries: Iterable<readonly [string, NativeSessionAdapter]> = [],
@@ -44,6 +51,7 @@ export class NativeSessionAdapterRegistry implements ReadonlyMap<string, NativeS
       this.removeListeners.set(
         adapter,
         adapter.onEvent((event) => {
+          this.activityOf(adapter).touch(event.binding.sessionId)
           // Snapshot prevents a listener re-added by its callback from looping on the same frame.
           const currentListeners = [...this.listeners]
           for (const listener of currentListeners) {
@@ -99,7 +107,39 @@ export class NativeSessionAdapterRegistry implements ReadonlyMap<string, NativeS
     return closing
   }
 
+  /** Asks every agent system to stop its processes idle for `idleMs`; resolves with how many stopped. */
+  async releaseIdle(idleMs: number): Promise<number> {
+    if (this.shutdown) {
+      return 0
+    }
+    const drivers = [...new Set(this.drivers.values())].filter((d) => !this.closing.has(d))
+    const settled = await Promise.allSettled(
+      drivers.map((d) => d.releaseIdle?.((id) => this.activityOf(d).isIdle(id, idleMs)) ?? 0)
+    )
+    return settled.reduce((sum, r) => sum + (r.status === 'fulfilled' ? r.value : 0), 0)
+  }
+
+  /** Sweeps for idle agent processes every `everyMs` until the registry closes; safe to call twice. */
+  startIdleRelease(
+    idleMs = NATIVE_SESSION_IDLE_RELEASE_MS,
+    everyMs = NATIVE_SESSION_IDLE_SWEEP_MS
+  ): void {
+    this.idleSweep ??= setInterval(() => void this.releaseIdle(idleMs), everyMs)
+    this.idleSweep.unref?.()
+  }
+
+  private activityOf(adapter: NativeSessionAdapter): NativeSessionActivity {
+    let activity = this.activity.get(adapter)
+    if (!activity) {
+      activity = new NativeSessionActivity()
+      this.activity.set(adapter, activity)
+    }
+    return activity
+  }
+
   close(): Promise<void> {
+    clearInterval(this.idleSweep ?? undefined)
+    this.idleSweep = null
     if (this.shutdown) {
       return this.shutdown
     }

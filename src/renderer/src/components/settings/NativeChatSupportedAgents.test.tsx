@@ -21,6 +21,7 @@ const EXPECTED_SUPPORTED_AGENTS = [
   'openclaw',
   'workbuddy',
   'antigravity',
+  'opencode',
   'omp'
 ] as const satisfies readonly SessionAgent[]
 const SUPPORTED_AGENTS_LABEL_KEY = 'auto.components.settings.NativeChatSupportedAgents.label'
@@ -62,7 +63,7 @@ describe('NativeChatSupportedAgents', () => {
     }
   })
 
-  it('omits agents native chat cannot render, including OpenCode', () => {
+  it('includes OpenCode and omits unsupported agents', () => {
     const rendered = getRenderedChips().map((chip) => chip.agent)
 
     for (const entry of getAgentCatalog()) {
@@ -70,7 +71,7 @@ describe('NativeChatSupportedAgents', () => {
         expect(rendered).not.toContain(entry.id)
       }
     }
-    expect(rendered).not.toContain('opencode')
+    expect(rendered).toContain('opencode')
   })
 
   it('keeps the label in the English catalog', () => {

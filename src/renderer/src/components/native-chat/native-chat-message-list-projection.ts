@@ -1,6 +1,6 @@
 import type { NativeChatMessage } from '../../../../shared/native-chat-types'
 import { orderNativeChatMessages } from './native-chat-message-grouping'
-import { stripNoiseMessages } from './native-chat-noise'
+import { isAgentWakeNotice, isNoiseMessage } from './native-chat-noise'
 import { foldToolMessages } from './native-chat-tool-fold'
 
 function sameMessage(left: NativeChatMessage, right: NativeChatMessage): boolean {
@@ -26,8 +26,27 @@ export function createNativeChatMessageListProjection(): (
   let previous: NativeChatMessage[] = []
   let byId = new Map<string, NativeChatMessage>()
   return (messages) => {
-    const folded = stripNoiseMessages(foldToolMessages(orderNativeChatMessages(messages)))
-    const next = folded.map((message) => {
+    const folded: NativeChatMessage[] = []
+    const roundStarts = new Set<NativeChatMessage>()
+    let hiddenTurn = false
+    for (const message of foldToolMessages(orderNativeChatMessages(messages))) {
+      if (isNoiseMessage(message)) {
+        hiddenTurn ||= isAgentWakeNotice(message)
+        continue
+      }
+      if (hiddenTurn) {
+        roundStarts.add(message)
+        hiddenTurn = false
+      }
+      folded.push(message)
+    }
+    const next = folded.map((folded) => {
+      // A field, not a mark kept by object: later stages clone rows (settled Claude tool calls
+      // carry no state, so every one is copied), and a mark kept by object was lost there.
+      const message =
+        roundStarts.has(folded) && !folded.agentRoundStart
+          ? { ...folded, agentRoundStart: true as const }
+          : folded
       const prior = byId.get(message.id)
       // Folding clones historical tool runs even when every contributing block is unchanged.
       return prior && sameMessage(prior, message) ? prior : message

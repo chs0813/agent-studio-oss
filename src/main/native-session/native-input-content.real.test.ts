@@ -10,7 +10,7 @@ import type {
 } from '../../shared/native-session-adapter-types'
 import { NativeCliSessionAdapter } from './native-cli-session'
 import { CodexAppServerAdapter } from './codex-app-server'
-import { HermesGatewayAdapter } from './hermes-gateway'
+import { HermesProfileRouterAdapter } from './hermes-profile-router'
 import { OpenClawAcpSessionAdapter } from './openclaw-acp'
 import { GrokAcpSessionAdapter } from './grok-acp'
 
@@ -34,7 +34,7 @@ function testProvider(provider: string | undefined): {
       }
     case 'hermes':
       return {
-        adapter: new HermesGatewayAdapter({ profile: 'muse', portTimeoutMs: 60_000 }),
+        adapter: new HermesProfileRouterAdapter(),
         binding: { agent: 'hermes', sessionId }
       }
     case 'openclaw':

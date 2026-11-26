@@ -9,7 +9,7 @@ afterEach(async () => {
   }
 })
 describe('workflow choices reuse native Agent binding admission', () => {
-  it.each(['claude', 'codex', 'grok', 'hermes', 'openclaw', 'workbuddy'] as const)(
+  it.each(['claude', 'codex', 'grok', 'hermes', 'openclaw', 'workbuddy', 'opencode'] as const)(
     'requires an existing session, workspace and registered adapter for %s without sending',
     (system) => {
       expect(isManagedAgentSystem(system)).toBe(true)
@@ -38,7 +38,7 @@ describe('workflow choices reuse native Agent binding admission', () => {
       expect(f.queue.findManagedRequest('stable-agent', 'unknown')).toBeNull()
     }
   )
-  it('does not invent a supported native OpenCode identity', () => {
-    expect(isManagedAgentSystem('opencode')).toBe(false)
+  it('does not admit an agent without a native adapter', () => {
+    expect(isManagedAgentSystem('gemini')).toBe(false)
   })
 })

@@ -8,7 +8,10 @@ import BrowserPane from './browser-workspace-pane'
 import { DeferredBrowserContent } from './DeferredBrowserContent'
 import type { BrowserChromeShortcutScope } from '../describe-page/browser-page-types'
 import { tabGroupBodyAnchorName } from '../../tab-group/tab-group-body-anchor'
-import { useBrowserGuestPaintRetention } from '../host-guest/browser-guest-paint-retention'
+import {
+  collectBrowserPageIds,
+  useBrowserGuestPaintRetention
+} from '../host-guest/browser-guest-paint-retention'
 import {
   isClientHostedBrowserRowSelectionLive,
   useClientHostedBrowserRowSelection,
@@ -16,8 +19,20 @@ import {
 } from '@/lib/pane-manager/client-hosted-browser-row-state'
 import { ClientHostedBrowserHostRowPane } from '../client-hosted-browser-host-row-pane'
 import { useAnyBrowserPageMountAdmission } from '../host-guest/browser-page-mount-admission'
+import {
+  useBrowserPageHostClaim,
+  useBrowserWorktreeHostVisibility
+} from '../page-layer/browser-page-hosts'
+import {
+  browserSlotPlacementKey,
+  browserSlotStyle,
+  resolveBrowserSlotPlacement
+} from '../page-layer/browser-slot-placement'
+import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../../shared/constants'
 
-// Why: Electron <webview> destroys its guest on DOM reparent, so BrowserPanes render at worktree level and moving a tab between groups only swaps the overlay's CSS position-anchor.
+// Why: Electron <webview> destroys its guest on DOM reparent, so every BrowserPane renders once
+// in the app-level page layer; showing it somewhere else (another group, the floating panel,
+// the chat side panel) only swaps the slot's CSS position-anchor.
 
 type BrowserOverlayAssignment = {
   groupId: string
@@ -31,11 +46,12 @@ const EMPTY_GROUPS: readonly TabGroup[] = []
 type BrowserOverlaySlotProps = {
   browserTab: BrowserTabState
   isWorktreeActive: boolean
-  // Why: undefined = orphan tab (in browserTabs but not referenced by any group's unified-tab list); the fallback branch keeps these hidden.
+  // Why: undefined = orphan tab (in browserTabs but not referenced by any group's unified-tab list); it is never aligned to a group.
   groupId: string | undefined
-  isActive: boolean
-  chromeShortcutScope: BrowserChromeShortcutScope
-  // Why: overlay is a sibling of the group layout, so pane focus doesn't bubble to TabGroupPanel; re-sync it here or split-view clicks leave activeGroupIdByWorktree stale.
+  /** The tab is its group's active tab and that group is on screen. */
+  isActiveInVisibleGroup: boolean
+  groupShortcutScope: BrowserChromeShortcutScope
+  // Why: the layer is not inside the group layout, so pane focus doesn't bubble to TabGroupPanel; re-sync it here or split-view clicks leave activeGroupIdByWorktree stale.
   onFocusOwningGroup: ((groupId: string) => void) | undefined
 }
 
@@ -44,8 +60,8 @@ const BrowserOverlaySlot = memo(function BrowserOverlaySlot({
   browserTab,
   isWorktreeActive,
   groupId,
-  isActive,
-  chromeShortcutScope,
+  isActiveInVisibleGroup,
+  groupShortcutScope,
   onFocusOwningGroup
 }: BrowserOverlaySlotProps): React.JSX.Element {
   // Why: persistent page viewports (webview guests) live under this root so they survive BrowserPane chrome unmounts without reparenting.
@@ -55,52 +71,41 @@ const BrowserOverlaySlot = memo(function BrowserOverlaySlot({
     },
     [browserTab.id]
   )
-  const anchorName = groupId !== undefined ? tabGroupBodyAnchorName(groupId) : undefined
-  const browserPageIds =
-    browserTab.pageIds && browserTab.pageIds.length > 0
-      ? browserTab.pageIds
-      : [browserTab.activePageId ?? browserTab.id]
+  const hostClaim = useBrowserPageHostClaim(browserTab.id)
+  const browserPageIds = useMemo(() => collectBrowserPageIds([browserTab]), [browserTab])
   const needsGuestPaint = useBrowserGuestPaintRetention(browserPageIds)
   const isMountAdmitted = useAnyBrowserPageMountAdmission(browserPageIds)
-  const isPaintable = isActive || needsGuestPaint || isMountAdmitted
-  // Why: CSS anchor positioning pins the overlay to its owning group's body — a tab move only swaps positionAnchor, no measurement/state.
-  // Orphan branch (no anchorName) stays display:none until the tab is reassigned or destroyed.
-  const style: React.CSSProperties = useMemo(
-    () =>
-      anchorName
-        ? {
-            position: 'absolute',
-            positionAnchor: anchorName,
-            top: `anchor(${anchorName} top)`,
-            left: `anchor(${anchorName} left)`,
-            width: `anchor-size(${anchorName} width)`,
-            height: `anchor-size(${anchorName} height)`,
-            display: isPaintable ? 'flex' : 'none',
-            pointerEvents: isActive ? 'auto' : 'none',
-            opacity: isActive ? 1 : 0
-          }
-        : {
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: 0,
-            height: 0,
-            display: 'none',
-            pointerEvents: 'none'
-          },
-    [anchorName, isActive, isPaintable]
-  )
+  // Why: a host that claims the page (chat side panel, floating panel) wins over the tab group;
+  // the group body hosts it only while that group is on screen and shows this tab.
+  const placement = resolveBrowserSlotPlacement({
+    hostClaim,
+    groupAnchorName:
+      isActiveInVisibleGroup && groupId !== undefined ? tabGroupBodyAnchorName(groupId) : null,
+    retainPaint: needsGuestPaint || isMountAdmitted
+  })
+  const placementKey = browserSlotPlacementKey(placement)
+  // oxlint-disable-next-line react-hooks/exhaustive-deps -- the key encodes every field of placement.
+  const style = useMemo(() => browserSlotStyle(placement), [placementKey])
+  const isShown = placement.kind === 'hosted'
+  const isPaintable = placement.kind !== 'hidden'
+  const chromeShortcutScope: BrowserChromeShortcutScope = !isShown
+    ? 'inactive'
+    : hostClaim
+      ? 'focused'
+      : groupShortcutScope
   const handleFocus = useCallback(() => {
-    if (groupId !== undefined && onFocusOwningGroup) {
+    if (!hostClaim && groupId !== undefined && onFocusOwningGroup) {
       onFocusOwningGroup(groupId)
     }
-  }, [groupId, onFocusOwningGroup])
+  }, [hostClaim, groupId, onFocusOwningGroup])
 
   return (
     <div
       style={style}
-      className="relative flex min-h-0 flex-1 flex-col"
+      className="flex min-h-0 flex-col"
       data-browser-overlay-tab-id={browserTab.id}
+      data-browser-slot-placement={placement.kind}
+      data-browser-slot-host={hostClaim?.kind ?? (isShown ? 'group' : undefined)}
       onPointerDown={handleFocus}
       onFocusCapture={handleFocus}
     >
@@ -109,7 +114,7 @@ const BrowserOverlaySlot = memo(function BrowserOverlaySlot({
         <BrowserPane
           browserTab={browserTab}
           isWorktreeActive={isWorktreeActive}
-          isActive={isActive}
+          isActive={isShown}
           chromeShortcutScope={chromeShortcutScope}
         />
       </DeferredBrowserContent>
@@ -118,12 +123,10 @@ const BrowserOverlaySlot = memo(function BrowserOverlaySlot({
 })
 
 // Why: memoize so parent re-renders on props this layer doesn't consume don't rerun its selector or assignments mapping (focused-split state comes from the store selector below, not props).
-const BrowserPaneOverlayLayer = memo(function BrowserPaneOverlayLayer({
-  worktreeId,
-  isWorktreeActive
+const WorktreeBrowserPages = memo(function WorktreeBrowserPages({
+  worktreeId
 }: {
   worktreeId: string
-  isWorktreeActive: boolean
 }): React.JSX.Element {
   const { browserTabs, unifiedTabs, groups, focusedGroupId } = useAppStore(
     useShallow((state) => ({
@@ -134,6 +137,9 @@ const BrowserPaneOverlayLayer = memo(function BrowserPaneOverlayLayer({
       focusedGroupId: state.activeGroupIdByWorktree[worktreeId]
     }))
   )
+  const visibility = useBrowserWorktreeHostVisibility(worktreeId)
+  // Why: the floating workspace is mounted for the app's lifetime, so its pages stay retained.
+  const isWorktreeActive = worktreeId === FLOATING_TERMINAL_WORKTREE_ID || visibility.worktreeActive
   const focusGroup = useAppStore((state) => state.focusGroup)
   const knownFocusedGroupId = useMemo(
     () =>
@@ -177,10 +183,11 @@ const BrowserPaneOverlayLayer = memo(function BrowserPaneOverlayLayer({
     <>
       {browserTabs.map((browserTab) => {
         const assignment = assignments.get(browserTab.id)
-        const isActive = Boolean(isWorktreeActive && assignment && assignment.isActiveInGroup)
-        const chromeShortcutScope: BrowserChromeShortcutScope = !isActive
-          ? 'inactive'
-          : knownFocusedGroupId === undefined
+        const isActiveInVisibleGroup = Boolean(
+          visibility.groupsVisible && assignment && assignment.isActiveInGroup
+        )
+        const groupShortcutScope: BrowserChromeShortcutScope =
+          knownFocusedGroupId === undefined
             ? 'owned-target'
             : assignment?.groupId === knownFocusedGroupId
               ? 'focused'
@@ -191,8 +198,8 @@ const BrowserPaneOverlayLayer = memo(function BrowserPaneOverlayLayer({
             browserTab={browserTab}
             isWorktreeActive={isWorktreeActive}
             groupId={assignment?.groupId}
-            isActive={isActive}
-            chromeShortcutScope={chromeShortcutScope}
+            isActiveInVisibleGroup={isActiveInVisibleGroup}
+            groupShortcutScope={groupShortcutScope}
             onFocusOwningGroup={focusOwningGroup}
           />
         )
@@ -203,7 +210,7 @@ const BrowserPaneOverlayLayer = memo(function BrowserPaneOverlayLayer({
       <ClientHostedBrowserRowOverlaySlot
         worktreeId={worktreeId}
         groups={groups}
-        isWorktreeActive={isWorktreeActive}
+        groupsVisible={visibility.groupsVisible}
       />
     </>
   )
@@ -212,11 +219,11 @@ const BrowserPaneOverlayLayer = memo(function BrowserPaneOverlayLayer({
 function ClientHostedBrowserRowOverlaySlot({
   worktreeId,
   groups,
-  isWorktreeActive
+  groupsVisible
 }: {
   worktreeId: string
   groups: readonly TabGroup[]
-  isWorktreeActive: boolean
+  groupsVisible: boolean
 }): React.JSX.Element | null {
   const rows = useClientHostedBrowserRows(worktreeId)
   const selection = useClientHostedBrowserRowSelection()
@@ -230,20 +237,10 @@ function ClientHostedBrowserRowOverlaySlot({
   const anchorName =
     selectedRow && liveSelection ? tabGroupBodyAnchorName(liveSelection.groupId) : undefined
   const style = useMemo<React.CSSProperties | null>(
-    () =>
-      anchorName
-        ? {
-            position: 'absolute',
-            positionAnchor: anchorName,
-            top: `anchor(${anchorName} top)`,
-            left: `anchor(${anchorName} left)`,
-            width: `anchor-size(${anchorName} width)`,
-            height: `anchor-size(${anchorName} height)`
-          }
-        : null,
+    () => (anchorName ? browserSlotStyle({ kind: 'hosted', anchorName, zIndex: undefined }) : null),
     [anchorName]
   )
-  if (!selectedRow || !style || !isWorktreeActive) {
+  if (!selectedRow || !style || !groupsVisible) {
     return null
   }
   return (
@@ -257,20 +254,37 @@ function ClientHostedBrowserRowOverlaySlot({
   )
 }
 
-export const RetainedBrowserPaneOverlayLayer = memo(function RetainedBrowserPaneOverlayLayer({
-  worktreeId,
-  isWorktreeActive,
-  mountEligible
-}: {
-  worktreeId: string
-  isWorktreeActive: boolean
-  mountEligible: boolean
-}): React.JSX.Element | null {
+const NO_WORKTREE_IDS: readonly string[] = []
+
+/**
+ * The one place browser pages live. Rendered at the end of the app root so every host —
+ * tab group bodies, the floating panel, the chat side panel — is laid out before it.
+ */
+export const BrowserPageLayer = memo(function BrowserPageLayer(): React.JSX.Element {
+  const worktreeIds = useAppStore(
+    useShallow((state) => {
+      const ids = Object.keys(state.browserTabsByWorktree).filter(
+        (id) => (state.browserTabsByWorktree[id]?.length ?? 0) > 0
+      )
+      return ids.length > 0 ? ids : NO_WORKTREE_IDS
+    })
+  )
+  const clientHostedWorktreeIds = useAppStore(
+    useShallow((state) => {
+      const ids = Object.keys(state.groupsByWorktree)
+      return ids.length > 0 ? ids : NO_WORKTREE_IDS
+    })
+  )
+  const ids = useMemo(
+    () => Array.from(new Set([...worktreeIds, ...clientHostedWorktreeIds])),
+    [worktreeIds, clientHostedWorktreeIds]
+  )
   return (
-    <DeferredBrowserContent mountEligible={mountEligible}>
-      <BrowserPaneOverlayLayer worktreeId={worktreeId} isWorktreeActive={isWorktreeActive} />
-    </DeferredBrowserContent>
+    <div className="contents" data-browser-page-layer="">
+      {ids.map((worktreeId) => (
+        <WorktreeBrowserPages key={worktreeId} worktreeId={worktreeId} />
+      ))}
+    </div>
   )
 })
-
-export default BrowserPaneOverlayLayer
+export default WorktreeBrowserPages

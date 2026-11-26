@@ -44,7 +44,7 @@ function WindowLabel({
   showLabel?: boolean
 }): React.JSX.Element {
   return (
-    <span className="tabular-nums">
+    <span className="whitespace-nowrap text-[11px] tabular-nums">
       {formatUsagePercentageLabel(w.usedPercent, display)}
       {showLabel ? ` ${label}` : ''}
     </span>
@@ -108,8 +108,8 @@ function VerboseProviderUsage({
       <>
         {visibleBuckets.map((bucket, index) => (
           <React.Fragment key={bucket.name}>
-            {index > 0 ? <span className="text-muted-foreground">·</span> : null}
-            <span className="tabular-nums">
+            {index > 0 ? <span className="text-[11px] text-muted-foreground">·</span> : null}
+            <span className="whitespace-nowrap text-[11px] tabular-nums">
               {bucket.name} {formatUsagePercentageLabel(bucket.usedPercent, display)}
             </span>
           </React.Fragment>
@@ -163,7 +163,7 @@ function VerboseProviderUsage({
     <>
       {visibleWindows.map((window, index) => (
         <React.Fragment key={window.key}>
-          {index > 0 ? <span className="text-muted-foreground">·</span> : null}
+          {index > 0 ? <span className="text-[11px] text-muted-foreground">·</span> : null}
           <WindowLabel w={window.window} label={window.label} display={display} />
         </React.Fragment>
       ))}
@@ -231,7 +231,7 @@ export function ProviderSegment({
   const isStale = p.status === 'error'
 
   return (
-    <span className="inline-flex items-center gap-1.5">
+    <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap">
       <ProviderIcon provider={provider} />
       {mode === 'verbose' ? (
         <>

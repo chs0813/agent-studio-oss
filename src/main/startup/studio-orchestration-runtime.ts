@@ -1,13 +1,10 @@
+import { isUnitLeadMemberPair } from '../../shared/studio-unit-lead-member'
 import { renewStudioSessionModel } from '../studio-staffing/studio-session-model-renewal'
 import { startStudioTicketKnowledge } from '../studio-knowledge/studio-ticket-knowledge-start'
 import type { StudioAgentCreationSource } from '../studio-workspaces/studio-agent-creation-owner'
 import type { StudioFolderWorkspaceStore } from '../studio-workspaces/studio-folder-workspaces'
 import { prepareStudioDepartmentWorkspace } from '../studio-workspaces/studio-department-workspace'
 import { acquireNativeChatMessageQueue } from '../native-chat/native-chat-message-queue-runtime'
-import {
-  reportStudioQuotaRecovered,
-  reportStudioQuotaRecoveryFailure
-} from '../studio-ops/studio-quota-notification'
 import type { RoomOrganizationTaskOwner } from '../room-v2/room-v2-organization-task-tool'
 import type { NativeSessionBinding } from '../../shared/native-session-adapter-types'
 import type { ManagedAgentInstance } from '../../shared/managed-agent-types'
@@ -16,6 +13,7 @@ import { createStudioOrganizationReader } from '../organization/studio-organizat
 import { composeStudioTickets } from '../studio-tickets/studio-ticket-composition'
 import { composeStudioMessaging } from '../studio-messaging/studio-messaging-composition'
 import { StudioDirectMessageHost } from '../studio-messaging/studio-direct-message-host'
+import { startFeishuSupport } from '../feishu-support/feishu-support-runtime'
 import { resolveStudioRuntimeParameters } from '../../shared/studio-runtime-parameters'
 import {
   managedAgentWorkspaceHost,
@@ -107,25 +105,6 @@ export function createStudioRoomV2(
       collaborationKernel.repository,
       {
         adapters: nativeSessionAdapters,
-        getQuotaHold: (identity) =>
-          acquireNativeChatMessageQueue(nativeSessionAdapters).getQuotaHold(identity),
-        previewQuotaRecovery: (binding) =>
-          acquireNativeChatMessageQueue(nativeSessionAdapters).previewQuotaRecovery({
-            hostKey: 'local',
-            binding
-          }),
-        recoverQuota: (binding, expectedItemIds, expectedIdentity, canRecover) =>
-          acquireNativeChatMessageQueue(nativeSessionAdapters).recoverQuota(
-            { hostKey: 'local', binding },
-            expectedItemIds,
-            expectedIdentity,
-            canRecover
-          ),
-        quotaRecoverySettings: () => store.getSettings?.()?.studioRuntimeParameters,
-        listPrivateQuotaCandidates: () =>
-          acquireNativeChatMessageQueue(nativeSessionAdapters).listQuotaRecoveryCandidates(),
-        onQuotaRecovered: reportStudioQuotaRecovered,
-        onQuotaRecoveryFailure: reportStudioQuotaRecoveryFailure,
         // Why: 原生工具桥是 Room A2A 的唯一宿主入口（设计文档 §13「Phase 4 动作执行合同」：
         // 既不启用它也不配置 resolveAgentActionCaller 时，executeAgentAction 恒拒绝）。
         // 2026-09-12 的安装版（d2fc5f470）以此装配真实验收过 Grok→Codex→Grok 跨 Agent 闭环。
@@ -199,6 +178,18 @@ export function createStudioRoomV2(
           store.onManagedAgentDirectoryChanged?.bind(store)
         )
       : null
+    if (runtime.tickets) {
+      runtime.tickets.memberWorkspaces = {
+        agents: () => store.getManagedAgentInstances(),
+        hostOf: (workspaceId) => managedAgentWorkspaceHost(workspaceId, store),
+        migrate: (value) => {
+          if (!runtime.migrateAgentWorkspace) {
+            throw new Error('studio_workspace_migration_unavailable')
+          }
+          return runtime.migrateAgentWorkspace(value)
+        }
+      }
+    }
     if (runtime.tickets && store.getManagedAgentDirectory) {
       composeStudioStaffing(
         runtime.tickets,
@@ -236,6 +227,14 @@ export function createStudioRoomV2(
     if (organization && runtime.tickets) {
       const privateQueue = acquireNativeChatMessageQueue(nativeSessionAdapters)
       runtime.tickets.cleanups.push(
+        startFeishuSupport({
+          userDataPath,
+          store,
+          adapters: nativeSessionAdapters,
+          queue: privateQueue
+        })
+      )
+      runtime.tickets.cleanups.push(
         privateQueue.subscribeAll((snapshot) => {
           if (
             snapshot.items.length &&
@@ -263,7 +262,10 @@ export function createStudioRoomV2(
           }),
           limit: () =>
             resolveStudioRuntimeParameters(store.getSettings?.().studioRuntimeParameters)
-              .directMessageHourlyLimit
+              .directMessageHourlyLimit,
+          exemptFromLimit: (from, to) =>
+            !!store.getManagedAgentDirectory &&
+            isUnitLeadMemberPair(store.getManagedAgentDirectory(), from, to)
         },
         () => store.getSettings?.().studioRuntimeParameters,
         store,

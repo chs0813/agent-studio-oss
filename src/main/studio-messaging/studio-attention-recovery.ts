@@ -6,6 +6,7 @@ import type { StudioApprovalDependencies } from './studio-approval-dependencies'
 import type { StudioExecutionReviews } from './studio-execution-reviews'
 import { studioApprovalAttentionId, studioApprovalRequestId } from './studio-approval-attention'
 import { studioApprovalEntry } from './studio-approval-original-source'
+import { recoveryMessageExcerpt } from './studio-recovery-copy'
 import { nativeActionApprovalKind } from './studio-native-action-approval'
 import { isOperatorKnowledgeRequest } from './studio-knowledge-approval'
 
@@ -73,7 +74,7 @@ export function requestAttentionHandling(
       causationId: source.id,
       approvalRecord: record,
       attentionReview: reference,
-      body: `【待 ${approver} 处理 · 原事项核查】原处理项：${originalId}\n原事件：${source.id}。批准只表示接手原记录并关闭这条提醒，不执行、不重试原业务操作；原执行结果继续以原负责方记录为准。需要其他人处理时可上交。`,
+      body: `【待 ${approver} 处理 · 原事项核查】${deps.describeAgent(requester.id) ?? '成员'} 的一项待办已无人跟进：${recoveryMessageExcerpt({ text: source.body }) ?? '原事项'}\n批准只表示接手并关闭这条提醒，不会执行或重试原操作；原结果仍以原负责方的记录为准。需要别人处理时可上交。`,
       createdAt: (deps.now?.() ?? new Date()).toISOString()
     }).event
   }

@@ -37,3 +37,21 @@ export function managedAgentNameConflicts(
     agentIds.length > 1 ? [{ nameKey, agentIds }] : []
   )
 }
+
+/**
+ * A free 通讯录 name based on `base`: the base itself, else the base with the lowest free number
+ * ("antigravity 2"). Chats join the 通讯录 under their tab title, and many tabs share a title.
+ */
+export function availableManagedAgentName(
+  agents: readonly Pick<ManagedAgentInstance, 'displayName'>[],
+  base: string
+): string {
+  const taken = new Set(agents.map((agent) => managedAgentNameKey(agent.displayName)))
+  const stem = base.normalize('NFKC').trim().replace(/\s+/g, ' ').slice(0, 72) || 'Agent'
+  for (let number = 1; ; number += 1) {
+    const name = number === 1 ? stem : `${stem} ${number}`
+    if (!taken.has(managedAgentNameKey(name))) {
+      return name
+    }
+  }
+}

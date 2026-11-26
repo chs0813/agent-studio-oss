@@ -29,6 +29,13 @@ export function ManagedAgentProfileFields({
     update(index, {
       roleIds: checked ? [...entry.roleIds, roleId] : entry.roleIds.filter((id) => id !== roleId)
     })
+  // Department posts are taken through the department controls and hold for the unit's project;
+  // a project here only takes roles outside the organization tree.
+  const offered = (entry: ManagedAgentAssignment) =>
+    snapshot.roles.filter(
+      (role) =>
+        !entry.roleIds.includes(role.id) && (entry.projectId === null || !role.organizationUnitId)
+    )
   const nextProject = [null, ...snapshot.projects.map((project) => project.id)].find(
     (id) => !assignments.some((entry) => entry.projectId === id)
   )
@@ -108,22 +115,20 @@ export function ManagedAgentProfileFields({
                   {copy('missingRole')}: {id}
                 </label>
               ))}
-            {snapshot.roles.some((role) => !entry.roleIds.includes(role.id)) && (
+            {offered(entry).length > 0 && (
               <details className="group" data-agent-profile-more-roles>
                 <summary className="cursor-pointer text-xs text-muted-foreground hover:text-foreground">
                   {copy('moreRoles')}
                 </summary>
                 <div className="mt-1.5 grid gap-1.5">
-                  {snapshot.roles
-                    .filter((role) => !entry.roleIds.includes(role.id))
-                    .map((role) => (
-                      <ManagedAgentRoleOption
-                        key={role.id}
-                        role={role}
-                        checked={false}
-                        onToggle={(checked) => toggleRole(index, entry, role.id, checked)}
-                      />
-                    ))}
+                  {offered(entry).map((role) => (
+                    <ManagedAgentRoleOption
+                      key={role.id}
+                      role={role}
+                      checked={false}
+                      onToggle={(checked) => toggleRole(index, entry, role.id, checked)}
+                    />
+                  ))}
                 </div>
               </details>
             )}

@@ -15,9 +15,10 @@ import {
 // LinkedIn and x.com revoked live sessions over it (STA-7147). The header layer is the only place
 // that identity can be proven, and the vm-based unit tests cannot see Chromium's header emission
 // at all. Every clean-mode partition must therefore strip the Electron and app tokens on the
-// wire for ordinary hosts and present the Firefox identity on Google's sign-in hosts only. This
-// focused revocation fix does not claim full Chrome fingerprint parity; native mode remains the
-// fallback for sites that reject the cleaned identity, including some Turnstile deployments.
+// wire for ordinary hosts and present the engine's stock identity on Google's sign-in hosts only
+// (Google rejects any identity that contradicts the Chromium engine). This focused revocation fix
+// does not claim full Chrome fingerprint parity; native mode remains the fallback for sites that
+// reject the cleaned identity, including some Turnstile deployments.
 
 const electronBinary = createRequire(import.meta.url)('electron') as string
 const fixtureRoots: string[] = []
@@ -44,7 +45,7 @@ type UserAgentBrand = {
 
 type NavigatorUserAgentData = {
   brands: UserAgentBrand[]
-  highEntropy: { fullVersionList?: UserAgentBrand[] }
+  highEntropy: Record<string, unknown> & { fullVersionList?: UserAgentBrand[] }
 }
 
 type FixtureResult = {
@@ -52,6 +53,11 @@ type FixtureResult = {
   sessionUserAgent: string
   navigatorUserAgent: string
   navigatorUserAgentData: NavigatorUserAgentData | null
+  authCdp: {
+    expectedUserAgent: string
+    navigatorUserAgent: string
+    navigatorUserAgentData: NavigatorUserAgentData | null
+  }
   requests: CapturedRequest[]
 }
 
@@ -63,12 +69,17 @@ function neverReachedElectronReady(fixtureResult: string): boolean {
   }
 }
 
-function buildFixtureMain(modulePath: string, resultPath: string): string {
+function buildFixtureMain(
+  modulePath: string,
+  viewportModulePath: string,
+  resultPath: string
+): string {
   return `
 const { app, BrowserWindow, session } = require('electron')
 const { createServer } = require('node:https')
 const { writeFileSync } = require('node:fs')
 const { cleanElectronUserAgent, setupGoogleAuthUserAgentOverride } = require(${JSON.stringify(modulePath)})
+const { buildViewportUserAgentOverride } = require(${JSON.stringify(viewportModulePath)})
 const resultPath = ${JSON.stringify(resultPath)}
 // Why: production's UA carries an app token ("Orca/1.4.198") between the engine comment and
 // Chrome/, and an unnamed fixture emits none — which would leave half of cleanElectronUserAgent
@@ -133,15 +144,36 @@ async function run() {
   mark('window created')
   let navigatorUserAgent
   let navigatorUserAgentData
+  const authCdp = {}
+  const readUserAgentData = () =>
+    window.webContents.executeJavaScript(
+      "(async () => { const data = navigator.userAgentData; return data ? { brands: data.brands, highEntropy: await data.getHighEntropyValues(['fullVersionList', 'platform', 'platformVersion', 'architecture', 'bitness', 'model', 'wow64', 'uaFullVersion']) } : null })()"
+    )
   try {
     await window.loadURL(origin + '/')
     navigatorUserAgent = await window.webContents.executeJavaScript('navigator.userAgent')
-    navigatorUserAgentData = await window.webContents.executeJavaScript(
-      "(async () => { const data = navigator.userAgentData; return data ? { brands: data.brands, highEntropy: await data.getHighEntropyValues(['fullVersionList']) } : null })()"
-    )
+    navigatorUserAgentData = await readUserAgentData()
     await window.webContents.executeJavaScript(
       'fetch("/hints").then((response) => response.text())'
     )
+    // The mail.google.com → accounts.google.com redirect retargets the identity over CDP. Install
+    // exactly what production sends for an auth URL, then read what the page sees under it.
+    const override = buildViewportUserAgentOverride({
+      url: 'https://accounts.google.com/v3/signin/identifier',
+      mobile: false,
+      baseUserAgent: cleanUa
+    })
+    authCdp.expectedUserAgent = override.userAgent
+    window.webContents.debugger.attach('1.3')
+    await window.webContents.debugger.sendCommand('Emulation.setUserAgentOverride', override)
+    await window.loadURL(origin + '/cdp')
+    authCdp.navigatorUserAgent = await window.webContents.executeJavaScript('navigator.userAgent')
+    authCdp.navigatorUserAgentData = await readUserAgentData()
+    await window.webContents.executeJavaScript(
+      'fetch("/cdp-hints").then((response) => response.text())'
+    )
+    await window.webContents.debugger.sendCommand('Emulation.setUserAgentOverride', { userAgent: '' })
+    window.webContents.debugger.detach()
   } finally {
     await new Promise((resolve) => server.close(resolve))
   }
@@ -156,6 +188,7 @@ async function run() {
     sessionUserAgent: sess.getUserAgent(),
     navigatorUserAgent,
     navigatorUserAgentData,
+    authCdp,
     requests
   }))
   window.destroy()
@@ -173,6 +206,7 @@ async function runFixture(): Promise<FixtureResult> {
   const root = mkdtempSync(join(tmpdir(), 'orca-wire-identity-'))
   fixtureRoots.push(root)
   const modulePath = join(root, 'browser-session-ua.cjs')
+  const viewportModulePath = join(root, 'browser-viewport-user-agent.cjs')
   const resultPath = join(root, 'result.json')
   const fixturePath = join(root, 'main.cjs')
   await buildVite({
@@ -181,16 +215,22 @@ async function runFixture(): Promise<FixtureResult> {
     build: {
       emptyOutDir: false,
       lib: {
-        entry: join(process.cwd(), 'src/main/browser/browser-session-ua.ts'),
+        entry: {
+          'browser-session-ua': join(process.cwd(), 'src/main/browser/browser-session-ua.ts'),
+          'browser-viewport-user-agent': join(
+            process.cwd(),
+            'src/main/browser/browser-viewport-user-agent.ts'
+          )
+        },
         formats: ['cjs'],
-        fileName: () => 'browser-session-ua.cjs'
+        fileName: (_format, entryName) => `${entryName}.cjs`
       },
       outDir: root,
       target: 'node20',
       rollupOptions: { external: ['electron', /^node:/] }
     }
   })
-  writeFileSync(fixturePath, buildFixtureMain(modulePath, resultPath))
+  writeFileSync(fixturePath, buildFixtureMain(modulePath, viewportModulePath, resultPath))
   const { ELECTRON_RUN_AS_NODE: _electronRunAsNode, ...env } = process.env
   const executable = process.platform === 'linux' ? 'xvfb-run' : electronBinary
   for (let attempt = 1; ; attempt += 1) {
@@ -223,7 +263,7 @@ function parseClientHintBrands(value: string): UserAgentBrand[] {
 }
 
 describe('browser session wire identity under Electron', () => {
-  it('strips the Electron and app tokens for ordinary hosts and sends Firefox to Google auth hosts', async () => {
+  it("strips the Electron and app tokens for ordinary hosts and sends the engine's stock identity to Google auth hosts", async () => {
     const result = await runFixture()
 
     // Presence precondition: the raw identity really does carry the tokens, so the absence
@@ -261,8 +301,18 @@ describe('browser session wire identity under Electron', () => {
       request.url.startsWith('https://accounts.google.com/')
     )
     expect(auth, JSON.stringify(result.requests)).toBeDefined()
-    expect(auth?.userAgent).toMatch(/Firefox\/\d/)
-    expect(auth?.userAgent).not.toContain('Chrome')
-    expect(auth?.clientHints).toEqual({})
+    // Google rejects identities that contradict the Chromium engine: the sign-in host gets the
+    // stock UA. (Chromium does not surface navigation client hints to onSendHeaders, so the
+    // hint half is proven on the CDP subresource below and by the handler's unit tests.)
+    expect(auth?.userAgent).toBe(result.rawUserAgent)
+
+    // Drift guard for the CDP path: the synthesized metadata must equal what Chromium itself
+    // publishes, or navigator.userAgentData on the auth page would disagree with a real Chromium.
+    expect(result.authCdp.expectedUserAgent).toBe(result.rawUserAgent)
+    expect(result.authCdp.navigatorUserAgent).toBe(result.rawUserAgent)
+    expect(result.authCdp.navigatorUserAgentData).toEqual(result.navigatorUserAgentData)
+    const cdpHints = result.requests.find((request) => request.url.endsWith('/cdp-hints'))
+    expect(cdpHints, JSON.stringify(result.requests)).toBeDefined()
+    expect(cdpHints?.clientHints).toEqual(ordinary?.clientHints)
   })
 })

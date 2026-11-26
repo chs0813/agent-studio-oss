@@ -53,7 +53,7 @@ function fixture(path = ':memory:') {
   const repository = new RoomV2Repository(path)
   repositories.push(repository)
   const adapter: NativeSessionAdapter = {
-    capabilities: NATIVE_SESSION_CAPABILITY_PROFILES.hermesGateway,
+    capabilities: NATIVE_SESSION_CAPABILITY_PROFILES.grokAcp,
     createSession: vi
       .fn()
       .mockResolvedValue({ runtimeSessionId: 'runtime-a', providerSessionId: 'stored-a' }),

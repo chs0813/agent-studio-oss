@@ -23,3 +23,15 @@ export function isNoiseMessage(message: NativeChatMessage): boolean {
 export function stripNoiseMessages(messages: readonly NativeChatMessage[]): NativeChatMessage[] {
   return messages.filter((message) => !isNoiseMessage(message))
 }
+
+/**
+ * A harness turn that wakes the agent on its own, such as a Claude background task notification:
+ * the agent's work after it is a new round, not more of the reply before it.
+ */
+export function isAgentWakeNotice(message: NativeChatMessage): boolean {
+  return (
+    message.role === 'user' &&
+    isNoiseMessage(message) &&
+    messageText(message).toLowerCase().startsWith('<task-notification')
+  )
+}

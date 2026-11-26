@@ -8,7 +8,8 @@ export const AI_VAULT_DIRECTORY_SYSTEMS = new Set([
   'codex',
   'hermes',
   'openclaw',
-  'grok'
+  'grok',
+  'opencode'
 ] as const)
 
 export type CachedAiVaultSession = {

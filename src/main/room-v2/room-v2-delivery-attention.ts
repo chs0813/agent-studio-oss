@@ -32,9 +32,6 @@ export function repairRoomDeliveryAttention(
       continue
     }
     const receipt = kernel.getWakeReceipt(delivery.wakeId)
-    const quota =
-      ['not_started', 'started'].includes(delivery.executionState ?? '') &&
-      delivery.reason === 'quota_exhausted'
     // The coordinator persists a wake before any provider effect; these exact legacy holds
     // without a wake and without native execution references were refused before dispatch.
     const undelivered =
@@ -43,14 +40,12 @@ export function repairRoomDeliveryAttention(
       !delivery.nativeTurnId &&
       !delivery.nativeSessionRef &&
       PRE_DISPATCH_HOLDS.has(delivery.reason ?? '')
-    if (!quota && !undelivered && receipt?.state !== 'unknown') {
+    if (!undelivered && receipt?.state !== 'unknown') {
       continue
     }
-    const id = quota
-      ? stable('room-quota', delivery.wakeId)
-      : undelivered
-        ? undeliveredAttentionId(delivery.wakeId)
-        : stable('room-recovery', delivery.wakeId)
+    const id = undelivered
+      ? undeliveredAttentionId(delivery.wakeId)
+      : stable('room-recovery', delivery.wakeId)
     if (attention.some((item) => item.id === id)) {
       continue
     }
@@ -61,7 +56,7 @@ export function repairRoomDeliveryAttention(
       source: undelivered
         ? { kind: 'event', id: delivery.eventId }
         : { kind: 'delivery', id: delivery.id },
-      category: quota ? 'held' : undelivered ? 'delivery_failed' : 'human_required',
+      category: undelivered ? 'delivery_failed' : 'human_required',
       status: 'open',
       createdAt: delivery.updatedAt,
       updatedAt: delivery.updatedAt

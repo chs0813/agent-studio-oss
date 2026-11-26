@@ -213,6 +213,8 @@ function isAuthoritativeOpenClawEntry(entry: UnifiedSessionEntry): boolean {
   return entry.system === 'openclaw' && /^agent:[^:]+:.+$/u.test(entry.sessionId)
 }
 
+const CODEX_CHAT_FOLDER = /[\\/]Codex[\\/]\d{4}-\d{2}-\d{2}[\\/][^\\/]+[\\/]?$/u
+
 function titleForAgent(
   entries: UnifiedSessionEntry[],
   history: UnifiedSessionEntry | null
@@ -228,6 +230,16 @@ function titleForAgent(
   }
   if (label && representative.system === 'openclaw') {
     return `OpenClaw · ${label}`
+  }
+  // Codex starts a chat outside a project in its own `Codex/<date>/<slug>` folder and lists it
+  // by the thread's name, so the folder's slug is not a name the person would recognise.
+  const codexChatTitle = history?.title?.trim()
+  if (
+    representative.system === 'codex' &&
+    codexChatTitle &&
+    CODEX_CHAT_FOLDER.test(representative.cwd?.trim() ?? '')
+  ) {
+    return `Codex · ${codexChatTitle}`
   }
   if (
     representative.system === 'claude' ||

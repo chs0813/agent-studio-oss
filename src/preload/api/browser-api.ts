@@ -44,8 +44,13 @@ import type {
   BrowserClientPageRendererOutcome,
   BrowserClientPageRendererRequest
 } from '../../shared/browser-client-page-renderer-protocol'
+import type {
+  BrowserAgentActivityEvent,
+  BrowserAgentCursorEvent
+} from '../../shared/browser-agent-activity-contract'
 
 export type BrowserApi = {
+  onAgentActivity: (callback: (event: BrowserAgentActivityEvent) => void) => () => void
   /** Absent wherever this client hosts no guests of its own, which is how the web client reads. */
   readClientHostId?: () => string | null
   onClientPageRendererRequest?: (
@@ -116,6 +121,11 @@ export type BrowserApi = {
   onActivateView: (
     callback: (data: { worktreeId?: string; browserPageId?: string }) => void
   ) => () => void
+  /** Main asks the pane to keep the user's focus through an agent press; `ready` answers it. */
+  onAgentInputFocusGuard: (
+    callback: (data: { browserPageId: string; token: string; active: boolean }) => void
+  ) => () => void
+  agentInputFocusGuardReady: (token: string) => void
   onPaneFocus: (
     callback: (data: { worktreeId: string | null; browserPageId: string }) => void
   ) => () => void
@@ -177,6 +187,11 @@ export type BrowserApi = {
   }) => Promise<Record<string, BrowserSessionProfileSource>>
   sessionClearDefaultCookies: () => Promise<boolean>
   notifyActiveTabChanged: (args: { browserPageId: string }) => Promise<boolean>
+  /** Main publishes these while an agent drives a page. */
+  onAgentCursor?: (callback: (event: BrowserAgentCursorEvent) => void) => () => void
+  agentCursorArrived?: (sequence: number) => void
+  /** Takes a page over from its agent, or hands it back; absent where no desktop bridge runs. */
+  setUserControl?: (args: { browserPageId: string; held: boolean }) => Promise<boolean>
 }
 
 export type DetectedBrowserProfileInfo = {

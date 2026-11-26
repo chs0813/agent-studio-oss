@@ -1,4 +1,4 @@
-import { spawn, type ChildProcessWithoutNullStreams } from 'node:child_process'
+import { spawnProcess } from '../../shared/child-process/run-process'
 import type { ToolCenterServer } from './tool-center-catalog-types'
 
 /** One MCP tool as its server lists it. */
@@ -32,7 +32,9 @@ function withTimeout<T>(work: Promise<T>, timeoutMs: number, label: string): Pro
 }
 
 function connectStdio(server: ToolCenterServer, env: NodeJS.ProcessEnv): DownstreamConnection {
-  const child: ChildProcessWithoutNullStreams = spawn(server.command ?? '', server.args ?? [], {
+  const child = spawnProcess({
+    program: server.command ?? '',
+    args: server.args ?? [],
     env,
     cwd: server.cwd,
     stdio: ['pipe', 'pipe', 'pipe']
@@ -158,10 +160,12 @@ function connectHttp(server: ToolCenterServer): DownstreamConnection {
         )
       })
       sessionId = response.headers.get('mcp-session-id') ?? sessionId
-      if (notification) {
-        return undefined
-      }
-      if (!response.ok) {
+      if (notification || !response.ok) {
+        // An unread undici body can crash the process (orca#8695).
+        await response.body?.cancel().catch(() => {})
+        if (notification) {
+          return undefined
+        }
         throw new Error(`mcp_http_${response.status}`)
       }
       const text = await response.text()

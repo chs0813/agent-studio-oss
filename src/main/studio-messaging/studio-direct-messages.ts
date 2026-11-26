@@ -1,3 +1,11 @@
+import {
+  DirectMessageDeliveryReads,
+  settleEndedDirectMessage
+} from './studio-direct-message-delivery'
+import {
+  clearDirectMessageLimit,
+  directMessageNeedsLimitApproval
+} from './studio-direct-message-limit'
 import type {
   DirectMessageCaller,
   StudioDirectMessageDependencies
@@ -5,7 +13,6 @@ import type {
 export type { DirectMessageCaller } from './studio-direct-message-types'
 import { retryUnsentDirectMessage } from './studio-direct-message-retry'
 import { isDeepStrictEqual } from 'node:util'
-import { requireDirectMessageRoom } from './studio-direct-message-approval-room'
 import { STUDIO_DM_REQUEST_INSTRUCTION } from '../../shared/studio-direct-message'
 import { nativeChatQueueErrorCode } from '../native-chat/native-chat-message-queue-identity'
 import { directMessageSummary } from './studio-direct-message-summary'
@@ -15,6 +22,7 @@ import {
   sendDirectMessageNotice
 } from './studio-direct-message-reply'
 import { createHash } from 'node:crypto'
+import { DirectMessageFollowUps } from './studio-direct-message-follow-up'
 import type { StudioDirectMessage } from '../../shared/studio-direct-message'
 
 const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex')
@@ -25,6 +33,15 @@ export class StudioDirectMessages {
   private readonly now: () => Date
   private readonly removers: (() => void)[]
   private readonly inflight = new Map<string, Promise<void>>()
+  private readonly deliveries = new DirectMessageDeliveryReads(
+    (item, dmId) => this.deps.host.delivery(item, dmId),
+    () => this.now().getTime()
+  )
+  private readonly followUps = new DirectMessageFollowUps({
+    get: (dmId) => this.deps.store.get(dmId) ?? undefined,
+    host: { send: (...args) => this.deps.host.send(...args) },
+    isClosed: () => this.closed
+  })
   private dirty = false
   private scheduled = false
   private closed = false
@@ -35,6 +52,9 @@ export class StudioDirectMessages {
       deps.host.subscribe(() => this.schedule()),
       deps.subscribeApprovals(() => this.schedule())
     ]
+    if (deps.subscribeSessionEvents) {
+      this.removers.push(deps.subscribeSessionEvents((event) => this.followUps.observe(event)))
+    }
     if (deps.subscribeTick) {
       this.removers.push(deps.subscribeTick(() => this.schedule()))
     }
@@ -62,12 +82,12 @@ export class StudioDirectMessages {
     let row = this.deps.store.get(dmId)
     if (!row) {
       const at = this.now().toISOString()
-      const needsApproval =
-        this.deps.store.countPairSince(
-          caller.agentId,
-          target,
-          new Date(this.now().getTime() - 3_600_000).toISOString()
-        ) >= this.deps.limit()
+      const needsApproval = directMessageNeedsLimitApproval(
+        this.deps,
+        caller.agentId,
+        target,
+        this.now()
+      )
       row = this.deps.store.put({
         dmId,
         fromAgentId: caller.agentId,
@@ -187,13 +207,17 @@ export class StudioDirectMessages {
     if (isDeepStrictEqual({ ...row, ...patch }, row)) {
       return row
     }
-    const saved = this.deps.store.put({ ...row, ...patch, updatedAt: this.now().toISOString() })
+    const saved = this.deps.store.put({
+      ...row,
+      ...patch,
+      updatedAt: this.now().toISOString()
+    })
     this.deps.recordTaskStatus?.(saved)
     return saved
   }
 
   private async advance(row: StudioDirectMessage): Promise<void> {
-    const { host, approvals } = this.deps
+    const { host } = this.deps
     if (
       await expireDirectMessage(row, this.now().getTime(), {
         host,
@@ -203,31 +227,11 @@ export class StudioDirectMessages {
     ) {
       return
     }
-    if (row.errorCode === 'studio_dm_limit_approval' && !row.approval) {
-      const roomId = requireDirectMessageRoom(row.roomId ?? this.deps.homeRoom(row.fromAgentId))
-      const approval = approvals.request(
-        row.fromAgentId,
-        roomId,
-        {
-          category: 'conversation',
-          title: `增加私信往返：${row.fromName} → ${row.toName}`,
-          detail: `本小时已达到私信上限。批准后仅投递这条私信及一次回信。\n${row.dmId}\n${row.text.slice(0, 3000)}`
-        },
-        row.dmId,
-        [row.toAgentId]
-      )
-      row = this.update(row, { approval: { roomId, attentionId: approval.attentionId } })
+    const cleared = clearDirectMessageLimit(row, this.deps, this.update.bind(this))
+    if (!cleared) {
+      return
     }
-    if (row.approval) {
-      const decision = approvals.decision(row.approval.roomId, row.approval.attentionId)
-      if (!decision) {
-        return
-      }
-      if (decision === 'decline') {
-        this.update(row, { status: 'failed', errorCode: 'studio_dm_approval_declined' })
-        return
-      }
-    }
+    row = cleared
     let item = host.attempt(row.toAgentId, requestKey(row.dmId))
     if (!item) {
       if (row.status === 'failed' || row.status === 'unknown') {
@@ -253,10 +257,6 @@ export class StudioDirectMessages {
       )
     }
     row = this.update(row, { requestItemId: item.id, toBinding: item.binding })
-    if (item.errorCode === 'quota_exhausted' && item.failureKind === 'not_sent') {
-      this.update(row, { status: 'held_quota', errorCode: 'quota_exhausted' })
-      return
-    }
     if (
       await retryUnsentDirectMessage(row, item, {
         host,
@@ -266,16 +266,13 @@ export class StudioDirectMessages {
     ) {
       return
     }
-    if (['failed', 'unknown', 'cancelled', 'interrupted'].includes(item.status)) {
-      row = this.update(row, {
-        status: item.status === 'unknown' ? 'unknown' : 'failed',
-        errorCode: item.errorCode ?? row.errorCode ?? `studio_dm_${item.status}`
-      })
-      try {
-        await this.notice(row)
-      } finally {
-        host.release(item)
-      }
+    const settled = await settleEndedDirectMessage(row, item, {
+      reads: this.deliveries,
+      update: this.update.bind(this),
+      notice: (ended) => this.notice(ended),
+      release: (ended) => host.release(ended)
+    })
+    if (settled) {
       return
     }
     if (item.status !== 'completed') {
@@ -284,6 +281,18 @@ export class StudioDirectMessages {
         errorCode: null
       })
       return
+    }
+    if (item.merge) {
+      // Answered by the same turn as the sender's earlier message; that reply covers both.
+      this.update(row, {
+        status: 'no_reply',
+        responseText: '（已并入同一发送者上一条私信的同一轮回复）',
+        errorCode: null
+      })
+      return
+    }
+    if (item.turnId) {
+      this.followUps.noteRequestTurn(item.turnId, row.dmId)
     }
     await forwardDirectMessageReply(row, item, {
       host,

@@ -355,17 +355,21 @@ describe('native chat durable message queue', () => {
     cleanups.push(() => owner.close())
     provider.setSend(async (options) => {
       options.beforeSend()
-      throw new AcpRequestError('Internal error: admitted_turn_failed')
+      throw new AcpRequestError('Internal error:\n  admitted_turn_failed')
     })
     owner.enqueue({ ...scope, idempotencyKey: 'answered', text: 'first' })
+    owner.enqueue({ ...scope, idempotencyKey: 'follow-up', text: 'carry on' })
     await vi.waitFor(() =>
       expect(owner.list(scope).items[0]).toMatchObject({
         status: 'failed',
-        failureKind: 'execution'
+        failureKind: 'execution',
+        errorDetail: 'Internal error: admitted_turn_failed'
       })
     )
-    // No external review: the failed turn waits only for the user's retry or cancel.
+    // No external review, and the stopped run does not hold the follow-up that carries it on.
     expect(owner.list(scope).blockedReason).toBeUndefined()
+    await vi.waitFor(() => expect(provider.send).toHaveBeenCalledTimes(2))
+    expect(provider.send.mock.calls[1]?.[1]).toBe('carry on')
   })
 
   it.each(['completed', 'interrupted'] as const)(

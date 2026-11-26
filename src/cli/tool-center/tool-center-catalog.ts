@@ -1,6 +1,7 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { summarizeSkillMarkdown } from '../../shared/skill-metadata'
+import { withBundledStudioSkills } from './bundled-studio-skills'
 import {
   ToolCacheSchema,
   ToolCenterPolicySchema,
@@ -116,7 +117,10 @@ export function loadToolCenterCatalog(root = toolCenterRoot()): ToolCenterCatalo
     policy,
     servers: serverMap,
     cache: cacheValue,
-    entries: [...skillEntries(root), ...mcpEntries(serverMap, cacheValue, policy)]
+    entries: [
+      ...withBundledStudioSkills(skillEntries(root)),
+      ...mcpEntries(serverMap, cacheValue, policy)
+    ]
   }
 }
 
@@ -154,9 +158,23 @@ const CHINESE_TASK_WORDS: Record<string, string> = {
   翻译: 'translate'
 }
 
+// Why: Studio's own browser and desktop control live in the orca-cli and computer-use skills, but
+// generic browser MCP tools outrank them on "浏览器"; agents then report the built-in browser missing.
+const STUDIO_CAPABILITY_WORDS: Record<string, string> = {
+  内置浏览器: 'orca-cli embedded',
+  studio浏览器: 'orca-cli embedded',
+  'built-in browser': 'orca-cli embedded',
+  'embedded browser': 'orca-cli embedded',
+  电脑操控: 'computer-use desktop',
+  操控电脑: 'computer-use desktop',
+  桌面应用: 'computer-use desktop',
+  'computer use': 'computer-use desktop'
+}
+
 function expandQuery(query: string): string {
-  const extra = Object.entries(CHINESE_TASK_WORDS)
-    .filter(([word]) => query.includes(word))
+  const lower = query.toLowerCase().replace(/\s+/g, ' ')
+  const extra = [...Object.entries(STUDIO_CAPABILITY_WORDS), ...Object.entries(CHINESE_TASK_WORDS)]
+    .filter(([word]) => lower.includes(word))
     .map(([, english]) => english)
   return extra.length > 0 ? `${query} ${extra.join(' ')}` : query
 }

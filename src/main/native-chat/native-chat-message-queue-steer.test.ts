@@ -136,8 +136,83 @@ describe('native chat queue steering', () => {
     expect(owner.list(scope).items.map((item) => item.text)).toEqual(['third', 'first', 'second'])
     provider.emit(lifecycle('interrupted', 'turn-1'))
     await vi.waitFor(() => expect(provider.send).toHaveBeenCalledTimes(2))
-    expect(provider.send.mock.calls[1]?.[1]).toBe('third')
+    // One short interrupt line, then the person's words; no tool commands, no instructions.
+    expect(provider.send.mock.calls[1]?.[1]).toBe('[用户中断了上一轮回复]\n\nthird')
     await expect(owner.steerQueued(scope, third.id)).rejects.toThrow('transition_conflict')
+  })
+
+  it('never stops the steered message itself when the stopped turn ends before the stop returns', async () => {
+    // Codex answers turn/interrupt only after its interrupted event, so the steered message is
+    // already sent while Studio is still checking that the old turn exited.
+    const provider = adapterFixture()
+    let exited: ((state: 'exited') => void) | undefined
+    vi.mocked(provider.adapter.inspectExecutionState!).mockImplementation(
+      () => new Promise((resolve) => (exited = resolve))
+    )
+    vi.mocked(provider.adapter.abort).mockImplementation(async () => {
+      provider.emit(lifecycle('interrupted', 'turn-1'))
+    })
+    const owner = queue(provider)
+    cleanups.push(() => owner.close())
+    owner.enqueue({ ...scope, idempotencyKey: 'one', text: 'first' })
+    const second = owner.enqueue({ ...scope, idempotencyKey: 'two', text: 'second' })
+    await vi.waitFor(() => expect(provider.send).toHaveBeenCalledTimes(1))
+    provider.emit(lifecycle('working', 'turn-1'))
+    const steering = owner.steerQueued(scope, second.id)
+    await vi.waitFor(() => expect(provider.send).toHaveBeenCalledTimes(2))
+    provider.emit(lifecycle('working', 'turn-2'))
+    await vi.waitFor(() => expect(exited).toBeDefined())
+    exited?.('exited')
+    await steering
+    const steered = owner.list(scope).items.find((item) => item.id === second.id)
+    expect(steered?.status).toBe('working')
+    expect(steered?.cancellationSource).toBeUndefined()
+    expect(provider.adapter.abort).toHaveBeenCalledTimes(1)
+    provider.emit(lifecycle('completed', 'turn-2'))
+    await vi.waitFor(() =>
+      expect(owner.list(scope).items.find((item) => item.id === second.id)?.status).toBe(
+        'completed'
+      )
+    )
+  })
+
+  it('keeps the steered message running when the stop rejects the old send before it returns', async () => {
+    // Claude / ACP agents reject the running send inside abort(); the drain then sends the
+    // steered message while Studio is still checking the old turn.
+    const provider = adapterFixture()
+    let rejectSend: ((error: Error) => void) | undefined
+    provider.setSend(async (options) => {
+      options.beforeSend()
+      return new Promise((_resolve, reject) => (rejectSend = reject))
+    })
+    let exited: ((state: 'exited') => void) | undefined
+    vi.mocked(provider.adapter.inspectExecutionState!).mockImplementation(
+      () => new Promise((resolve) => (exited = resolve))
+    )
+    vi.mocked(provider.adapter.abort).mockImplementation(async () => {
+      rejectSend?.(new Error('native_cli_turn_interrupted'))
+    })
+    const owner = queue(provider)
+    cleanups.push(() => owner.close())
+    owner.enqueue({ ...scope, idempotencyKey: 'one', text: 'first' })
+    const second = owner.enqueue({ ...scope, idempotencyKey: 'two', text: 'second' })
+    await vi.waitFor(() => expect(provider.send).toHaveBeenCalledTimes(1))
+    provider.emit(lifecycle('working', 'turn-1'))
+    provider.setSend(async (options) => {
+      options.beforeSend()
+      return { turnId: 'turn-2' }
+    })
+    const steering = owner.steerQueued(scope, second.id)
+    await vi.waitFor(() => expect(provider.send).toHaveBeenCalledTimes(2))
+    await vi.waitFor(() => expect(exited).toBeDefined())
+    exited?.('exited')
+    await steering
+    const steered = owner.list(scope).items.find((item) => item.id === second.id)
+    expect(steered?.status).not.toBe('interrupted')
+    expect(steered?.cancellationSource).toBeUndefined()
+    expect(owner.list(scope).items.find((item) => item.text === 'first')?.status).toBe(
+      'interrupted'
+    )
   })
 
   it('sends a steered message even when the stopped turn flushed a late working event', async () => {
@@ -183,11 +258,100 @@ describe('native chat queue steering', () => {
     })
     await owner.steerQueued(scope, second.id)
     await vi.waitFor(() => expect(provider.send).toHaveBeenCalledTimes(2))
-    expect(provider.send.mock.calls[1]?.[1]).toBe('second')
+    expect(provider.send.mock.calls[1]?.[1]).toMatch(/^\[用户中断了上一轮回复\][^\n]*\n\nsecond$/)
     expect(owner.list(scope).items.find((item) => item.text === 'first')?.status).toBe(
       'interrupted'
     )
   })
+  it('sends the steered message when the stop rejects the send and its exit cannot be proven', async () => {
+    // Claude's abort rejects the running send synchronously with a plain error, and its process
+    // check only knows the turn id after the turn ends, so the stop is never "proven exited".
+    const provider = adapterFixture()
+    vi.mocked(provider.adapter.inspectExecutionState!).mockResolvedValue('unverifiable')
+    let rejectSend: ((error: Error) => void) | undefined
+    provider.setSend(async (options) => {
+      options.beforeSend()
+      return new Promise((_resolve, reject) => {
+        rejectSend = reject
+      })
+    })
+    vi.mocked(provider.adapter.abort).mockImplementation(async () => {
+      rejectSend?.(new Error('native_cli_turn_interrupted'))
+    })
+    const owner = queue(provider)
+    cleanups.push(() => owner.close())
+    owner.enqueue({ ...scope, idempotencyKey: 'one', text: 'first' })
+    const second = owner.enqueue({ ...scope, idempotencyKey: 'two', text: 'second' })
+    await vi.waitFor(() => expect(provider.send).toHaveBeenCalledTimes(1))
+    provider.setSend(async (options) => {
+      options.beforeSend()
+      return { turnId: 'turn-2' }
+    })
+    await owner.steerQueued(scope, second.id)
+    await vi.waitFor(() => expect(provider.send).toHaveBeenCalledTimes(2))
+    expect(provider.send.mock.calls[1]?.[1]).toMatch(/\n\nsecond$/)
+    const first = owner.list(scope).items.find((item) => item.text === 'first')
+    expect(first?.status).toBe('interrupted')
+    expect(owner.listUnknownManagedRequests()).toEqual([])
+  })
+  it('steers while the stopped reply is still winding down without a failure or review', async () => {
+    const provider = adapterFixture()
+    vi.mocked(provider.adapter.inspectExecutionState!).mockResolvedValue('live')
+    let rejectSend: ((error: Error) => void) | undefined
+    provider.setSend(async (options) => {
+      options.beforeSend()
+      return new Promise((_resolve, reject) => {
+        rejectSend = reject
+      })
+    })
+    const owner = queue(provider)
+    cleanups.push(() => owner.close())
+    owner.enqueue({ ...scope, idempotencyKey: 'one', text: 'first' })
+    const second = owner.enqueue({ ...scope, idempotencyKey: 'two', text: 'second' })
+    await vi.waitFor(() => expect(provider.send).toHaveBeenCalledTimes(1))
+    await owner.steerQueued(scope, second.id)
+    expect(owner.listUnknownManagedRequests()).toEqual([])
+    provider.setSend(async (options) => {
+      options.beforeSend()
+      return { turnId: 'turn-2' }
+    })
+    rejectSend?.(new Error('provider_stream_closed'))
+    await vi.waitFor(() => expect(provider.send).toHaveBeenCalledTimes(2))
+    expect(provider.send.mock.calls[1]?.[1]).toMatch(/^\[用户中断了上一轮回复\][^\n]*\n\nsecond$/)
+    const first = owner.list(scope).items.find((item) => item.text === 'first')
+    expect(first?.status).toBe('interrupted')
+    expect(first?.errorCode).toBeUndefined()
+    expect(owner.listUnknownManagedRequests()).toEqual([])
+  })
+  it.each(['unverifiable', 'live'] as const)(
+    'deleting an unconfirmed message releases the chat unless its execution is live (%s)',
+    async (state) => {
+      const provider = adapterFixture()
+      vi.mocked(provider.adapter.inspectExecutionState!).mockResolvedValue(state)
+      provider.setSend(async (options) => {
+        options.beforeSend()
+        throw new Error('provider_connection_lost')
+      })
+      const owner = queue(provider)
+      cleanups.push(() => owner.close())
+      const first = owner.enqueue({ ...scope, idempotencyKey: 'one', text: 'first' })
+      await vi.waitFor(() => expect(owner.list(scope).items[0]?.status).toBe('unknown'))
+      provider.setSend(async (options) => {
+        options.beforeSend()
+        return { turnId: 'turn-2' }
+      })
+      owner.enqueue({ ...scope, idempotencyKey: 'two', text: 'second' })
+      const resolved = await owner.resolveUnknown(scope, first.id, 'interrupted')
+      expect(resolved.status).toBe(state === 'live' ? 'unknown' : 'interrupted')
+      if (state === 'live') {
+        await new Promise((resolve) => setImmediate(resolve))
+        expect(provider.send).toHaveBeenCalledTimes(1)
+        return
+      }
+      await vi.waitFor(() => expect(provider.send).toHaveBeenCalledTimes(2))
+      expect(provider.send.mock.calls[1]?.[1]).toBe('second')
+    }
+  )
   it('steers past a reply Studio could not confirm instead of waiting for review', async () => {
     const provider = adapterFixture()
     provider.setSend(async (options) => {

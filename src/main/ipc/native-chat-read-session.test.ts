@@ -8,7 +8,7 @@ describe('readNativeChatSession Gateway routing', () => {
     ['claude', NATIVE_SESSION_CAPABILITY_PROFILES.nativeCli],
     ['codex', NATIVE_SESSION_CAPABILITY_PROFILES.codexAppServer],
     ['grok', NATIVE_SESSION_CAPABILITY_PROFILES.grokAcp],
-    ['hermes', NATIVE_SESSION_CAPABILITY_PROFILES.hermesGateway],
+    ['hermes', NATIVE_SESSION_CAPABILITY_PROFILES.grokAcp],
     ['openclaw', NATIVE_SESSION_CAPABILITY_PROFILES.openclawAcp],
     ['workbuddy', NATIVE_SESSION_CAPABILITY_PROFILES.workbuddyAcp]
   ] as const)(
@@ -55,7 +55,7 @@ describe('readNativeChatSession Gateway routing', () => {
     const resume = vi.fn(async () => ({ runtimeSessionId: 'runtime', messages: [] }))
     const adapter = {
       historySource: 'adapter' as const,
-      capabilities: NATIVE_SESSION_CAPABILITY_PROFILES.hermesGateway,
+      capabilities: NATIVE_SESSION_CAPABILITY_PROFILES.grokAcp,
       readHistory: vi.fn().mockRejectedValue(new Error('Hermes history session identity mismatch')),
       resume,
       send: vi.fn(),
@@ -148,7 +148,7 @@ describe('readNativeChatSession Gateway routing', () => {
     const resume = vi.fn(async () => ({ runtimeSessionId: 'runtime', messages: [] }))
     const adapter = {
       historySource: 'adapter' as const,
-      capabilities: NATIVE_SESSION_CAPABILITY_PROFILES.hermesGateway,
+      capabilities: NATIVE_SESSION_CAPABILITY_PROFILES.grokAcp,
       resume,
       send: vi.fn(),
       abort: vi.fn(),

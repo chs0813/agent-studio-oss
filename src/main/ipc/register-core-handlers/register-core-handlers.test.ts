@@ -172,7 +172,8 @@ const {
 vi.mock('electron', () => ({
   app: {
     getPath: getPathMock
-  }
+  },
+  ipcMain: { handle: vi.fn(), removeHandler: vi.fn() }
 }))
 
 vi.mock('../../shared/runtime-environment-store', () => ({
@@ -438,7 +439,8 @@ vi.mock('../workbuddy-account', () => ({
 }))
 
 vi.mock('../antigravity-acp', () => ({
-  registerAntigravityAcpHandlers: vi.fn()
+  registerAntigravityAcpHandlers: vi.fn(),
+  onAntigravityAccountSwitched: vi.fn()
 }))
 
 vi.mock('../n8n-native-host', () => ({

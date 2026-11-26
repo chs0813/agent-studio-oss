@@ -13,7 +13,7 @@ export function shouldShowNativeChatWorking(args: {
 export function shouldClearNativeChatWorkingSuppression(args: {
   working: boolean
   interrupted?: boolean
-  /** Hook `stateStartedAt` for the current working epoch, when known. */
+  /** Start of the current working generation (`nativeChatWorkingEpoch`), when known. */
   workingEpoch?: number | null
   /** Previous observed working epoch; used to detect a new generation. */
   previousWorkingEpoch?: number | null
@@ -32,4 +32,20 @@ export function shouldClearNativeChatWorkingSuppression(args: {
     return true
   }
   return false
+}
+
+/**
+ * The current working generation: the later of the hook's start and the in-flight queue
+ * delivery's start. Why: Stop followed by the next queued prompt can keep the chat busy without
+ * a gap, and only the queue sees the new delivery for systems without hooks.
+ */
+export function nativeChatWorkingEpoch(
+  hookEpoch: number | null,
+  queueEpoch: number | null
+): number | null {
+  return hookEpoch == null
+    ? queueEpoch
+    : queueEpoch == null
+      ? hookEpoch
+      : Math.max(hookEpoch, queueEpoch)
 }

@@ -74,7 +74,7 @@ describe('automatic unknown Room recovery', () => {
     }
   })
   it('records model preparation rejected before the native send gate as a definite failure', async () => {
-    const f = fixture(undefined, undefined, true)
+    const f = fixture(undefined, true)
     vi.mocked(f.adapter.send).mockRejectedValue(new Error('grok_model_switch_unsupported'))
     const receipt = await f.service.deliver(f.event)
     expect(receipt.state).toBe('failed')
@@ -84,7 +84,7 @@ describe('automatic unknown Room recovery', () => {
     ).toBe(true)
   })
   it('does not classify an error after the native send gate as not sent', async () => {
-    const f = fixture(undefined, undefined, true)
+    const f = fixture(undefined, true)
     vi.mocked(f.adapter.send).mockImplementation(async (_binding, _text, options) => {
       options!.beforeSend()
       throw new Error('transport_lost')

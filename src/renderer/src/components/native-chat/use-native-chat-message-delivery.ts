@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { translate } from '@/i18n/i18n'
 import type { NativeChatMessage } from '../../../../shared/native-chat-types'
 import type { NativeSessionBinding } from '../../../../shared/native-session-adapter-types'
 import { nativeChatQueueNeedsReview } from '../../../../shared/native-chat-message-queue'
@@ -15,6 +16,15 @@ import {
   type NativeChatMessageDelivery,
   type NativeChatQueuedEntry
 } from './native-chat-message-delivery'
+import { useNativeChatOlderPromptLookup } from './use-native-chat-older-prompt-lookup'
+
+/** What 继续 drafts after a run that stopped (error or usage limit): carry on, not over. */
+export function nativeChatFollowUpDraft(): string {
+  return translate(
+    'agentStudio.nativeQueue.delivery.followUpDraft',
+    'The last run stopped before the task was finished (an error or the usage limit). Check what is already done and changed, do not start over, and carry on from where it stopped until the task is complete.'
+  )
+}
 
 export type NativeChatDeliveryActionHandler = (
   messageId: string,
@@ -98,9 +108,16 @@ export function useNativeChatMessageDelivery(args: {
       )
   }, [binding, reviewIds, snapshot])
 
+  const inOlderHistory = useNativeChatOlderPromptLookup(
+    binding,
+    snapshot,
+    transcript,
+    session.hasMore
+  )
   const { messages, delivery, queued } = useMemo(
-    () => projectNativeChatQueueDelivery(snapshot, transcript, checks, session.hasMore),
-    [snapshot, transcript, checks, session.hasMore]
+    () =>
+      projectNativeChatQueueDelivery(snapshot, transcript, checks, session.hasMore, inOlderHistory),
+    [snapshot, transcript, checks, session.hasMore, inOlderHistory]
   )
 
   const onAction = useCallback<NativeChatDeliveryActionHandler>(
@@ -153,6 +170,12 @@ export function useNativeChatMessageDelivery(args: {
           return
         case 'continue':
           await clearSession()
+          return
+        case 'follow_up':
+          // The person reviews and sends it; the stopped item stays as the record of what ran.
+          if (!composerRef.current?.replaceDraft(nativeChatFollowUpDraft())) {
+            throw new Error('composer_unavailable')
+          }
           return
         case 'steer':
           unwrap(await api.steerQueued(agent, sessionId, item.id, binding))

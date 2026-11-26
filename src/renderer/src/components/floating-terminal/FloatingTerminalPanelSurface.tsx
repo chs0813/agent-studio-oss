@@ -11,7 +11,8 @@ import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store'
 import { FLOATING_TERMINAL_WORKTREE_ID } from '../../../../shared/constants'
 import { isProvenProcessExit } from '../../../../shared/terminal-exit-cause'
-import { FloatingBrowserSlot } from './FloatingBrowserSlot'
+import { BrowserPageHost } from '@/components/browser-pane/page-layer/BrowserPageHost'
+import { agentChatSidebarCopy } from '@/i18n/agent-chat-sidebar-copy'
 import { FloatingTerminalEmptyState } from './FloatingTerminalEmptyState'
 import { renderFloatingTerminalOrchestrationCard } from './FloatingTerminalOrchestrationCard'
 import { FloatingTerminalOrchestrationDialog } from './FloatingTerminalOrchestrationDialog'
@@ -258,18 +259,22 @@ export function renderFloatingTerminalPanelSurface({
                   )
                 })
             : null}
-          {browserTabs.map((tab) => {
-            const isActive = tab.id === activeBrowserTab?.id
-            return (
-              <div
-                key={tab.id}
-                className={isActive ? 'absolute inset-0 flex' : 'absolute inset-0 hidden'}
-                aria-hidden={!isActive}
-              >
-                <FloatingBrowserSlot browserTab={tab} isActive={open && isActive} />
-              </div>
-            )
-          })}
+          {activeBrowserTab ? (
+            // Why a host, not a pane: the page lives in the app-level page layer and is only
+            // aligned onto this rect, so opening it in another surface never reloads it.
+            <div className="absolute inset-0 flex">
+              <BrowserPageHost
+                hostId="floating-panel"
+                kind="floating"
+                browserTabId={open ? activeBrowserTab.id : null}
+                elsewhere={
+                  <div className="flex flex-1 items-center justify-center p-4 text-sm text-muted-foreground">
+                    {agentChatSidebarCopy('shownInSidePanel')}
+                  </div>
+                }
+              />
+            </div>
+          ) : null}
           {simulatorItems.map((tab) => {
             const isActive = tab.id === activeTab?.id
             return (

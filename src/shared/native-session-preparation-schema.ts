@@ -8,6 +8,7 @@ export const FrozenNativeSessionBindingSchema = z
     sessionId: id,
     sourceSessionId: id.optional(),
     managedAgentId: id,
+    workspaceId: z.string().min(1).max(32768).optional(),
     agentInstanceId: id.nullable().optional(),
     model: id.nullable().optional(),
     effort: id.nullable().optional(),

@@ -104,10 +104,9 @@ function recordQuotaTransition(
   paused: boolean
 ): void {
   try {
+    // History only: the provider's limit stopped this attempt. Nothing resumes it automatically.
     if (paused && events.latest('quota', base.objectId)?.state !== 'continued') {
       events.append({ ...base, kind: 'quota', state: 'paused', level: 'warn' })
-    } else if (events.latest('quota', base.objectId)?.state === 'paused') {
-      events.append({ ...base, kind: 'quota', state: 'recovered', level: 'info' })
     }
   } catch {
     console.error('[studio] quota event unavailable')

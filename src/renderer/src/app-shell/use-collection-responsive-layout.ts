@@ -95,7 +95,7 @@ export function useCollectionResponsiveLayout({
     ]
   )
 
-  const setRightSidebarWidth = useAppStore((state) => state.setRightSidebarWidth)
+  const setRightSidebarPanelWidth = useAppStore((state) => state.setRightSidebarPanelWidth)
   const fittedRightSidebarWidth = fitRightSidebarWidth({
     shellWidth,
     globalSidebarWidth: globalSidebarOpen ? globalSidebarWidth : 0,
@@ -111,7 +111,7 @@ export function useCollectionResponsiveLayout({
       !policy.suppressRightSidebar &&
       fittedRightSidebarWidth < rightSidebarWidth
     ) {
-      setRightSidebarWidth(fittedRightSidebarWidth)
+      setRightSidebarPanelWidth(fittedRightSidebarWidth)
     }
   }, [
     active,
@@ -119,7 +119,7 @@ export function useCollectionResponsiveLayout({
     policy.suppressRightSidebar,
     rightSidebarOpen,
     rightSidebarWidth,
-    setRightSidebarWidth
+    setRightSidebarPanelWidth
   ])
   // Why published: the panel's own drag limit only knew the window width, so it could be dragged
   // wide enough to cover the conversation. It now stops where the centre column keeps its minimum.

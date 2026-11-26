@@ -1,5 +1,5 @@
-import { EventEmitter } from 'node:events'
-import { PassThrough } from 'node:stream'
+import { codexThreadBrowserEnvConfig } from './codex-thread-browser-env'
+import { FakeChild } from './codex-app-server-protocol.fixture'
 import { mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -9,98 +9,6 @@ import { CodexAppServerAdapter } from './codex-app-server'
 import type { NativeSessionSpawn } from './native-session-process'
 import type { NativeSessionEvent } from '../../shared/native-session-adapter-types'
 import { codexNotificationEvent } from './codex-app-server-protocol'
-
-class FakeChild extends EventEmitter {
-  stdout = new PassThrough()
-  stderr = new PassThrough()
-  killed = false
-  readonly writes: Record<string, unknown>[] = []
-
-  constructor(
-    private readonly resumeError?: string | (() => string | undefined),
-    private readonly threadCwd?: string,
-    private readonly turnTerminal?: {
-      status: 'completed' | 'failed' | 'interrupted'
-      error?: string
-    }
-  ) {
-    super()
-    this.stdin.once('finish', () => this.emit('exit', 0))
-  }
-
-  stdin = Object.assign(new PassThrough(), {
-    write: vi.fn((raw: string) => {
-      const frame = JSON.parse(raw) as {
-        id?: number
-        method?: string
-        params?: Record<string, unknown>
-      }
-      this.writes.push(frame)
-      if (frame.id === undefined) {
-        return true
-      }
-      const resumeError =
-        frame.method === 'thread/resume'
-          ? typeof this.resumeError === 'function'
-            ? this.resumeError()
-            : this.resumeError
-          : undefined
-      if (resumeError) {
-        queueMicrotask(() =>
-          this.stdout.emit(
-            'data',
-            `${JSON.stringify({ jsonrpc: '2.0', id: frame.id, error: { message: resumeError } })}\n`
-          )
-        )
-        return true
-      }
-      const result =
-        frame.method === 'model/list'
-          ? {
-              data: [
-                { id: 'gpt-6-luna', model: 'gpt-6-luna', displayName: 'Luna', isDefault: true }
-              ]
-            }
-          : frame.method === 'turn/start'
-            ? { turn: { id: 'turn-1' } }
-            : frame.method === 'thread/start'
-              ? { thread: { id: 'thread-created' } }
-              : frame.method === 'thread/resume'
-                ? { thread: { id: 'thread-1', ...(this.threadCwd ? { cwd: this.threadCwd } : {}) } }
-                : frame.method === 'turn/interrupt'
-                  ? { turn: { id: 'turn-1', status: 'interrupted' } }
-                  : {}
-      queueMicrotask(() => {
-        const response = `${JSON.stringify({ jsonrpc: '2.0', id: frame.id, result })}\n`
-        const terminal =
-          frame.method === 'turn/start' && this.turnTerminal
-            ? `${JSON.stringify({
-                jsonrpc: '2.0',
-                method: 'turn/completed',
-                params: {
-                  threadId: 'thread-1',
-                  turn: {
-                    id: 'turn-1',
-                    status: this.turnTerminal.status,
-                    ...(this.turnTerminal.error
-                      ? { error: { message: this.turnTerminal.error } }
-                      : {})
-                  }
-                }
-              })}\n`
-            : ''
-        this.stdout.emit('data', `${response}${terminal}`)
-      })
-      return true
-    })
-  })
-
-  kill = vi.fn(() => {
-    this.killed = true
-    this.emit('exit', 0)
-    return true
-  })
-}
 
 describe('CodexAppServerAdapter', () => {
   afterEach(() => vi.unstubAllEnvs())
@@ -246,7 +154,12 @@ describe('CodexAppServerAdapter', () => {
     }
   })
 
-  const resumed = { threadId: 'thread-1', cwd: '/tmp/project', excludeTurns: true }
+  const resumed = () => ({
+    threadId: 'thread-1',
+    cwd: '/tmp/project',
+    excludeTurns: true,
+    config: codexThreadBrowserEnvConfig({ sessionId: 'thread-1' })
+  })
   const modelCases = [
     { label: 'explicit', model: 'codex-selected-model', params: { model: 'codex-selected-model' } },
     { label: 'undefined', model: undefined, params: {} },
@@ -264,7 +177,10 @@ describe('CodexAppServerAdapter', () => {
           adapter.createSession({ agent: 'codex', sessionId: '', model })
         ).resolves.toEqual({ runtimeSessionId: 'thread-created' })
         expect(child.writes.at(-1)).toMatchObject({ method: 'thread/start' })
-        expect(child.writes.at(-1)?.params).toEqual(params)
+        expect(child.writes.at(-1)?.params).toEqual({
+          config: codexThreadBrowserEnvConfig({}),
+          ...params
+        })
       } finally {
         await adapter.close()
       }
@@ -287,7 +203,7 @@ describe('CodexAppServerAdapter', () => {
           'turn/start'
         ])
         expect(child.writes.find((frame) => frame.method === 'thread/resume')?.params).toEqual({
-          ...resumed,
+          ...resumed(),
           ...params
         })
         expect(child.writes.at(-1)?.params).toEqual({
@@ -347,7 +263,7 @@ describe('CodexAppServerAdapter', () => {
         const resumes = child.writes.filter((frame) => frame.method === 'thread/resume')
         expect(resumes).toHaveLength(3)
         for (const frame of resumes) {
-          expect(frame.params).toEqual({ ...resumed, ...params })
+          expect(frame.params).toEqual({ ...resumed(), ...params })
         }
         expect(
           child.writes.filter((frame) => frame.method === 'turn/start').map((frame) => frame.params)
@@ -414,7 +330,10 @@ describe('CodexAppServerAdapter', () => {
       'initialized',
       'thread/start'
     ])
-    expect(child.writes.at(-1)?.params).toEqual({ cwd: '/tmp/project' })
+    expect(child.writes.at(-1)?.params).toEqual({
+      cwd: '/tmp/project',
+      config: codexThreadBrowserEnvConfig({})
+    })
     await adapter.close()
   })
 

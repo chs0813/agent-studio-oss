@@ -32,7 +32,7 @@ import {
 } from '../omitted-host-scope-selectors'
 import { RuntimeClientError } from '../runtime-client'
 import {
-  getBrowserWorktreeSelector,
+  getImplicitWorktreeSelector,
   getOptionalWorktreeSelector,
   getRequiredWorktreeSelector,
   getTerminalHandle
@@ -154,7 +154,7 @@ export const TERMINAL_HANDLERS: Record<string, CommandHandler> = {
       !client.isRemote && shouldUseRendererBackedInteractiveTerminal(command)
     const focus = flags.get('focus') === true
     const result = await client.call<{ terminal: RuntimeTerminalCreate }>('terminal.create', {
-      worktree: await getBrowserWorktreeSelector(flags, cwd, client),
+      worktree: await getImplicitWorktreeSelector(flags, cwd, client),
       command,
       title: getOptionalStringFlag(flags, 'title'),
       // Why: interactive local agent TUIs need the renderer-backed terminal

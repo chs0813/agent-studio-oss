@@ -257,6 +257,7 @@ export class StudioApprovalQueue {
     closeResolvedHandling(this.deps, request, summary)
   requestAttentionRecovery = (roomId: string, attentionId: string) =>
     requestAttentionHandling(this.deps, roomId, attentionId)
+  describeAgent = (agentId: string) => this.deps.describeAgent(agentId)
   requestRecovery(reference: StudioExecutionReviewReference): StudioApprovalEntry {
     return requestRecoveryHandling(this.deps, reference)
   }

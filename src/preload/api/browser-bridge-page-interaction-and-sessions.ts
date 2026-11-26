@@ -1,7 +1,17 @@
+import {
+  BROWSER_AGENT_ACTIVITY_CHANNEL,
+  type BrowserAgentActivityEvent
+} from '../../shared/browser-agent-activity-contract'
 import { ipcRenderer } from 'electron'
 import type { PreloadApi } from '../api-types'
 
 export const browserPageInteractionAndSessionsApi = {
+  onAgentActivity: (callback: (event: BrowserAgentActivityEvent) => void): (() => void) => {
+    const listener = (_event: Electron.IpcRendererEvent, data: BrowserAgentActivityEvent) =>
+      callback(data)
+    ipcRenderer.on(BROWSER_AGENT_ACTIVITY_CHANNEL, listener)
+    return () => ipcRenderer.removeListener(BROWSER_AGENT_ACTIVITY_CHANNEL, listener)
+  },
   onContextMenuRequested: (
     callback: (event: {
       browserPageId: string
@@ -59,6 +69,19 @@ export const browserPageInteractionAndSessionsApi = {
     ) => callback(data)
     ipcRenderer.on('browser:activateView', listener)
     return () => ipcRenderer.removeListener('browser:activateView', listener)
+  },
+  onAgentInputFocusGuard: (
+    callback: (data: { browserPageId: string; token: string; active: boolean }) => void
+  ): (() => void) => {
+    const listener = (
+      _event: Electron.IpcRendererEvent,
+      data: { browserPageId: string; token: string; active: boolean }
+    ) => callback(data)
+    ipcRenderer.on('browser:agentInputFocusGuard', listener)
+    return () => ipcRenderer.removeListener('browser:agentInputFocusGuard', listener)
+  },
+  agentInputFocusGuardReady: (token: string): void => {
+    ipcRenderer.send('browser:agentInputFocusGuardReady', { token })
   },
   onPaneFocus: (
     callback: (data: { worktreeId: string | null; browserPageId: string }) => void

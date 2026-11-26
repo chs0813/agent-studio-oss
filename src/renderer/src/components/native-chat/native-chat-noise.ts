@@ -1,1 +1,5 @@
-export { isNoiseMessage, stripNoiseMessages } from '../../../../shared/native-chat-noise'
+export {
+  isAgentWakeNotice,
+  isNoiseMessage,
+  stripNoiseMessages
+} from '../../../../shared/native-chat-noise'

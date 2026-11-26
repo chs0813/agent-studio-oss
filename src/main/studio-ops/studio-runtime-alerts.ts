@@ -21,9 +21,7 @@ export function runtimeAlerts(
       sessionId: location.kind === 'session' ? location.sessionId : null
     }
     let rule: string | null = null
-    if (item.reasonCode === 'quota_exhausted') {
-      rule = 'quota_paused'
-    } else if (
+    if (
       item.state === 'working' &&
       now - Date.parse(item.since) >= settings.workingMinutes * 60_000
     ) {

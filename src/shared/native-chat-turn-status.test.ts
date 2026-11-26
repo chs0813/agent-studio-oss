@@ -121,6 +121,19 @@ describe('reduceNativeChatTurnTiming', () => {
     expect(next).toEqual({ u1: { startedAt: 1_000, workedSeconds: null } })
   })
 
+  it('does not invent a duration for an idle turn it never saw working', () => {
+    // An idle chat reopened 92 minutes after its last prompt (a passive DM-status notice).
+    const current: NativeChatTurnTimingByTurn = {}
+    const next = reduceNativeChatTurnTiming(current, {
+      activeTurnKey: 'u1',
+      validTurnKeys,
+      isWorking: false,
+      workingStartedAt: 1_000,
+      now: 1_000 + 92 * 60_000
+    })
+    expect(next).toBe(current)
+  })
+
   it('keeps the original start across later working ticks', () => {
     const first = reduceNativeChatTurnTiming(
       {},

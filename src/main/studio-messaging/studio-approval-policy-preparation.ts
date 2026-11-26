@@ -156,6 +156,8 @@ export function prepareRequestApprovalRecord(
         : {}),
     communicationParticipants: source.communicationParticipants,
     ...(extension ? { legacy: { mode: 'auto' as const } } : {}),
+    // Without a configured hiring rule, a hire nobody else reviews goes to the user.
+    ...(ticket && !ticket.legacyApproverId ? { legacy: { mode: 'operator' as const } } : {}),
     agentId,
     roomId,
     requestId: id,

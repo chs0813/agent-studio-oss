@@ -6,6 +6,10 @@ import {
 import { studioToolProject } from '../studio-messaging/studio-tool-project'
 import { postTierTool, setPostTier } from '../studio-staffing/studio-post-tier'
 import { organizationAdminTools } from '../studio-tickets/studio-organization-admin'
+import {
+  memberWorkspaceTool,
+  runMemberWorkspaceTool
+} from '../studio-workspaces/studio-member-workspace'
 import { z } from 'zod'
 import {
   HireDecisionSchema,
@@ -28,6 +32,7 @@ const listSchema = z.object({}).strict()
 export const roomTicketTools = [
   ...organizationAdminTools,
   postTierTool,
+  memberWorkspaceTool,
   {
     name: STUDIO_TOOL_NAMES.listTickets,
     description:
@@ -144,6 +149,10 @@ export async function executeRoomTicketTool(
         )
       )
     }
+  }
+  if (tool === memberWorkspaceTool.name) {
+    const result = await runMemberWorkspaceTool(tickets, caller.agentId, args, entitlement)
+    return { success: true, text: JSON.stringify(result) }
   }
   if (organizationAdminTools.some((entry) => entry.name === tool)) {
     if (!tickets.organizationAdmin) {

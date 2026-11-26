@@ -17,7 +17,9 @@ const browserMocks = vi.hoisted(() => ({
 
 vi.mock('electron', () => ({
   app: {
-    getPath: browserMocks.appGetPathMock
+    getPath: browserMocks.appGetPathMock,
+    userAgentFallback:
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.7871.250 AgentStudioTest/1.0.0 Electron/43.7.0 Safari/537.36'
   },
   BrowserWindow: {
     fromWebContents: browserMocks.browserWindowFromWebContentsMock
@@ -40,7 +42,7 @@ vi.mock('./popup-origin-bar-window', () => ({
 }))
 
 import { browserManager } from './browser-manager'
-import { googleAuthUserAgent } from './browser-google-auth-ua'
+import { googleAuthUserAgent, googleAuthUserAgentMetadata } from './browser-google-auth-ua'
 import {
   rendererWebContentsId,
   resetBrowserManagerMocks,
@@ -173,7 +175,8 @@ describe('browserManager', () => {
         })
 
         expect(debuggerSendCommand).toHaveBeenCalledWith('Emulation.setUserAgentOverride', {
-          userAgent: googleAuthUserAgent()
+          userAgent: googleAuthUserAgent(),
+          userAgentMetadata: googleAuthUserAgentMetadata()
         })
       }
     )
@@ -215,7 +218,8 @@ describe('browserManager', () => {
       didStartNavigation(null, 'https://accounts.google.com/v3/signin/identifier', false, true)
       await flushViewportOps()
       expect(debuggerSendCommand).toHaveBeenCalledWith('Emulation.setUserAgentOverride', {
-        userAgent: googleAuthUserAgent()
+        userAgent: googleAuthUserAgent(),
+        userAgentMetadata: googleAuthUserAgentMetadata()
       })
 
       // Leaving the auth host restores the clean Chrome-shaped preset UA.
@@ -280,7 +284,8 @@ describe('browserManager', () => {
       // Without a shared chain + shared URL source, the preset resumes, reads getURL() as the
       // pre-navigation host, and pins the tab to the Chrome-shaped UA while it is on the auth host.
       expect(lastUserAgentOverride(debuggerSendCommand)).toEqual({
-        userAgent: googleAuthUserAgent()
+        userAgent: googleAuthUserAgent(),
+        userAgentMetadata: googleAuthUserAgentMetadata()
       })
     })
 
@@ -306,7 +311,8 @@ describe('browserManager', () => {
       })
       await flushViewportOps()
       expect(lastUserAgentOverride(debuggerSendCommand)).toEqual({
-        userAgent: googleAuthUserAgent()
+        userAgent: googleAuthUserAgent(),
+        userAgentMetadata: googleAuthUserAgentMetadata()
       })
 
       // A second preset change is now in flight when the tab leaves the auth host.
@@ -401,7 +407,8 @@ describe('browserManager', () => {
       })
       await flushViewportOps()
       expect(lastUserAgentOverride(debuggerSendCommand)).toEqual({
-        userAgent: googleAuthUserAgent()
+        userAgent: googleAuthUserAgent(),
+        userAgentMetadata: googleAuthUserAgentMetadata()
       })
     })
 
@@ -446,7 +453,8 @@ describe('browserManager', () => {
       didStartNavigation(null, 'https://accounts.google.com/same', false, true)
       await flushViewportOps()
       expect(lastUserAgentOverride(debuggerSendCommand)).toEqual({
-        userAgent: googleAuthUserAgent()
+        userAgent: googleAuthUserAgent(),
+        userAgentMetadata: googleAuthUserAgentMetadata()
       })
 
       debuggerSendCommand.mockClear()
@@ -511,7 +519,8 @@ describe('browserManager', () => {
       // left Google sign-in on a blank tab.
       expect(guest.setUserAgent).not.toHaveBeenCalled()
       expect(lastUserAgentOverride(debuggerSendCommand)).toEqual({
-        userAgent: googleAuthUserAgent()
+        userAgent: googleAuthUserAgent(),
+        userAgentMetadata: googleAuthUserAgentMetadata()
       })
 
       didFailLoad(null, -3, 'Aborted', 'https://accounts.google.com/redirected', true)
@@ -551,7 +560,8 @@ describe('browserManager', () => {
         true
       )
       expect(lastUserAgentOverride(debuggerSendCommand)).toEqual({
-        userAgent: googleAuthUserAgent()
+        userAgent: googleAuthUserAgent(),
+        userAgentMetadata: googleAuthUserAgentMetadata()
       })
       expect(debuggerSendCommand).not.toHaveBeenCalledWith('Emulation.setUserAgentOverride', {
         userAgent: ''
@@ -630,7 +640,8 @@ describe('browserManager', () => {
       await flushViewportOps()
 
       expect(lastUserAgentOverride(debuggerSendCommand)).toEqual({
-        userAgent: googleAuthUserAgent()
+        userAgent: googleAuthUserAgent(),
+        userAgentMetadata: googleAuthUserAgentMetadata()
       })
       releaseFirstUa()
       await presetDone
@@ -672,7 +683,8 @@ describe('browserManager', () => {
       didStartNavigation(null, 'https://accounts.google.com/', false, true)
       await flushViewportOps()
       expect(debuggerSendCommand).not.toHaveBeenCalledWith('Emulation.setUserAgentOverride', {
-        userAgent: googleAuthUserAgent()
+        userAgent: googleAuthUserAgent(),
+        userAgentMetadata: googleAuthUserAgentMetadata()
       })
 
       releaseClearUa()
@@ -721,7 +733,8 @@ describe('browserManager', () => {
       didStartNavigation(null, 'https://accounts.google.com/v3/signin/identifier', false, true)
       await flushViewportOps()
       expect(debuggerSendCommand).toHaveBeenCalledWith('Emulation.setUserAgentOverride', {
-        userAgent: googleAuthUserAgent()
+        userAgent: googleAuthUserAgent(),
+        userAgentMetadata: googleAuthUserAgentMetadata()
       })
     })
 

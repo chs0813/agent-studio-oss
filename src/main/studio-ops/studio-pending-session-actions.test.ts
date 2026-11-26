@@ -1,10 +1,6 @@
 import { expect, it } from 'vitest'
 import type { AgentStatusIpcPayload } from '../../shared/agent-status-types'
-import {
-  readPendingHookActions,
-  readPendingNativeActions,
-  readPendingQuotaActions
-} from './studio-pending-session-actions'
+import { readPendingHookActions, readPendingNativeActions } from './studio-pending-session-actions'
 
 const binding = { agent: 'claude', sessionId: 'session', managedAgentId: 'agent' }
 const row: AgentStatusIpcPayload = {
@@ -59,25 +55,6 @@ it('deduplicates a proven local native owner, preserves remote permission waits,
   expect(
     readPendingHookActions([row], [{ ...binding, agentInstanceId: 'different-profile' }])
   ).toHaveLength(1)
-})
-
-it('only asks the operator to continue quotas configured for manual recovery', () => {
-  expect(
-    readPendingQuotaActions(
-      [{ binding }],
-      () => true,
-      () => null
-    )
-  ).toEqual([])
-  expect(
-    readPendingQuotaActions(
-      [{ binding }],
-      () => false,
-      () => 'Test Agent'
-    )
-  ).toMatchObject([
-    { priority: 'blocking', actor: 'Test Agent', target: { kind: 'quota', binding } }
-  ])
 })
 
 it.each(['claude', 'codex', 'grok', 'hermes', 'openclaw', 'opencode'] as const)(

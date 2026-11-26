@@ -1,4 +1,3 @@
-import { interruptNativeCliTurn } from './native-cli-interrupt'
 import { refreshNativeToolSet } from './studio-session-tool-binding'
 import {
   NativeCliExecutionEvidence,
@@ -261,7 +260,7 @@ export class NativeCliSessionLifecycle {
       return
     }
     turn.aborted = true
-    const stopped = interruptNativeCliTurn(turn.child)
+    const stopped = this.executionEvidence.stopping.interrupt(binding.sessionId, turn.child)
     this.active.delete(binding.sessionId)
     turn.completion?.reject(new Error('native_cli_turn_interrupted'))
     this.emit({

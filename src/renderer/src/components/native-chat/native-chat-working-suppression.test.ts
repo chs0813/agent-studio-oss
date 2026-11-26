@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  nativeChatWorkingEpoch,
   shouldClearNativeChatWorkingSuppression,
   shouldShowNativeChatWorking
 } from './native-chat-working-suppression'
@@ -47,5 +48,25 @@ describe('native chat working suppression', () => {
         previousWorkingEpoch: 10
       })
     ).toBe(false)
+  })
+
+  it('treats the next queued prompt after Stop as a new generation without a hook', () => {
+    // Stop on prompt A (queue start 10), then prompt B (queued at 30) starts with no idle gap.
+    const before = nativeChatWorkingEpoch(null, 10)
+    const after = nativeChatWorkingEpoch(null, 30)
+    expect(
+      shouldClearNativeChatWorkingSuppression({
+        working: true,
+        interrupted: true,
+        workingEpoch: after,
+        previousWorkingEpoch: before
+      })
+    ).toBe(true)
+  })
+
+  it('takes the later of the hook and queue starts', () => {
+    expect(nativeChatWorkingEpoch(50, 30)).toBe(50)
+    expect(nativeChatWorkingEpoch(20, 30)).toBe(30)
+    expect(nativeChatWorkingEpoch(null, null)).toBeNull()
   })
 })

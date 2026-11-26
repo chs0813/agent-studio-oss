@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { findToolEntries, loadToolCenterCatalog } from './tool-center-catalog'
+import type { ToolEntry } from './tool-center-catalog-types'
 import { refreshToolCache } from './tool-center-runtime'
 import { handleToolCenterMessage } from './tool-center-server'
 import { runToolCenterTool } from './tool-center-tools'
@@ -60,6 +61,69 @@ describe('studio tool center', () => {
     ])
     expect(findToolEntries(catalog.entries, '文档', 5)[0]?.id).toBe('skill:pdf-tools')
     expect(findToolEntries(catalog.entries, '合并PDF表格', 5)[0]?.id).toBe('skill:pdf-tools')
+  })
+
+  it('points the built-in browser and computer use at Studio skills ahead of generic browser tools', () => {
+    const skill = (name: string, description: string): ToolEntry => ({
+      id: `skill:${name}`,
+      kind: 'skill',
+      name,
+      description,
+      callable: false
+    })
+    const entries: ToolEntry[] = [
+      {
+        id: 'mcp:playwright.browser_click',
+        kind: 'mcp',
+        name: 'browser_click',
+        description: 'Perform click on a web page',
+        server: 'playwright',
+        callable: true
+      },
+      skill('browser-use', 'Direct browser control via CDP'),
+      skill('orca-cli', "Operate Orca worktrees and Orca's embedded browser"),
+      skill('computer-use', 'Operate local desktop app windows')
+    ]
+    expect(findToolEntries(entries, '内置浏览器', 3)[0]?.id).toBe('skill:orca-cli')
+    expect(findToolEntries(entries, 'Built-in browser', 3)[0]?.id).toBe('skill:orca-cli')
+    expect(findToolEntries(entries, '电脑操控', 3)[0]?.id).toBe('skill:computer-use')
+  })
+
+  it('provides bundled orca-cli browser guide and references even when missing or stubbed on disk', async () => {
+    const emptyCenter = loadToolCenterCatalog(makeCenter())
+    expect(findToolEntries(emptyCenter.entries, '内置浏览器', 3)[0]?.id).toBe('skill:orca-cli')
+    const bundledDescribe = await runToolCenterTool(emptyCenter, 'codex', 'describe_tool', {
+      id: 'skill:orca-cli'
+    })
+    expect(bundledDescribe.content[0]?.text).toContain('## Built-In Browser')
+    expect(bundledDescribe.content[0]?.text).toContain('references/browser.md')
+    const browserRef = await runToolCenterTool(emptyCenter, 'openclaw', 'read_skill_file', {
+      id: 'skill:orca-cli',
+      path: 'references/browser.md'
+    })
+    expect(browserRef.content[0]?.text).toContain('ORCA tab create')
+    expect(browserRef.content[0]?.text).toContain('ORCA snapshot --json')
+    const traversal = await runToolCenterTool(emptyCenter, 'openclaw', 'read_skill_file', {
+      id: 'skill:orca-cli',
+      path: '../../outside.txt'
+    })
+    expect(traversal.isError).toBe(true)
+
+    const stubRoot = makeCenter()
+    mkdirSync(join(stubRoot, 'skills', 'orca-cli'), { recursive: true })
+    writeFileSync(
+      join(stubRoot, 'skills', 'orca-cli', 'SKILL.md'),
+      '---\nname: orca-cli\ndescription: Stub\n---\n\nRun `ORCA skills get orca-cli`.'
+    )
+    const stubDescribe = await runToolCenterTool(
+      loadToolCenterCatalog(stubRoot),
+      'codex',
+      'describe_tool',
+      { id: 'skill:orca-cli' }
+    )
+    expect(stubDescribe.content[0]?.text).toContain('ORCA skills get orca-cli')
+    expect(stubDescribe.content[0]?.text).toContain('## Built-In Browser')
+    expect(stubDescribe.content[0]?.text).toContain('references/browser.md')
   })
 
   it('lists downstream tools, honours the block list and calls with expanded env', async () => {

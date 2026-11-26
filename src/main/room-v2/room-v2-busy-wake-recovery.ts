@@ -107,7 +107,7 @@ export async function settleExitedRoomWake(
   const { binding, adapter } =
     saved.status === 'stale'
       ? scoped.recoveryBinding(roomId, request.targetAgentId)
-      : scoped.quotaRecoveryBinding(roomId, request.targetAgentId)
+      : scoped.savedSessionBinding(roomId, request.targetAgentId)
   const executionState =
     (await adapter
       .inspectExecutionState?.(binding, receipt.executionRef.turnId)

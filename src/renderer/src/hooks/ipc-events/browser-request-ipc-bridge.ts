@@ -8,6 +8,7 @@ import { translate } from '@/i18n/i18n'
 import { useAppStore } from '../../store'
 import { acquireBrowserAutomationBootstrapLease } from './browser-automation-bootstrap-lease'
 import { browserTabCreateWorktreeId } from '@/components/right-sidebar/agent-chat-context-tab'
+import { agentBrowserTabCreateOptions } from './agent-browser-tab-create-options'
 
 export function registerBrowserRequestIpcBridge(
   unsubs: (() => void)[],
@@ -45,16 +46,24 @@ export function registerBrowserRequestIpcBridge(
           : undefined
 
         // Why: a user-initiated open (data.activate, e.g. mobile tapping an HTML path) foregrounds the tab so it lands in active-group order and publishes to mobile.
-        // Agent/automation opens stay in the background (activate:false) in the active browser group.
-        // A paired device's create is deliberately in that second class now: it must not move this host's
-        // view, so it groups with the other browser tabs rather than landing in the UI-active group.
+        // An agent create that names its chat (B1-1's agentSessionId) joins that chat's group without taking focus; the chat side panel shows it.
+        // Other automation stays in the background (activate:false) in the active browser group.
+        // A paired device's create is in that class: it must not move this host's view.
+        const agentOpen = agentBrowserTabCreateOptions(store, worktreeId, data.agentSessionId)
+        let targetGroupId = activeBrowserUnifiedTab?.groupId
+        if (agentOpen) {
+          targetGroupId = agentOpen.targetGroupId
+        } else if (data.activate) {
+          targetGroupId = undefined
+        }
         const workspace = store.createBrowserTab(worktreeId, data.url, {
           title: data.url,
           browserPageId: data.browserPageId,
-          targetGroupId: data.activate ? undefined : activeBrowserUnifiedTab?.groupId,
+          targetGroupId,
           sessionProfileId: data.sessionProfileId,
           sessionPartition: data.sessionPartition,
-          activate: data.activate === true
+          activate: agentOpen ? false : data.activate === true,
+          ...(data.agentSessionId ? { agentSessionId: data.agentSessionId } : {})
         })
         // Why: registerGuest fires with the page ID, not the workspace ID; return it so waitForTabRegistration can correlate.
         const pages = useAppStore.getState().browserPagesByWorkspace[workspace.id] ?? []

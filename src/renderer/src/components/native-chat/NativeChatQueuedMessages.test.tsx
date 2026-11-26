@@ -22,7 +22,7 @@ describe('NativeChatQueuedMessages', () => {
       />
     )
     expect(screen.getByText('check the other systems too')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: /Steer/ }))
+    fireEvent.click(screen.getByRole('button', { name: /Stop & send/ }))
     await waitFor(() => expect(onAction).toHaveBeenCalledWith('queue:a', 'steer'))
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
     await waitFor(() => expect(onAction).toHaveBeenCalledWith('queue:a', 'delete'))

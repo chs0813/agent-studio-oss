@@ -1,3 +1,4 @@
+import type { NativeChatSessionAgentClaim } from './native-chat-session-agent-claim'
 import {
   abandonManagedNativeRequest,
   type NativeRecoveryDecision
@@ -8,13 +9,6 @@ import { hasNativeChatFolderActivity, nativeChatQueueSnapshot } from './native-c
 import type { NativeChatMessageQueueDependencies } from './native-chat-message-queue-owner'
 import { readNativeQueueFinal } from './native-chat-queue-final'
 export type { NativeChatMessageQueueDependencies } from './native-chat-message-queue-owner'
-import {
-  previewNativeQueueQuota,
-  findNativeQuotaHold,
-  nativeQuotaRecoveryCandidates
-} from './native-chat-quota-preview'
-import { recoverOwnedNativeChatQuota } from './native-chat-quota-recovery'
-import type { NativeQuotaIdentity } from '../../shared/native-session-adapter-types'
 import {
   findManagedNativeQueueRequest,
   findManagedNativeQueueAttempt,
@@ -47,6 +41,8 @@ import {
 import { NativeChatMessageQueueDispatcher } from './native-chat-message-queue-dispatcher'
 import * as activity from './native-chat-queue-activity'
 import { appendNativeQueueInput } from './native-chat-queue-append'
+import { NativeChatAutoSteer } from './native-chat-queue-auto-steer'
+import { NativeChatToolActivityTracker } from './native-chat-tool-activity-tracker'
 import {
   reviewExternalNativeQueue,
   resolveExternalNativeQueue
@@ -76,6 +72,11 @@ export class NativeChatMessageQueue {
   private readonly allListeners = new Set<QueueListener>()
   private readonly dispatcher: NativeChatMessageQueueDispatcher
   private closed = false
+  private readonly tools = new NativeChatToolActivityTracker()
+  private readonly autoSteer = new NativeChatAutoSteer(
+    () => (this.closed ? null : this.owner()),
+    this.tools
+  )
   private readonly directReplies = new NativeChatDirectReplies((scope) => this.publish(scope))
 
   constructor(private readonly deps: NativeChatMessageQueueDependencies) {
@@ -90,8 +91,10 @@ export class NativeChatMessageQueue {
       now: this.now,
       validateAttachments: deps.validateAttachments ?? validateNativeSessionAttachments,
       onChange: (scope) => this.emit(scope),
+      turnActivity: this.autoSteer,
       ...(deps.workingFolderExists ? { workingFolderExists: deps.workingFolderExists } : {})
     })
+    this.autoSteer.recover(this.owner())
     for (const scopeKey of this.store.listQueuedScopeKeys()) {
       this.dispatcher.requestDrain(scopeKey)
     }
@@ -115,6 +118,8 @@ export class NativeChatMessageQueue {
         onEnqueued: (scope) => {
           this.emit(scope)
           this.dispatcher.requestDrain(nativeChatQueueScopeKey(scope))
+          // A supplement to the reply in progress goes into it instead of waiting for its end.
+          this.autoSteer.request(nativeChatQueueScopeKey(scope))
         }
       },
       retryOfItemId,
@@ -156,7 +161,8 @@ export class NativeChatMessageQueue {
   list = (scope: NativeChatQueueScope): NativeChatQueueSnapshot =>
     this.directReplies.project(nativeChatQueueSnapshot(this.store, scope))
 
-  listActivity = () => activity.readNativeChatQueueActivity(this.store)
+  listActivity = (claim?: NativeChatSessionAgentClaim) =>
+    activity.readNativeChatQueueActivity(this.store, false, claim)
   listScopeBindings = () => this.store.listScopeStates().map((entry) => entry.scope.binding)
   listOpenActivity = () => activity.readNativeChatQueueActivity(this.store, true)
   listOpenItems = () => this.store.listOpenItems()
@@ -175,30 +181,6 @@ export class NativeChatMessageQueue {
     text: string,
     clientRequestId: string
   ) => appendNativeQueueInput(this.owner(), scope, itemId, text, clientRequestId)
-
-  getQuotaHold = (identity: NativeQuotaIdentity) => findNativeQuotaHold(this.store, identity)
-
-  listQuotaRecoveryCandidates() {
-    this.assertOpen()
-    return nativeQuotaRecoveryCandidates(this.store, this.deps.adapters)
-  }
-
-  recoverQuota = async (
-    scope: NativeChatQueueScope,
-    expectedItemIds?: readonly string[],
-    expectedIdentity?: NativeQuotaIdentity,
-    canRecover?: () => boolean
-  ): Promise<boolean> =>
-    recoverOwnedNativeChatQuota(this.owner(), scope, {
-      probe: this.deps.probeQuotaRecovery,
-      retryRefused: (item) => void this.retryFailed(item, item.id, 'new_attempt'),
-      expectedItemIds,
-      expectedIdentity,
-      canRecover
-    })
-
-  previewQuotaRecovery = async (scope: NativeChatQueueScope) =>
-    previewNativeQueueQuota(this.owner(), scope)
 
   subscribe(scope: NativeChatQueueScope, listener: QueueListener): () => void {
     const normalized = normalizeNativeChatQueueScope(scope)
@@ -295,7 +277,8 @@ export class NativeChatMessageQueue {
       now: this.now,
       isClosed: () => this.closed,
       emit: (next: NativeChatQueueScope) => this.emit(next),
-      requestDrain: (scopeKey: string) => this.dispatcher.requestDrain(scopeKey)
+      requestDrain: (scopeKey: string) => this.dispatcher.requestDrain(scopeKey),
+      toolSnapshot: (scopeKey: string) => this.tools.snapshot(scopeKey)
     }
   }
 

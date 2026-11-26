@@ -104,7 +104,8 @@ export class RuntimeBrowserCommandsWithListLogicalBrowserTabs extends RuntimeBro
     profileId: string | undefined,
     sessionPartition: string | undefined,
     activate?: boolean,
-    requestedPageId?: string
+    requestedPageId?: string,
+    agentSessionId?: string
   ): Promise<{ browserPageId: string }> {
     const win = this.host.getAuthoritativeWindow()
     const requestId = randomUUID()
@@ -135,6 +136,7 @@ export class RuntimeBrowserCommandsWithListLogicalBrowserTabs extends RuntimeBro
         requestId,
         url,
         worktreeId,
+        ...(agentSessionId ? { agentSessionId } : {}),
         ...(requestedPageId ? { browserPageId: requestedPageId } : {}),
         // Why: keep these undefined (not null) when no profile is chosen so the renderer still applies default-profile inheritance.
         sessionProfileId: profileId,

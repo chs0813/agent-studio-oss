@@ -1,5 +1,6 @@
 import type { NativeSessionBinding } from '../../shared/native-session-adapter-types'
 import type { StudioMcpResolvedServer, StudioMcpResolver } from '../../shared/studio-mcp'
+import { codexThreadBrowserEnvConfig } from './codex-thread-browser-env'
 import { codexAdditionalMcpConfig } from './native-mcp-session-config'
 import { readCodexMcpProjectScope, type CodexMcpRequest } from './codex-mcp-project-scope'
 
@@ -71,7 +72,7 @@ export class CodexMcpSessions {
       excludeTurns: true,
       ...(binding.cwd ? { cwd: binding.cwd } : {}),
       ...(sandbox ? { sandbox, approvalPolicy: 'on-request' } : {}),
-      config: { mcp_servers: overrides }
+      config: { ...codexThreadBrowserEnvConfig(binding), mcp_servers: overrides }
     })
     this.remember(
       binding.sessionId,

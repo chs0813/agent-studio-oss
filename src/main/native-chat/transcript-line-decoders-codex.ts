@@ -12,6 +12,7 @@ import {
   timestampMs
 } from '../ai-vault/session-scanner-values'
 import { claudeContentBlocks, toolResultOutput } from './transcript-record-blocks'
+import { codexRolloutToolItem } from './transcript-codex-thread-items'
 import { CODEX_EVENT_TURN_ABORTED } from './transcript-turn-markers'
 
 export function decodeCodexTranscriptLine(
@@ -94,7 +95,10 @@ function codexResponseItem(
     }
   }
   if (payload.type === 'reasoning') {
-    const text = extractString(payload.text) ?? codexSummaryText(payload.summary)
+    const text =
+      extractString(payload.text) ??
+      codexSummaryText(payload.summary) ??
+      codexSummaryText(payload.content)
     if (!text) {
       return null
     }
@@ -181,6 +185,10 @@ function codexCompletedTurnItem(
   const item = asRecord(payload.item)
   if (!item) {
     return null
+  }
+  const toolItem = codexRolloutToolItem(item, extractString(payload.turn_id), timestamp)
+  if (toolItem) {
+    return toolItem
   }
   const id = extractString(item.id) ?? fallbackId
   const blocks = codexTurnItemBlocks(item.content)

@@ -138,7 +138,7 @@ export function recordNativeQueueReconciliation(
     | 'not_sent'
     | 'external_idle'
     | 'external_abandoned',
-  evidence: 'user_attested' | 'provider_terminal_receipt' = 'user_attested'
+  evidence: 'user_attested' | 'provider_terminal_receipt' | 'process_exit' = 'user_attested'
 ): void {
   const span = startSpan('native_chat.queue_reconcile', {
     kind: 'internal',
@@ -185,16 +185,15 @@ export type NativeQueueReviewRequest = {
 export function listUnknownManagedNativeQueueRequests(
   owner: NativeChatQueueOwner
 ): NativeChatQueueItem[] {
-  return owner.store
-    .listActivityItems()
-    .filter(
-      (item) =>
-        (item.status === 'unknown' ||
-          item.errorCode === 'native_chat_cancel_pending' ||
-          (item.errorCode === 'unverifiable' &&
-            owner.store.getScopeState(nativeChatQueueScopeKey(item))?.state === 'unknown')) &&
-        !!item.binding.managedAgentId
-    )
+  return owner.store.listActivityItems().filter(
+    (item) =>
+      // A stop ("cancel pending") still owned by its running send settles when that send
+      // returns; only one left over after a restart (then 'unknown') needs a review.
+      (item.status === 'unknown' ||
+        (item.errorCode === 'unverifiable' &&
+          owner.store.getScopeState(nativeChatQueueScopeKey(item))?.state === 'unknown')) &&
+      !!item.binding.managedAgentId
+  )
 }
 
 /** No writes, drain or provider sends; a changing original row cannot supply review evidence. */

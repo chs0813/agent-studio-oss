@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { readNativeChatTranscriptTail } from './transcript-tail-reader'
+import { compactArchiveBeforeOffset } from '../../shared/native-chat-compact-boundary'
 
 let tempRoots: string[] = []
 
@@ -184,5 +185,66 @@ describe('Codex compacted records', () => {
       throw new Error('expected a tail')
     }
     expect(result.hasMore).toBe(false)
+  })
+})
+
+describe('Claude compaction inside a turn', () => {
+  it('keeps a turn the compaction fell inside from its prompt, so its steps fold as one run', async () => {
+    const tool = (id: string): unknown => ({
+      type: 'assistant',
+      uuid: id,
+      timestamp: '2026-11-08T00:00:01.500Z',
+      message: {
+        id: `msg-${id}`,
+        role: 'assistant',
+        content: [{ type: 'tool_use', id: `call-${id}`, name: 'Bash', input: { command: 'ls' } }]
+      }
+    })
+    const filePath = await writeJsonl('claude-compact-mid-turn-', [
+      user('old-user', 'earlier turn'),
+      user('prompt', 'long task'),
+      tool('before-step'),
+      boundary('boundary'),
+      summary('summary'),
+      tool('after-step')
+    ])
+    const result = await readNativeChatTranscriptTail({
+      agent: 'claude',
+      sessionId: 'sess',
+      filePath,
+      limit: 300
+    })
+    expect(ids(result)).toEqual([
+      'prompt',
+      'msg-before-step',
+      'boundary',
+      'summary',
+      'msg-after-step'
+    ])
+    if (!('messages' in result)) {
+      throw new Error('expected messages')
+    }
+    expect(result.hasMore).toBe(true)
+    // The earlier turn is still reachable as the compact archive behind the window.
+    expect(compactArchiveBeforeOffset(result.messages, result.hasMore, result.beforeOffset)).toBe(
+      result.beforeOffset
+    )
+    expect(result.beforeOffset).toBeGreaterThan(0)
+  })
+
+  it('still cuts at a compaction that ran between turns', async () => {
+    const filePath = await writeJsonl('claude-compact-between-', [
+      user('prompt', 'finished task'),
+      boundary('boundary'),
+      summary('summary'),
+      user('next', 'new task')
+    ])
+    const result = await readNativeChatTranscriptTail({
+      agent: 'claude',
+      sessionId: 'sess',
+      filePath,
+      limit: 300
+    })
+    expect(ids(result)).toEqual(['boundary', 'summary', 'next'])
   })
 })

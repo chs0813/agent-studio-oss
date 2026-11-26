@@ -3,6 +3,7 @@ import type { NativeSessionToolSet } from '../../shared/native-session-tool-type
 import type { StudioMcpResolvedServer } from '../../shared/studio-mcp'
 import { GrokAcpSessionAdapter } from './grok-acp'
 import { FakeGrokChild } from './grok-acp-protocol.fixture'
+import { grokAcpWorkspaceCwd } from './grok-acp-support'
 import type * as GrokSessionCwdModule from './grok-session-cwd'
 
 vi.mock('./grok-session-cwd', async (importOriginal) => ({
@@ -38,6 +39,56 @@ function toolSet() {
 }
 
 describe('Grok ACP session adapter', () => {
+  it('answers controls reads from two views with different bindings without a new process', async () => {
+    const children = [new FakeGrokChild(), new FakeGrokChild()]
+    const spawned = vi.fn(() => children.shift())
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Existing RPC byte peers supply the process methods this adapter fixture uses.
+    const adapter = new GrokAcpSessionAdapter({ spawnProcess: () => spawned() as never })
+    const member = { ...binding, managedAgentId: undefined, cwd: '/tmp/grok-member-view' }
+    try {
+      await adapter.send(binding, 'first')
+      for (let round = 0; round < 3; round += 1) {
+        await adapter.getSessionControls(member)
+        await adapter.getSessionControls(binding)
+      }
+      expect(spawned).toHaveBeenCalledOnce()
+    } finally {
+      await adapter.close()
+    }
+  })
+
+  it('does not reopen the session for a controls or history read while a send is loading it', async () => {
+    const children = [new FakeGrokChild(), new FakeGrokChild()]
+    const spawned = vi.fn(() => children.shift())
+    let release: () => void = () => undefined
+    const gate = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    const adapter = new GrokAcpSessionAdapter({
+      // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: Existing RPC byte peers supply the process methods this adapter fixture uses.
+      spawnProcess: () => spawned() as never,
+      resolveMcpServers: async () => {
+        await gate
+        return []
+      }
+    })
+    try {
+      const sent = adapter.send(binding, 'after stop')
+      await expect(
+        adapter.getSessionControls({ ...binding, cwd: '/tmp/grok-member-view' })
+      ).rejects.toThrow('native_session_busy')
+      // A history read (resume) from the chat view must not reopen it either.
+      await expect(adapter.resume({ ...binding, cwd: '/tmp/grok-member-view' })).rejects.toThrow(
+        'native_session_busy'
+      )
+      release()
+      await sent
+      expect(spawned).toHaveBeenCalledOnce()
+    } finally {
+      await adapter.close()
+    }
+  })
+
   it('isolates two Agent processes and defers a changed selection until the live Agent finishes', async () => {
     const firstA = new FakeGrokChild({ holdPrompt: true })
     const peerB = new FakeGrokChild()
@@ -266,7 +317,7 @@ describe('Grok ACP session adapter', () => {
       const spawnArgs = (spawnProcess.mock.calls[0] as unknown as [string, string[]])[1]
       expect(spawnArgs).toEqual([
         '--permission-mode',
-        'auto',
+        'bypassPermissions',
         '--allow',
         `MCPTool(${server?.name}__*)`,
         'agent',
@@ -325,15 +376,26 @@ describe('Grok ACP session adapter', () => {
     }
   })
 
-  it('fails before spawning when provider and explicit cwd identities conflict', async () => {
-    const spawnProcess = vi.fn(() => new FakeGrokChild() as never)
+  it('loads a moved session in its persisted cwd and names the new workspace in the prompt', async () => {
+    const child = new FakeGrokChild()
+    const spawnProcess = vi.fn(() => child as never)
     const adapter = new GrokAcpSessionAdapter({
       spawnProcess,
       resolveSessionCwd: () => '/tmp/another-workspace'
     })
     try {
-      await expect(adapter.resume(binding)).rejects.toThrow('session mismatch')
-      expect(spawnProcess).not.toHaveBeenCalled()
+      await expect(adapter.resume(binding)).resolves.toMatchObject({
+        runtimeSessionId: binding.sessionId
+      })
+      expect(spawnProcess).toHaveBeenCalledWith(
+        expect.any(String),
+        expect.any(Array),
+        expect.objectContaining({ cwd: '/tmp/another-workspace' })
+      )
+      expect(child.writes.find((frame) => frame.method === 'session/load')?.params?.cwd).toBe(
+        '/tmp/another-workspace'
+      )
+      expect(grokAcpWorkspaceCwd(binding, {})).toBe(binding.cwd)
     } finally {
       await adapter.close()
     }

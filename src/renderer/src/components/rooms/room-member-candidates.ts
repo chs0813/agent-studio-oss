@@ -21,7 +21,8 @@ export const ROOM_MEMBER_SYSTEMS: readonly ManagedAgentSystem[] = [
   'codex',
   'grok',
   'workbuddy',
-  'antigravity'
+  'antigravity',
+  'opencode'
 ]
 // The AI Vault's Antigravity rows are `agy` CLI sessions, which the ACP server cannot resume.
 export const ROOM_MEMBER_VAULT_SYSTEMS = ROOM_MEMBER_SYSTEMS.flatMap((system) =>

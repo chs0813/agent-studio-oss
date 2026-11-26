@@ -3,12 +3,17 @@ import type { StudioMcpResolver } from '../../shared/studio-mcp'
 import type { NativeSessionToolSet } from '../../shared/native-session-tool-types'
 import { existsSync } from 'node:fs'
 import { homedir } from 'node:os'
-import { join, resolve } from 'node:path'
-import type { NativeSessionBinding } from '../../shared/native-session-adapter-types'
+import { join } from 'node:path'
+import type {
+  NativeSessionBinding,
+  NativeSessionHostPolicyFacts
+} from '../../shared/native-session-adapter-types'
+import { GROK_GENERAL_PERMISSION_OUTCOME } from './grok-acp-server-request'
 import { normalizeGrokSessionModel, resolveGrokSessionCwd } from './grok-session-cwd'
 import type { NativeSessionSpawn } from './native-session-process'
 import type { ManagedAgentRoleContext } from '../../shared/managed-agent-role-template-types'
 import type { NativeSessionControlsSnapshot } from '../../shared/native-session-controls'
+import type { AcpSessionSelectionMemory } from './acp-session-selection-memory'
 
 /** A read-only sandbox keeps Grok on its default permission mode and hides the choice. */
 export function lockGrokReadOnlyPermission(
@@ -49,6 +54,8 @@ export type GrokAcpOptions = {
   ) => void
   command?: string
   sandboxProfile?: 'read-only'
+  /** Permission, model and effort last set on each session, put back after a restart. */
+  selections?: AcpSessionSelectionMemory
   spawnProcess?: NativeSessionSpawn
   requestTimeoutMs?: number
   cwd?: string
@@ -91,15 +98,23 @@ export function grokAcpSessionCwd(binding: NativeSessionBinding, options: GrokAc
   if (!sessionId) {
     return explicit ?? process.cwd()
   }
+  // Why: Grok stores sessions under a cwd-keyed folder, so session/load must use the cwd the
+  // session was created in. After a workspace move the new directory reaches the agent via
+  // grokSessionWorkspacePrompt instead of the ACP cwd (sandbox is read-only or off, not cwd-bound).
   const persisted = (options.resolveSessionCwd ?? resolveGrokSessionCwd)(sessionId)
-  if (explicit && persisted && resolve(explicit) !== resolve(persisted)) {
-    throw new Error('Grok ACP session mismatch: persisted cwd differs from binding')
-  }
-  const cwd = explicit ?? persisted
+  const cwd = persisted ?? explicit
   if (!cwd) {
     throw new Error('Grok ACP session cwd unavailable')
   }
   return cwd
+}
+
+/** Directory the Studio binding assigns as the working folder (may differ from the load cwd). */
+export function grokAcpWorkspaceCwd(
+  binding: NativeSessionBinding,
+  options: GrokAcpOptions
+): string {
+  return binding.cwd ?? options.cwd ?? grokAcpSessionCwd(binding, options)
 }
 
 /** Keep the bound directory visible even when native setup tools operate in another project. */
@@ -133,4 +148,13 @@ export function rememberGrokTools(
     }
   }
   toolSets.set(binding.sessionId, tools)
+}
+
+/** What the host enforces around a Grok session: its general approval and Room tool bridge. */
+export function grokAcpHostPolicy(options: GrokAcpOptions): NativeSessionHostPolicyFacts {
+  return {
+    generalApproval: GROK_GENERAL_PERMISSION_OUTCOME,
+    toolBridge: 'room-namespace',
+    sandboxOverride: options.sandboxProfile ?? null
+  }
 }

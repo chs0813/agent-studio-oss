@@ -3,6 +3,25 @@ import type { GrokAcpJsonRpcFrame } from './grok-acp-support'
 
 export const GROK_GENERAL_PERMISSION_OUTCOME = 'cancelled' as const
 
+/**
+ * The one-time allow option of a Grok permission prompt, for a session running bypassPermissions.
+ * Grok still asks there about shell commands it cannot split (`$(...)`, subshells, `&`) whenever
+ * Bash deny rules exist, and it reads them from ~/.claude/settings.json; Claude and Codex in full
+ * access run such commands without asking (2026-11-19, 永安 D9 waited on dozens of prompts).
+ */
+export function grokBypassAllowOptionId(params: unknown): string | null {
+  const options =
+    params && typeof params === 'object' && 'options' in params && Array.isArray(params.options)
+      ? params.options
+      : []
+  for (const option of options) {
+    if (option?.kind === 'allow_once' && typeof option.optionId === 'string') {
+      return option.optionId
+    }
+  }
+  return null
+}
+
 export async function respondToGrokAcpServerRequest(
   frame: GrokAcpJsonRpcFrame,
   mcp: GrokAcpMcpServer | null,

@@ -6,6 +6,7 @@ import {
 import { NativeChatMessageQueueStore } from './native-chat-message-queue-store'
 import { findNativeChatFolderHolder, UNVERIFIED_FOLDER_HOLD_MS } from './native-chat-folder-lock'
 import { releaseAttestedNativeQueueScope } from './native-chat-queue-durable-recovery'
+import { recordFolderWrite } from './native-chat-folder-writes.test-support'
 
 const holder: NativeChatQueueScope = {
   hostKey: 'local',
@@ -21,6 +22,7 @@ describe('unconfirmed folder holders', () => {
     const store = new NativeChatMessageQueueStore(':memory:')
     const since = Date.parse('2026-10-30T12:00:00.000Z')
     store.putScopeState(holder, 'unknown', new Date(since).toISOString())
+    recordFolderWrite(holder.binding, '/workspace/app')
     expect(findNativeChatFolderHolder(store, waiter, since + 60_000)).toMatchObject({
       state: 'unknown'
     })

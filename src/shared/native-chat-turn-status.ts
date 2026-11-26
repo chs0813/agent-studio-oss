@@ -173,13 +173,13 @@ export function reduceNativeChatTurnTiming(
     return { ...retained, [activeTurnKey]: { startedAt, workedSeconds: null } }
   }
 
-  if (timing?.workedSeconds != null) {
+  // Only a turn this view saw working has an end to stamp. Why: an idle chat reopened later
+  // measured its last prompt (here a passive DM-status notice) to "now", so "Worked for 1h 32m"
+  // kept growing on a session with no task.
+  if (!timing || timing.workedSeconds != null) {
     return retained
   }
-  const startedAt = timing?.startedAt ?? workingStartedAt
-  if (startedAt == null) {
-    return retained
-  }
+  const startedAt = timing.startedAt
   return {
     ...retained,
     [activeTurnKey]: {

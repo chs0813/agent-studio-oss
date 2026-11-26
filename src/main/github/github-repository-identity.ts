@@ -1,5 +1,6 @@
 import { runCoalescedProbe, type CoalescedProbes } from '../git/coalesced-probe'
 import { readRemoteUrl } from '../git/remote-url-probe'
+import { __resetMissingRemoteMemoForTests } from '../git/missing-remote-memo'
 import type { GitHubOwnerRepo } from '../../shared/github/pull-request-types'
 import {
   getSshGitProvider,
@@ -84,6 +85,7 @@ const ownerRepoInFlight: CoalescedProbes<OwnerRepo | null> = new Map()
 export function _resetOwnerRepoCache(): void {
   ownerRepoCache.clear()
   ownerRepoInFlight.clear()
+  __resetMissingRemoteMemoForTests()
 }
 
 /** @internal - exposed for tests only */

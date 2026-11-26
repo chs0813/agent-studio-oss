@@ -5,6 +5,10 @@ import { z } from 'zod'
 import { BrowserError } from '../browser/browser-error'
 import { BROWSER_UNAVAILABLE_ERROR_CODE } from '../../shared/runtime-types'
 import { runProcess } from '../../shared/child-process/run-process'
+import {
+  isAgentBrowserStaleRefError,
+  withoutDaemonLifecycle
+} from '../browser/agent-browser-result-compat'
 
 const COMMAND_TIMEOUT_MS = 90_000
 const MAX_OUTPUT_BYTES = 50 * 1024 * 1024
@@ -33,7 +37,7 @@ const AgentBrowserEnvelope = z.object({
 export type AgentBrowserTab = z.infer<typeof AgentBrowserTab>
 
 function classifyAgentBrowserError(message: string): string {
-  if (/unknown ref|ref not found|element not found: @e/i.test(message)) {
+  if (isAgentBrowserStaleRefError(message)) {
     return 'browser_stale_ref'
   }
   if (/evaluation error/i.test(message)) {
@@ -51,8 +55,9 @@ function classifyAgentBrowserError(message: string): string {
   return 'browser_error'
 }
 
-// Why no AGENT_BROWSER_IDLE_TIMEOUT_MS here: unlike a per-tab helper daemon, this one owns the
+// Why AGENT_BROWSER_IDLE_TIMEOUT_MS is 0: unlike a per-tab helper daemon, this one owns the
 // user's remote Chromium tree, so idling it out would close their live browser and every tab in it.
+// agent-browser 0.33+ reads an unset timeout as one hour, so only "0" keeps it unbounded.
 // The stable session name plus the `close` in start() is what reclaims a killed orcad's tree (#16367).
 export function externalChromiumAgentBrowserEnvironment(options: {
   inheritedEnv: NodeJS.ProcessEnv
@@ -63,6 +68,8 @@ export function externalChromiumAgentBrowserEnvironment(options: {
 }): NodeJS.ProcessEnv {
   return {
     ...options.inheritedEnv,
+    AGENT_BROWSER_IDLE_TIMEOUT_MS:
+      options.inheritedEnv.AGENT_BROWSER_IDLE_TIMEOUT_MS?.trim() || '0',
     AGENT_BROWSER_EXECUTABLE_PATH: options.executablePath,
     AGENT_BROWSER_PROFILE: options.profilePath,
     AGENT_BROWSER_SESSION: options.sessionName,
@@ -186,6 +193,6 @@ export class ExternalChromiumBrowserSession {
       const message = envelope.error ?? (result.stderr.trim() || 'Unknown browser error.')
       throw new BrowserError(classifyAgentBrowserError(message), message)
     }
-    return envelope.data
+    return withoutDaemonLifecycle(envelope.data)
   }
 }

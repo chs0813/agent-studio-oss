@@ -1,4 +1,6 @@
 import { useMemo, useState } from 'react'
+import { useAppStore } from '../../store'
+import { nativeChatWorkspaceId } from './native-chat-workspace-id'
 import type { NativeChatComposerProps } from './native-chat-composer-types'
 import type { NativeSessionCommand } from '../../../../shared/native-session-controls'
 import { getTextDrivenNativeChatCommands } from '../../../../shared/native-chat-agent-profiles'
@@ -10,6 +12,7 @@ import { NativeChatProviderApprovals } from './NativeChatProviderApprovals'
 type Input = Pick<
   NativeChatComposerProps,
   | 'agent'
+  | 'terminalTabId'
   | 'sessionId'
   | 'managedAgentId'
   | 'agentInstanceId'
@@ -31,10 +34,19 @@ export function useNativeChatComposerControls(input: Input) {
     transcriptPath,
     useNativeProviderTransport
   } = input
+  const workspaceId = useAppStore((state) => nativeChatWorkspaceId(state, input.terminalTabId))
   const binding = useMemo(
     () =>
       useNativeProviderTransport && sessionId
-        ? { agent, sessionId, managedAgentId, agentInstanceId, cwd, transcriptPath }
+        ? {
+            agent,
+            sessionId,
+            managedAgentId,
+            agentInstanceId,
+            cwd,
+            transcriptPath,
+            ...(workspaceId ? { workspaceId } : {})
+          }
         : null,
     [
       agent,
@@ -42,6 +54,7 @@ export function useNativeChatComposerControls(input: Input) {
       managedAgentId,
       agentInstanceId,
       cwd,
+      workspaceId,
       transcriptPath,
       useNativeProviderTransport
     ]

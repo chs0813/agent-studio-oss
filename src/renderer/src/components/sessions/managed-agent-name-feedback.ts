@@ -3,6 +3,9 @@ export function managedAgentRegistryFailure(error: unknown): string {
   if (message.includes('native_agent_execution_workspace_unavailable')) {
     return '原生智能体所属的执行工作区尚未连接，请先恢复该工作区，再保存名称'
   }
+  if (message.includes('native_agent_name_mapping_unavailable')) {
+    return '这个会话还没有可识别的原生会话，先在会话里发一条消息，再保存'
+  }
   if (message.includes('managed_agent_name_conflict')) {
     return '通讯录中已存在同名智能体，请换一个名称（不同系统和项目也不能重名）'
   }

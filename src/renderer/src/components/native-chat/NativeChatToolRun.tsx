@@ -24,7 +24,12 @@ import {
   NATIVE_CHAT_TOOL_ACTIVITY_COPY,
   selectActiveToolCall
 } from '../../../../shared/native-chat-tool-activity'
-import { nativeChatToolRunIconName } from '../../../../shared/native-chat-tool-icon'
+import {
+  nativeChatToolRunCategory,
+  nativeChatToolRunIconName
+} from '../../../../shared/native-chat-tool-icon'
+import { NativeChatBrowserRunPageButton } from './NativeChatBrowserPageButton'
+import { nativeChatBrowserRunLabel } from './native-chat-browser-run-label'
 import { NativeChatTaskList } from './NativeChatTaskList'
 import { buildNativeChatTaskListRows } from './native-chat-task-list-history'
 import { NativeChatSubagentRun } from './NativeChatSubagentRun'
@@ -135,7 +140,9 @@ export function NativeChatToolRun({
   // spans categories therefore heads with the generic tool glyph. The glyph is
   // fixed once settled, so state rides on the trailing mark — a leading glyph
   // that flipped to a check would read as a change of identity.
-  const settledHeaderIcon = nativeChatToolRunIconName(blocks.filter(isToolCallBlock))
+  const toolCalls = blocks.filter(isToolCallBlock)
+  const runCategory = nativeChatToolRunCategory(toolCalls)
+  const settledHeaderIcon = nativeChatToolRunIconName(toolCalls)
   const fallbackLabel =
     callCount === 1
       ? translate('components.native-chat.tool.countOne', NATIVE_CHAT_TOOL_ACTIVITY_COPY.countOne)
@@ -188,10 +195,13 @@ export function NativeChatToolRun({
           <NativeChatToolIcon
             mcpIdentity={latestActiveCall.mcpIdentity}
             rowWord={latestActiveCall.name}
+            input={latestActiveCall.input}
             className="text-muted-foreground"
           />
           <span className="min-w-0 animate-pulse truncate text-foreground/85 motion-reduce:animate-none">
-            {nativeChatToolActivityLabel(latestActiveCall)}
+            {runCategory === 'browser'
+              ? nativeChatBrowserRunLabel(callCount, true)
+              : nativeChatToolActivityLabel(latestActiveCall)}
           </span>
           {open ? <ChevronRight className="size-3.5 rotate-90 text-muted-foreground" /> : null}
         </button>
@@ -199,16 +209,22 @@ export function NativeChatToolRun({
         <button
           type="button"
           onClick={() => setOpen(!open)}
-          className="group flex min-h-6 w-full items-center gap-1.5 py-0.5 text-left"
+          className="group flex min-h-6 w-full items-center gap-1.5 rounded-md py-0.5 text-left opacity-70 transition-opacity hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/70"
           aria-expanded={open}
         >
           {structuredActivityUi && settledHeaderIcon ? (
             <NativeChatToolRunIcon iconName={settledHeaderIcon} className="text-muted-foreground" />
           ) : null}
-          <span className="shrink-0 font-mono text-[11px] font-bold text-muted-foreground transition-colors group-hover:text-foreground/80">
-            {callCount}×
-          </span>
-          {summaryMembers.length > 0 ? (
+          {runCategory === 'browser' ? (
+            <span className="min-w-0 truncate font-mono text-[11px] text-muted-foreground transition-colors group-hover:text-foreground/80">
+              {nativeChatBrowserRunLabel(callCount, false)}
+            </span>
+          ) : (
+            <span className="shrink-0 font-mono text-[11px] font-bold text-muted-foreground transition-colors group-hover:text-foreground/80">
+              {callCount}×
+            </span>
+          )}
+          {runCategory !== 'browser' && summaryMembers.length > 0 ? (
             <>
               {/* Each member is led by its own category glyph, which is what marks
                   the boundary. A separator character cannot: `·` occurs inside
@@ -249,11 +265,12 @@ export function NativeChatToolRun({
                 </span>
               ) : null}
             </>
-          ) : (
+          ) : null}
+          {runCategory !== 'browser' && summaryMembers.length === 0 ? (
             <span className="min-w-0 truncate font-mono text-[11px] text-muted-foreground transition-colors group-hover:text-foreground/80">
               {fallbackLabel}
             </span>
-          )}
+          ) : null}
           {/* A running item cannot inherit completion from its turn. */}
           {structuredActivityUi && !hasRunningCall ? (
             <Check aria-hidden className="size-3 shrink-0 text-muted-foreground" />
@@ -267,6 +284,7 @@ export function NativeChatToolRun({
           />
         </button>
       )}
+      {runCategory === 'browser' ? <NativeChatBrowserRunPageButton calls={toolCalls} /> : null}
       {open ? (
         // Members are indented under the header because nothing else marks the
         // run's extent — flush rows are indistinguishable from the blocks after

@@ -13,6 +13,7 @@ import { syncDepartmentRooms } from '../studio-tickets/studio-department-sync'
 import { withLeadChange } from '../studio-tickets/studio-ticket-lead-change'
 import { reportRosterDrift } from '../studio-tickets/studio-roster-drift'
 import { createDepartment } from '../studio-tickets/studio-department-create'
+import { createProjectDepartment } from '../studio-tickets/studio-project-department'
 import {
   bindRoomDepartment,
   seatDepartmentRoomMembers
@@ -27,7 +28,10 @@ type TicketStore = Pick<Store, 'getManagedAgentInstances'> &
   Partial<
     Pick<
       Store,
-      'getManagedAgentDirectory' | 'saveManagedAgentStructure' | 'onManagedAgentDirectoryChanged'
+      | 'getManagedAgentDirectory'
+      | 'saveManagedAgentStructure'
+      | 'onManagedAgentDirectoryChanged'
+      | 'getRepos'
     >
   >
 
@@ -89,6 +93,16 @@ export function registerStudioTicketHandlers(
     const created = createDepartment({ directory: readDirectory, saveStructure }, input)
     await prepareStudioDepartmentWorkspace(store, created.unitId)
     return created
+  })
+  // A project department under any unit: its directory, a 项目经理 lead post and a 项目执行 post.
+  ipcMain.handle('studioTickets:createProjectDepartment', (event, input: unknown) => {
+    requireTrustedBrowserRenderer(event)
+    const { readDirectory, saveStructure } = directory()
+    const repos = store.getRepos?.bind(store)
+    if (!repos) {
+      throw new Error('studio_department_unavailable')
+    }
+    return createProjectDepartment({ directory: readDirectory, saveStructure, repos }, input)
   })
   // A post changes hands: seat, primary mark, unfinished tickets and Room membership together.
   ipcMain.handle('studioTickets:handOverPost', (event, input: unknown) => {

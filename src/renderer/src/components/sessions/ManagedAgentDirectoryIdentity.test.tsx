@@ -28,9 +28,10 @@ describe('directory native configuration entry', () => {
           lastOpenedAt: null,
           tabId: null
         }}
+        snapshot={null}
       />
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Model and permissions' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Open chat' }))
     await waitFor(() =>
       expect(screen.getByRole('alert')).toHaveProperty('textContent', 'native_settings_unavailable')
     )
@@ -47,8 +48,8 @@ describe('directory native configuration entry', () => {
       tabId: null,
       providerSession: { key: 'session_id', id: 'original-thread' }
     } as const
-    render(<ManagedAgentDirectoryIdentity instance={instance} />)
-    fireEvent.click(screen.getByRole('button', { name: 'Model and permissions' }))
+    render(<ManagedAgentDirectoryIdentity instance={instance} snapshot={null} />)
+    fireEvent.click(screen.getByRole('button', { name: 'Open chat' }))
     await waitFor(() => expect(openManagedAgent).toHaveBeenCalledExactlyOnceWith(instance))
   })
 })

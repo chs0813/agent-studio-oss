@@ -11,6 +11,11 @@ import {
 } from './studio-model-tier-sessions'
 import { StudioStaffingRequests } from './studio-staffing-requests'
 import { StudioConfigEffect } from './studio-config-effect'
+import { StudioAgentSessionSettingsService } from './studio-agent-session-settings'
+import {
+  registerStudioAgentModelChoices,
+  StudioAgentModelChoices
+} from './studio-agent-model-choice'
 import { onStudioTierWritten } from './studio-tier-write-signal'
 import {
   registerStudioSessionModelPolicy,
@@ -39,8 +44,11 @@ export function composeStudioStaffing(
   localAgent: (agentId: string) => boolean = () => false,
   renewSession?: ModelTierSessionDependencies['renewSession']
 ): void {
+  const modelChoices = new StudioAgentModelChoices(repository.runtimeEvents)
+  registerStudioAgentModelChoices(modelChoices)
   const modelTiers = new StudioModelTierSessions({
     agents: () => store.getManagedAgentInstances(),
+    agentModel: (agentId, system) => modelChoices.chosen(agentId, system),
     directory: () => store.getManagedAgentDirectory(),
     adapter,
     roomBindings: (agentId) => agentRoomBindings(repository, agentId),
@@ -59,6 +67,12 @@ export function composeStudioStaffing(
     }
   }
   tickets.modelTiers = modelTiers
+  tickets.agentSessionSettings = new StudioAgentSessionSettingsService({
+    agents: () => store.getManagedAgentInstances(),
+    adapter,
+    roomBindings: (agentId) => agentRoomBindings(repository, agentId),
+    chooseModel: (agent, model) => modelChoices.choose(agent, model)
+  })
   const configEffect = new StudioConfigEffect({
     events: repository.runtimeEvents,
     directory: () => store.getManagedAgentDirectory(),
@@ -66,7 +80,10 @@ export function composeStudioStaffing(
     observations: (agentId) => modelTiers.observations(agentId)
   })
   tickets.configEffect = configEffect
-  onStudioTierWritten((agentId, tier) => configEffect.expectTier(agentId, tier))
+  onStudioTierWritten((agentId, tier) => {
+    modelChoices.clear(agentId)
+    configEffect.expectTier(agentId, tier)
+  })
   // After the write's own expectation is recorded, so a legitimate change never reads as drift.
   store.onManagedAgentDirectoryChanged?.(() => queueMicrotask(() => configEffect.checkDrift()))
   const saveProfile = store.saveManagedAgentProfile?.bind(store)
@@ -82,7 +99,10 @@ export function composeStudioStaffing(
     directory: () => store.getManagedAgentDirectory(),
     saveProfile,
     saveModelTiers,
-    onTierSet: (agentId, tier) => configEffect.expectTier(agentId, tier)
+    onTierSet: (agentId, tier) => {
+      modelChoices.clear(agentId)
+      configEffect.expectTier(agentId, tier)
+    }
   })
   tickets.staffing.approvalPort = tickets.requests.approvalPort
 }

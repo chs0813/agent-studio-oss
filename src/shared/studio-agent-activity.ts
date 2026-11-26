@@ -32,7 +32,8 @@ export type StudioAgentActivity = {
 }
 
 /** Work running in a conversation that has no managed Agent; never an Agent row. */
-export type StudioUnmanagedRunning = { system: string; key: string }
+/** `sessionId` lets the session list mark the conversation itself; absent from older hosts. */
+export type StudioUnmanagedRunning = { system: string; key: string; sessionId?: string }
 
 export type StudioAgentActivitySnapshot = {
   revision: number

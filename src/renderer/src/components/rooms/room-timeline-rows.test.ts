@@ -184,3 +184,27 @@ describe('buildRoomTimelineRows @-mention requests', () => {
     ).toEqual(['event-1', 'event-3'])
   })
 })
+
+describe('room timeline noise', () => {
+  it('keeps approval records, room edits, and owner execution notes out of the group', () => {
+    const decision: RoomV2Event = {
+      ...message(2, OPERATOR),
+      targetAgentIds: [HERMES.id],
+      sourceRef: { kind: 'approval', id: 'approve:item' },
+      body: '用户已批准：tool'
+    }
+    const updated: RoomV2Event = { ...message(3, OPERATOR), type: 'system', body: 'room.updated' }
+    const note: RoomV2Event = {
+      ...message(4, OPERATOR),
+      type: 'system',
+      body: '原工具调用开始执行。'
+    }
+    const created: RoomV2Event = { ...message(5, OPERATOR), type: 'system', body: 'room.created' }
+    const rows = buildRoomTimelineRows([message(1, HERMES), decision, updated, note, created])
+    expect(rows.map((row) => row.key)).toEqual([
+      'date:2026-08-30',
+      'group:event-1',
+      'system:event-5'
+    ])
+  })
+})

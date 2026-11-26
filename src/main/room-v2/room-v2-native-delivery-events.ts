@@ -6,7 +6,6 @@ import type {
   RoomNativeDeliveryDependencies as Dependencies
 } from './room-v2-native-delivery-types'
 import { type roomNativeRecordWriters, sameBinding } from './room-v2-native-delivery-records'
-import { holdRoomQuota } from './room-v2-quota-hold'
 import { commitBufferedNativeReply } from './room-v2-native-replies'
 import { recordRoomReplyFailure } from './room-v2-native-diagnostics'
 
@@ -82,42 +81,7 @@ export class RoomNativeDeliveryEvents {
       return
     }
     try {
-      if (frame.quotaExhausted) {
-        const identity = frame.quotaIdentity ?? active.readQuotaIdentity?.()
-        if (
-          identity?.provider === frame.binding.agent &&
-          (frame.quotaExecutionNotStarted || active.turn.turnId)
-        ) {
-          const now = this.now().toISOString()
-          holdRoomQuota(
-            this.deps.repository,
-            active.event,
-            active.request,
-            {
-              identity,
-              observedAt: now,
-              ...(frame.quotaResetAt ? { resetAt: frame.quotaResetAt } : {})
-            },
-            now,
-            frame.quotaExecutionNotStarted
-              ? undefined
-              : { sessionId: active.opened.binding.sessionId, turnId: active.turn.turnId! }
-          )
-          this.records.record(active.request, 'held', undefined, 'quota_exhausted')
-        } else {
-          // The provider may already have acted: quota recovery must verify this original turn.
-          this.records.unknown(
-            active.event,
-            active.request,
-            'quota_exhausted',
-            'held',
-            frame.quotaResetAt
-          )
-        }
-        this.release(active.request.wakeId)
-        return
-      }
-      if (frame.error || frame.terminalFailure) {
+      if (frame.error || frame.terminalFailure || frame.quotaExhausted) {
         if (!this.records.writeTerminalFailure(active, frame)) {
           this.records.unknown(active.event, active.request, 'room_native_provider_error')
         }

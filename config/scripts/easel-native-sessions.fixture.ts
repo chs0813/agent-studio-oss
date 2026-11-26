@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { NativeCliSessionAdapter } from '../../src/main/native-session/native-cli-session'
 import { GrokAcpSessionAdapter } from '../../src/main/native-session/grok-acp'
-import { HermesGatewayAdapter } from '../../src/main/native-session/hermes-gateway'
+import { HermesProfileRouterAdapter } from '../../src/main/native-session/hermes-profile-router'
 import type {
   NativeSessionAdapter,
   NativeSessionBinding
@@ -18,7 +18,7 @@ export function createEaselTestAdapters(
 ) {
   return new Map<string, NativeSessionAdapter>([
     ['claude', new NativeCliSessionAdapter('claude')],
-    ['hermes', new HermesGatewayAdapter()],
+    ['hermes', new HermesProfileRouterAdapter()],
     ['grok', new GrokAcpSessionAdapter({ command, sandboxProfile })]
   ])
 }

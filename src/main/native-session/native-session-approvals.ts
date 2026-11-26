@@ -38,6 +38,11 @@ export class NativeSessionApprovals {
     })
   }
 
+  /** Whether this connection still owns the request; answers must go to the process that asked. */
+  holds(id: string): boolean {
+    return this.pending.has(id)
+  }
+
   respond(binding: NativeSessionBinding, id: string, optionId: string): void {
     const entry = this.pending.get(id)
     if (

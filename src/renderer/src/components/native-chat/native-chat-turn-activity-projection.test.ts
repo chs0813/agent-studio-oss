@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import type { NativeChatMessage } from '../../../../shared/native-chat-types'
 import type { NativeChatTranscriptSlot } from './native-chat-transcript-slots'
-import { projectNativeChatTurnActivity } from './native-chat-turn-activity-projection'
+import {
+  NATIVE_CHAT_PRELUDE_TURN_KEY,
+  projectNativeChatTurnActivity
+} from './native-chat-turn-activity-projection'
 
 function slot(
   id: string,
@@ -68,7 +71,18 @@ describe('completed conversation activity', () => {
     const rows = [prompt, progress, answer]
     expect(projectNativeChatTurnActivity(rows, new Set())).toEqual(rows)
   })
-  it('never hides unanchored history, system messages or another turn', () => {
+  it('folds a turn loaded without its prompt, as after compaction, keeping its answer', () => {
+    const tail = [progress, tool, answer].map((row) => ({ ...row, turnKey: undefined }))
+    const visible = projectNativeChatTurnActivity(tail, new Set())
+    expect(visible.map((row) => row.message.id)).toEqual(['progress:steps', 'answer'])
+    expect(visible[0].stepGroup?.steps.map((row) => row.message.id)).toEqual(['progress', 'tool'])
+    const opened = projectNativeChatTurnActivity(tail, new Set(['progress:steps']))
+    expect(opened[0].stepGroup?.expanded).toBe(true)
+    // Still running, its rows stay as they stream; the fold waits for the turn to end.
+    const live = projectNativeChatTurnActivity(tail, new Set(), NATIVE_CHAT_PRELUDE_TURN_KEY)
+    expect(live).toEqual(tail)
+  })
+  it('never hides a lone unanswered row, system messages or another turn', () => {
     const orphan = { ...tool, message: { ...tool.message, id: 'orphan' }, turnKey: undefined }
     const system = text('notice', 'system')
     const second = { ...text('next', 'user'), turnKey: 'next' }

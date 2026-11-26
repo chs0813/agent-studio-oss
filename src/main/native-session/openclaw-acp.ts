@@ -1,5 +1,6 @@
 import { inspectOpenClawExecutionState } from './openclaw-execution-state'
 import { managedAgentRolePrompt } from './managed-agent-role-context'
+import { idleReleaser } from './native-session-idle-release'
 import { nativeSessionTerminalReceipt } from './native-session-turn-interruption'
 import type { SessionOptionValue } from '../../shared/native-chat-session-options'
 import {
@@ -16,10 +17,8 @@ import { NATIVE_SESSION_CAPABILITY_PROFILES } from '../../shared/agent-studio/co
 import type { NativeChatMessage } from '../../shared/native-chat-types'
 import { homedir } from 'node:os'
 import { nativeSessionHome, type NativeSessionOwner } from './native-session-owner'
-import {
-  isStudioManagedOpenClawGatewaySessionKey,
-  resolveOpenClawCreateGatewayKey
-} from '../../shared/openclaw-gateway-session'
+import { resolveOpenClawCreateGatewayKey } from '../../shared/openclaw-gateway-session'
+import { canRecreateUnmaterializedStudioSession } from './openclaw-session-recreate'
 import { OpenClawAcpBridge } from './openclaw-acp-bridge'
 import type { OpenClawAcpOptions } from './openclaw-acp-support'
 import { resolveOpenClawNativeSessionBinding } from './openclaw-session-identity'
@@ -51,6 +50,7 @@ export class OpenClawAcpSessionAdapter implements NativeSessionAdapter {
   readonly turnCorrelation = 'session' as const
   readonly exactSessionTurn = true as const
   private readonly bridges = new Map<string, OpenClawAcpBridge>()
+  releaseIdle = idleReleaser(this.bridges)
   private readonly listeners = new Set<(event: NativeSessionEvent) => void>()
   private readonly contextSnapshots = new Map<string, NativeChatContextUsage>()
   private readonly contextRefreshes = new Map<string, Promise<void>>()
@@ -322,18 +322,4 @@ export class OpenClawAcpSessionAdapter implements NativeSessionAdapter {
     this.bridges.set(binding.sessionId, bridge)
     return bridge
   }
-}
-
-function canRecreateUnmaterializedStudioSession(
-  binding: NativeSessionBinding,
-  error: unknown
-): boolean {
-  if (!isStudioManagedOpenClawGatewaySessionKey(binding.sessionId)) {
-    return false
-  }
-  const message = error instanceof Error ? error.message : String(error)
-  return (
-    message.includes(`No session found: ${binding.sessionId}`) ||
-    message.includes(`Session ${binding.sessionId} not found`)
-  )
 }

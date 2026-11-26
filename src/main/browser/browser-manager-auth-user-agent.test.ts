@@ -17,7 +17,9 @@ const browserMocks = vi.hoisted(() => ({
 
 vi.mock('electron', () => ({
   app: {
-    getPath: browserMocks.appGetPathMock
+    getPath: browserMocks.appGetPathMock,
+    userAgentFallback:
+      'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.7871.250 AgentStudioTest/1.0.0 Electron/43.7.0 Safari/537.36'
   },
   BrowserWindow: {
     fromWebContents: browserMocks.browserWindowFromWebContentsMock
@@ -40,7 +42,7 @@ vi.mock('./popup-origin-bar-window', () => ({
 }))
 
 import { browserManager } from './browser-manager'
-import { googleAuthUserAgent } from './browser-google-auth-ua'
+import { googleAuthUserAgent, googleAuthUserAgentMetadata } from './browser-google-auth-ua'
 import { setBrowserSessionUserAgentMode } from './browser-session-user-agent-mode'
 import {
   guestBaseUserAgent,
@@ -329,7 +331,8 @@ describe('browserManager', () => {
 
     expect(guest.setUserAgent).not.toHaveBeenCalled()
     expect(sendCommand).toHaveBeenCalledWith('Emulation.setUserAgentOverride', {
-      userAgent: googleAuthUserAgent()
+      userAgent: googleAuthUserAgent(),
+      userAgentMetadata: googleAuthUserAgentMetadata()
     })
 
     // Detaching clears Chromium's CDP overrides, so the confirmed identity must be invalidated too.
@@ -342,7 +345,8 @@ describe('browserManager', () => {
       true
     )
     expect(sendCommand).toHaveBeenCalledWith('Emulation.setUserAgentOverride', {
-      userAgent: googleAuthUserAgent()
+      userAgent: googleAuthUserAgent(),
+      userAgentMetadata: googleAuthUserAgentMetadata()
     })
 
     // Why: the CDP override outranks the WebContents UA, so getUserAgent() still reports the base
@@ -384,7 +388,8 @@ describe('browserManager', () => {
       true
     )
     expect(sendCommand).toHaveBeenCalledWith('Emulation.setUserAgentOverride', {
-      userAgent: googleAuthUserAgent()
+      userAgent: googleAuthUserAgent(),
+      userAgentMetadata: googleAuthUserAgentMetadata()
     })
     releaseHeldUserAgentOverride()
     await olderHeldWrite

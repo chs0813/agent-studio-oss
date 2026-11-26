@@ -1,5 +1,6 @@
 import { WebSocketServer, type WebSocket } from 'ws'
 import { createServer, type Server } from 'node:http'
+import { randomBytes } from 'node:crypto'
 import type { WebContents } from 'electron'
 import { CdpClientResponseWriter } from './cdp-client-response-writer'
 import { CdpSyntheticSessionRegistry } from './cdp-synthetic-session-registry'
@@ -8,6 +9,10 @@ import { CdpDebuggerChannel } from './cdp-debugger-channel'
 import { CdpPageNavigationCommands } from './cdp-page-navigation-commands'
 import { CdpDomFocusReplay } from './cdp-dom-focus-replay'
 import { CdpPageCaptureCommands } from './cdp-page-capture-commands'
+import type { AgentInputFocusGuard } from './agent-input-focus-guard'
+import type { ShowAgentPointer } from './cdp-page-input-commands'
+import { CdpPageInputCommands } from './cdp-page-input-commands'
+import { admitCdpProxyRequest, verifyCdpProxyUpgrade } from './cdp-loopback-request-guard'
 
 export class CdpWsProxy {
   private httpServer: Server | null = null
@@ -15,6 +20,8 @@ export class CdpWsProxy {
   private client: WebSocket | null = null
   private detachClientListeners: (() => void) | null = null
   private port = 0
+  // Why: other local processes and web pages can reach the loopback port, so every request must carry this per-proxy secret.
+  private readonly token = randomBytes(32).toString('hex')
   private readonly responder = new CdpClientResponseWriter(() => this.client)
   private readonly sessions = new CdpSyntheticSessionRegistry()
   private readonly discovery: CdpTargetDiscovery
@@ -22,13 +29,15 @@ export class CdpWsProxy {
   private readonly navigation: CdpPageNavigationCommands
   private readonly domFocusReplay: CdpDomFocusReplay
   private readonly pageCapture: CdpPageCaptureCommands
+  private readonly input: CdpPageInputCommands
 
-  constructor(private readonly webContents: WebContents) {
-    this.discovery = new CdpTargetDiscovery(
-      webContents,
-      this.responder,
-      this.sessions,
-      () => this.port
+  constructor(
+    private readonly webContents: WebContents,
+    guardFocus: AgentInputFocusGuard = async () => () => {},
+    showAgentPointer: ShowAgentPointer = async () => {}
+  ) {
+    this.discovery = new CdpTargetDiscovery(webContents, this.responder, this.sessions, () =>
+      this.getEndpoint()
     )
     this.debuggerChannel = new CdpDebuggerChannel(
       webContents,
@@ -45,13 +54,32 @@ export class CdpWsProxy {
     )
     this.domFocusReplay = new CdpDomFocusReplay(webContents, this.responder, this.debuggerChannel)
     this.pageCapture = new CdpPageCaptureCommands(webContents, this.responder)
+    this.input = new CdpPageInputCommands(
+      webContents,
+      this.responder,
+      this.debuggerChannel,
+      this.domFocusReplay,
+      guardFocus,
+      showAgentPointer
+    )
   }
 
   async start(): Promise<string> {
     await this.debuggerChannel.attachDebugger()
     return new Promise<string>((resolve, reject) => {
-      this.httpServer = createServer((req, res) => this.discovery.handleHttpRequest(req, res))
-      this.wss = new WebSocketServer({ server: this.httpServer })
+      this.httpServer = createServer((req, res) => {
+        const admission = admitCdpProxyRequest(req, this.port, this.token)
+        if ('status' in admission) {
+          res.writeHead(admission.status)
+          res.end()
+          return
+        }
+        this.discovery.handleHttpRequest(admission.path, res)
+      })
+      this.wss = new WebSocketServer({
+        server: this.httpServer,
+        verifyClient: ({ req }, done) => verifyCdpProxyUpgrade(req, this.port, this.token, done)
+      })
       const failStart = (error: Error): void => {
         this.httpServer?.removeListener('error', onListenError)
         this.wss?.close()
@@ -69,6 +97,8 @@ export class CdpWsProxy {
       this.wss.on('connection', (ws) => {
         this.closeClient()
         this.client = ws
+        // Why: keep socket errors contained even after a replaced client's listeners are detached.
+        ws.on('error', () => ws.terminate())
         const onMessage = (data: WebSocket.RawData): void => {
           this.handleClientMessage(ws, data.toString())
         }
@@ -95,7 +125,7 @@ export class CdpWsProxy {
         const addr = this.httpServer!.address()
         if (typeof addr === 'object' && addr) {
           this.port = addr.port
-          resolve(`ws://127.0.0.1:${this.port}`)
+          resolve(this.getEndpoint())
         } else {
           failStart(new Error('Failed to bind proxy server'))
         }
@@ -119,6 +149,10 @@ export class CdpWsProxy {
 
   getPort(): number {
     return this.port
+  }
+
+  getEndpoint(): string {
+    return `ws://127.0.0.1:${this.port}/${this.token}`
   }
 
   private closeClient(): void {
@@ -158,10 +192,9 @@ export class CdpWsProxy {
     }
     const effectiveSessionId = this.sessions.resolveDebuggerSessionId(msg.sessionId)
     this.domFocusReplay.invalidateForMethod(msg.method, effectiveSessionId)
-    if (msg.method === 'Page.bringToFront') {
-      if (!this.webContents.isDestroyed()) {
-        this.webContents.focus()
-      }
+    // Why: an agent raising its page must not take the user's keyboard focus (#20595); the
+    // page needs no native focus to receive input, so these succeed without side effects.
+    if (msg.method === 'Page.bringToFront' || msg.method === 'Target.activateTarget') {
       this.responder.sendResult(clientId, {}, client)
       return
     }
@@ -198,19 +231,12 @@ export class CdpWsProxy {
       this.debuggerChannel.forwardCommand(client, clientId, msg.method, params, msg.sessionId)
       return
     }
-    // Why: Input.insertText can still require native focus in Electron webviews.
-    // Do not auto-focus generic Runtime.evaluate/callFunctionOn traffic: wait
-    // polling and read-only JS probes use those methods heavily, and focusing on
-    // every eval steals the user's foreground window while background automation
-    // is running.
-    if (msg.method === 'Input.insertText' && !this.webContents.isDestroyed()) {
-      this.webContents.focus()
-      void this.domFocusReplay.forwardInsertText(
-        client,
-        clientId,
-        msg.params ?? {},
-        effectiveSessionId
-      )
+    // Why: Chromium routes main-session key and text input on a <webview> guest by the window's
+    // focus, and presses move that focus; see docs/reference/agent-browser-focus-isolation.md.
+    if (
+      msg.method.startsWith('Input.') &&
+      this.input.handle(client, clientId, msg.method, msg.params ?? {}, effectiveSessionId)
+    ) {
       return
     }
     // Why: agent-browser waits for network idle to detect navigation completion.
@@ -224,6 +250,12 @@ export class CdpWsProxy {
     // Use the same direct webContents reload path as Orca's own browser.reload.
     if (msg.method === 'Page.reload' && !this.webContents.isDestroyed()) {
       void this.navigation.reloadWithLifecycle(client, clientId, msg.params ?? {}, msg.sessionId)
+      return
+    }
+    // Why: the guest debugger outlives this client, so nothing would resume workers or frames left waiting.
+    if (msg.method === 'Target.setAutoAttach') {
+      const params = { ...msg.params, waitForDebuggerOnStart: false }
+      this.debuggerChannel.forwardCommand(client, clientId, msg.method, params, msg.sessionId)
       return
     }
     this.debuggerChannel.forwardCommand(

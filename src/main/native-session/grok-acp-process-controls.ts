@@ -8,6 +8,7 @@ import {
 import type { GrokAcpBridge } from './grok-acp-bridge'
 import { GROK_PERMISSION_MODES } from './grok-acp-support'
 import { normalizeGrokSessionModel } from './grok-session-cwd'
+import type { AcpSessionSelectionMemory } from './acp-session-selection-memory'
 
 function choicesFor(model: string | null | undefined) {
   const catalogModel = GROK_SESSION_OPTION_CATALOG.models.find((entry) => entry.id === model)
@@ -31,6 +32,8 @@ export class GrokAcpProcessControls {
   private readonly models = new Map<string, string>()
   private readonly changing = new Set<string>()
 
+  constructor(private readonly memory?: AcpSessionSelectionMemory) {}
+
   decorateReportedModel(
     snapshot: NativeSessionControlsSnapshot,
     model: string | null | undefined
@@ -52,7 +55,7 @@ export class GrokAcpProcessControls {
   ): void {
     if (!hasNativeGrokEffort(snapshot)) {
       const choices = choicesFor(model)
-      const effort = this.selected.get(binding.sessionId) ?? binding.effort?.trim()
+      const effort = this.effectiveBinding(binding).effort?.trim()
       if (choices.length > 0) {
         snapshot.options.push({
           id: 'effort',
@@ -81,7 +84,8 @@ export class GrokAcpProcessControls {
       settable: true,
       kind: {
         type: 'select',
-        currentValue: this.permissions.get(binding.sessionId) ?? 'auto',
+        // Why: the menu said `auto` while the process ran with bypassPermissions.
+        currentValue: this.permissionMode(binding.sessionId),
         choices: GROK_PERMISSION_MODES.map((value) => ({ value, label: value }))
       }
     })
@@ -122,6 +126,7 @@ export class GrokAcpProcessControls {
     const model = snapshot.options.find((option) => option.id === 'model')
     if (id === 'model' && model?.kind.type === 'select' && model.kind.currentValue) {
       this.models.set(binding.sessionId, model.kind.currentValue)
+      this.memory?.remember('grok', binding.sessionId, id, model.kind.currentValue)
     }
   }
 
@@ -147,6 +152,7 @@ export class GrokAcpProcessControls {
       await host.stop()
       this.permissions.set(binding.sessionId, value)
       await host.start()
+      this.memory?.remember('grok', binding.sessionId, 'permissionMode', value)
     } catch (error) {
       if (previous === undefined) {
         this.permissions.delete(binding.sessionId)
@@ -193,6 +199,7 @@ export class GrokAcpProcessControls {
       await host.stop()
       this.selected.set(binding.sessionId, value)
       await host.start()
+      this.memory?.remember('grok', binding.sessionId, 'effort', value)
     } catch (error) {
       if (previous === undefined) {
         this.selected.delete(binding.sessionId)
@@ -207,15 +214,21 @@ export class GrokAcpProcessControls {
   }
 
   effectiveBinding(binding: NativeSessionBinding): NativeSessionBinding {
-    return { ...binding, effort: this.selected.get(binding.sessionId) ?? binding.effort }
+    const effort = this.selected.get(binding.sessionId) ?? this.saved(binding.sessionId)?.effort
+    return { ...binding, effort: effort ?? binding.effort }
   }
 
-  permissionMode(sessionId: string): string | undefined {
-    return this.permissions.get(sessionId) ?? 'auto'
+  permissionMode(sessionId: string): string {
+    return this.permissions.get(sessionId) ?? this.saved(sessionId)?.mode ?? 'bypassPermissions'
   }
 
   sessionModel(sessionId: string): string | undefined {
-    return this.models.get(sessionId)
+    return this.models.get(sessionId) ?? this.saved(sessionId)?.model
+  }
+
+  /** Choices made before Studio restarted; the process maps above start empty. */
+  private saved(sessionId: string) {
+    return sessionId ? this.memory?.read('grok', sessionId) : undefined
   }
 
   isChanging(sessionId: string): boolean {

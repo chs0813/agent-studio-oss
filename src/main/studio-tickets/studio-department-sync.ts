@@ -37,7 +37,8 @@ const key = (...parts: unknown[]) =>
  * post is a member of its Room, and the lead may hand work to every post under it. Runs after
  * each directory change, so seating someone anywhere (create dialog, org chart, Room) is enough.
  * The organization's root unit works the same way for the 总管's Room, so a new 总管 joins it
- * without a one-off write. Members are only added; leaving a Room stays the operator's decision.
+ * without a one-off write. Members are only added (a project department's Room follows its staff
+ * exactly); otherwise leaving a Room stays the operator's decision.
  * Errors stay per department so one broken Room does not hold the others back.
  */
 export function syncDepartmentRooms(deps: Dependencies): void {
@@ -111,16 +112,30 @@ function syncDepartment(
     snapshot.members.filter((member) => member.status === 'active').map((member) => member.agentId)
   )
   const seated = departmentSeatedAgents(directory, unit.id, projectId)
+  // A project department's Room is exactly its staff: seating brings an Agent back in and
+  // unseating takes it out. Other departments only add, as leaving stays the operator's choice.
+  const exact = projectId !== null && unit.function !== 'think_tank'
   for (const agentId of seated) {
-    if (!known.has(agentId)) {
+    if (exact ? !active.has(agentId) : !known.has(agentId)) {
       deps.rooms.setMember({
         roomId: unit.roomId,
         agentId,
         present: true,
-        idempotencyKey: `department-member-${key(unit.roomId, agentId)}`
+        idempotencyKey: exact
+          ? `project-member-${key(unit.roomId, agentId, 'in', directory.revision)}`
+          : `department-member-${key(unit.roomId, agentId)}`
       })
       active.add(agentId)
     }
+  }
+  for (const agentId of exact ? [...active].filter((id) => !seated.includes(id)) : []) {
+    deps.rooms.setMember({
+      roomId: unit.roomId,
+      agentId,
+      present: false,
+      idempotencyKey: `project-member-${key(unit.roomId, agentId, 'out', directory.revision)}`
+    })
+    active.delete(agentId)
   }
   // The think tank runs as a bounded discussion, whose own renewing grants already cover @.
   if (unit.function === 'think_tank') {

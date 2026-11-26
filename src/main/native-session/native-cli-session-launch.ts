@@ -1,7 +1,9 @@
+import { sealStructuredSessionChild } from './structured-session-child-env'
 import type { ClaudeAiConnectorsResolver } from '../../shared/claude-ai-connectors'
 import { resolveClaudeCommand } from '../../shared/node-cli-command-resolution'
 import type { NativeSessionBinding } from '../../shared/native-session-adapter-types'
 import { claudeSubscriptionEnvironment } from '../claude-accounts/claude-subscription-environment'
+import { whenClaudeAuthSwitchSettles } from '../claude-accounts/live-pty-gate'
 import type { NativeCliAgent } from './native-cli-session-args'
 import { nativeCliArgs } from './native-cli-session-args'
 import { readClaudeQuotaIdentity } from './claude-quota-identity'
@@ -46,7 +48,7 @@ export function nativeCliEnvironment(
   if (typeof enabled === 'boolean') {
     env.ENABLE_CLAUDEAI_MCP_SERVERS = String(enabled)
   }
-  return env
+  return binding ? sealStructuredSessionChild(env, binding) : env
 }
 
 export function prepareClaudeNativeTurn(
@@ -62,19 +64,23 @@ export function prepareClaudeNativeTurn(
   if (args.binding.agent !== 'claude' || args.hasLaunchOverride) {
     return null
   }
-  const env = nativeCliEnvironment('claude', args.binding, args)
-  return readClaudeQuotaIdentity(env).then((quotaIdentity) => ({
-    ...(quotaIdentity ? { quotaIdentity } : {}),
-    args: nativeCliArgs(
-      'claude',
-      args.binding.sessionId,
-      args.text,
-      args.initialTurn,
-      args.binding.model,
-      args.binding.effort,
-      args.streamJsonInput ? 'stream-json' : 'text',
-      args.roomBrief
-    ),
-    env
-  }))
+  // Why: terminal Claude launches already refuse to start mid-switch; a structured turn that read
+  // half-rewritten credentials started on a login that the switch was replacing.
+  return whenClaudeAuthSwitchSettles().then(() => {
+    const env = nativeCliEnvironment('claude', args.binding, args)
+    return readClaudeQuotaIdentity(env).then((quotaIdentity) => ({
+      ...(quotaIdentity ? { quotaIdentity } : {}),
+      args: nativeCliArgs(
+        'claude',
+        args.binding.sessionId,
+        args.text,
+        args.initialTurn,
+        args.binding.model,
+        args.binding.effort,
+        args.streamJsonInput ? 'stream-json' : 'text',
+        args.roomBrief
+      ),
+      env
+    }))
+  })
 }

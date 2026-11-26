@@ -11,6 +11,8 @@ import {
 } from '../../shared/studio-agent-workspace'
 import type { StudioHostWorkspaces } from './studio-host-workspaces'
 import type { StudioPermanentWorktrees } from './studio-permanent-worktrees'
+import { studioProjectRepo, studioProjectWorkspace } from '../../shared/studio-project-directory'
+import { resolveStudioProjectSubfolder } from './studio-project-subfolder'
 
 export type AgentWorkspacePreparationDeps = {
   store: Pick<
@@ -60,6 +62,36 @@ export async function prepareStudioAgentWorkspace(
   const unit = departments.find((row) => row.id === selected)
   if (!unit) {
     throw new Error('studio_agent_department_mismatch')
+  }
+  // One member per existing checkout folder: the project's workspace, a narrower working folder.
+  if (workspacePreparation.kind === 'project-subfolder') {
+    const project =
+      unit.kind === 'group' ? undefined : studioProjectRepo(deps.store.getRepos(), unit.projectId)
+    if (!project) {
+      throw new Error('studio_project_directory_not_found')
+    }
+    const workspacePath = await resolveStudioProjectSubfolder(
+      project.path,
+      workspacePreparation.path,
+      filesystem.realpath?.bind(filesystem)
+    )
+    if (!workspacePath) {
+      throw new Error('studio_project_subfolder_outside_project')
+    }
+    if ((await filesystem.inspect(workspacePath)) !== 'directory') {
+      throw new Error('studio_project_subfolder_not_found')
+    }
+    return { workspaceId: studioProjectWorkspace(project).workspaceId, workspacePath }
+  }
+  // A project department works in its project's directory; a worktree stays an explicit choice.
+  if (unit.kind !== 'group' && workspacePreparation.kind !== 'permanent-worktree') {
+    const project = studioProjectRepo(deps.store.getRepos(), unit.projectId)
+    if (project) {
+      return studioProjectWorkspace(project)
+    }
+    if (workspacePreparation.kind === 'project-directory') {
+      throw new Error('studio_project_directory_not_found')
+    }
   }
   let target: { workspaceId: string; workspacePath: string }
   if (workspacePreparation.kind !== 'permanent-worktree') {

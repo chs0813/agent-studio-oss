@@ -82,7 +82,7 @@ it('closes a busy unanswered DM without stopping the recipient native turn', asy
   expect(f.items.get(`studio-dm:${sent.dmId}:request`)?.status).toBe('working')
 })
 
-it('keeps a real reply waiting for sender quota instead of expiring it', async () => {
+it('records a quota-stopped reply as a plain failure', async () => {
   const f = fixture()
   const sent = await f.service.send(f.caller, 'to', 'question')
   f.change(`studio-dm:${sent.dmId}:request`, {
@@ -98,9 +98,7 @@ it('keeps a real reply waiting for sender quota instead of expiring it', async (
   })
   hours(f, 24)
   f.emit()
-  await vi.waitFor(() =>
-    expect(f.repository.directMessages.get(sent.dmId)?.status).toBe('held_quota')
-  )
+  await vi.waitFor(() => expect(f.repository.directMessages.get(sent.dmId)?.status).toBe('failed'))
   expect(f.host.send).toHaveBeenCalledTimes(2)
 })
 

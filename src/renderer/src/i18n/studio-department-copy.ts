@@ -28,7 +28,13 @@ const COPY = {
     functionBusiness: 'Business development (proposes opportunities)',
     functionEfficiency: 'Efficiency (fits systems and models to posts)',
     functionOperations: 'Operations (receives system faults and handles them)',
-    leadVacant: 'Nobody is seated in the lead post yet. Seat an Agent there first.',
+    leadVacant: 'This department has no manager yet. Set one member’s level to Manager first.',
+    leadDisabled:
+      'The manager is disabled. Enable it in the Agent’s details, or make another member the manager.',
+    leadDisabledNamed:
+      'Manager “{{name}}” is disabled. Enable it in the Agent’s details, or make another member the manager.',
+    projectMissing:
+      'The project’s folder is no longer added to Studio. Add the folder again, then save.',
     leadAmbiguous: 'The lead post has several seats and no lead. Choose its lead first.',
     roomTaken: 'This department already has its own Room.',
     departmentTaken: 'This Room already belongs to another department.',
@@ -64,7 +70,10 @@ const COPY = {
     functionBusiness: '商业开发（寻找商机并提案）',
     functionEfficiency: '效能（为岗位配合适的系统和模型）',
     functionOperations: '运维（接收系统故障并处理）',
-    leadVacant: '负责人岗位还没有人任职，先给它安排一个智能体。',
+    leadVacant: '这个部门还没有经理，先把一位成员的级别设为「经理」。',
+    leadDisabled: '经理已停用。先在智能体详情里启用它，或把另一位成员设为经理。',
+    leadDisabledNamed: '经理「{{name}}」已停用。先在智能体详情里启用它，或把另一位成员设为经理。',
+    projectMissing: '项目所在的文件夹已不在 Studio 里，请重新添加该文件夹后再保存。',
     leadAmbiguous: '负责人岗位有多个席位但没有指定负责人，先指定负责人。',
     roomTaken: '这个部门已经有自己的群聊。',
     departmentTaken: '这个群聊已经属于另一个部门。',
@@ -90,7 +99,12 @@ export function departmentFailure(cause: unknown): string {
       ? departmentCopy('departmentTaken')
       : message.includes('studio_department_lead_role_vacant')
         ? departmentCopy('leadVacant')
-        : message.includes('studio_department_lead_')
-          ? departmentCopy('leadAmbiguous')
-          : structureFailure(cause)
+        : message.includes('studio_department_lead_disabled')
+          ? departmentCopy('leadDisabled')
+          : message.includes('studio_department_lead_')
+            ? departmentCopy('leadAmbiguous')
+            : message.includes('studio_project_directory_not_found') ||
+                message.includes('managed_agent_project_not_found')
+              ? departmentCopy('projectMissing')
+              : structureFailure(cause)
 }

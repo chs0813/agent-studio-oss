@@ -1,5 +1,4 @@
 import { recordStudioOperations } from './studio-operation-events'
-import { subscribeStudioQuotaRecovered } from './studio-quota-notification'
 import {
   scheduleStudioStatusFlush,
   subscribeStudioStatusFlush,
@@ -63,30 +62,6 @@ export class StudioRuntimeEvents {
       now: deps.now
     })
     this.cleanups = [
-      subscribeStudioQuotaRecovered((provider, count) => {
-        const event = deps.events.append(
-          {
-            kind: 'quota',
-            objectId: `recovery:${provider}`,
-            state: 'recovered',
-            level: 'info',
-            reason: 'quota_recovered',
-            count
-          },
-          false
-        )
-        const parameters = resolveStudioRuntimeParameters(deps.settings())
-        if (
-          event &&
-          parameters.operations.systemNotifications &&
-          deps.events.reserveNotification(
-            `recovery:${provider}`,
-            parameters.notificationDedupMinutes * 60_000
-          )
-        ) {
-          deps.notify([event])
-        }
-      }),
       ...deps.source.subscribe((reason) => {
         // Queue snapshots already carry the changed scope. Reading the dashboard here
         // used to repeat the full activity query on every queue event.

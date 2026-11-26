@@ -1,3 +1,4 @@
+import { sealStructuredSessionChild } from './structured-session-child-env'
 import {
   resolveWorkBuddyNativeExpert,
   type WorkBuddyNativeExpert,
@@ -18,6 +19,7 @@ import {
   type NativeSessionChildProcess,
   type NativeSessionSpawn
 } from './native-session-process'
+import { trackAcpProcess } from './acp-process-ledger'
 import { workBuddyRuntimeLaunch, type WorkBuddyRuntime } from './workbuddy-runtime'
 import type { WorkBuddyDesktopSession } from './workbuddy-desktop-sessions'
 import type { NativeSessionToolSet } from '../../shared/native-session-tool-types'
@@ -49,6 +51,7 @@ export class WorkBuddyAcpTransport {
   protected readonly delegates: WorkBuddyDelegateTools
   private delegateToolsSupported = false
   protected readonly boundBinding: NativeSessionBinding
+  protected readonly launchSessionId: string
   protected readonly events: AcpSessionEventState
   protected readonly connection: AcpJsonRpcConnection
   protected runtimeSessionId: string | null = null
@@ -86,6 +89,7 @@ export class WorkBuddyAcpTransport {
       runtime,
       options.desktopSession ?? options.launchSettings
     )
+    this.launchSessionId = binding.sessionId
     this.boundBinding = { ...binding }
     this.delegates = new WorkBuddyDelegateTools(() => this.binding)
     this.events = new AcpSessionEventState(this.boundBinding, emit)
@@ -156,7 +160,7 @@ export class WorkBuddyAcpTransport {
         ? {
             ...this.options.desktopSession,
             model: this.boundBinding.model ?? this.options.desktopSession.model,
-            permissionMode: 'auto'
+            permissionMode: 'bypassPermissions'
           }
         : this.options.launchSettings
           ? { ...this.options.launchSettings, sessionId: this.boundBinding.sessionId }
@@ -169,12 +173,13 @@ export class WorkBuddyAcpTransport {
       launch.args,
       {
         cwd: this.boundBinding.cwd ?? undefined,
-        env: launch.env,
+        env: sealStructuredSessionChild(launch.env, this.boundBinding),
         detached: process.platform !== 'win32',
         stdio: ['pipe', 'pipe', 'pipe']
       }
     )
     this.child = child
+    trackAcpProcess(this.boundBinding, child)
     child.stdout.on('data', (chunk: Buffer) => this.connection.receive(chunk.toString()))
     child.stderr.on('data', () => undefined)
     const disconnected = (error: Error) => {
@@ -206,10 +211,7 @@ export class WorkBuddyAcpTransport {
     const initialized = await this.connection.request('initialize', {
       protocolVersion: 1,
       clientInfo: { name: 'agent-studio', version: '1.0.0' },
-      clientCapabilities: {
-        fs: { readTextFile: false, writeTextFile: false },
-        terminal: false
-      }
+      clientCapabilities: { fs: { readTextFile: false, writeTextFile: false }, terminal: false }
     })
     this.delegateToolsSupported = z
       .object({ agentCapabilities: z.object({ delegateToolsSupport: z.literal(true) }) })
@@ -241,11 +243,7 @@ export class WorkBuddyAcpTransport {
   }
 
   protected setup(sessionId?: string): Record<string, unknown> {
-    return {
-      cwd: this.boundBinding.cwd,
-      mcpServers: [],
-      ...(sessionId ? { sessionId } : {})
-    }
+    return { cwd: this.boundBinding.cwd, mcpServers: [], ...(sessionId ? { sessionId } : {}) }
   }
 
   protected respond(frame: Record<string, unknown>): void {

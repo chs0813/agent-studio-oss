@@ -80,7 +80,11 @@ export function ticketApprovalSource(input: StudioTicket, current: StudioTicket 
     agentId: current.requester.agentId,
     roomId: current.requester.roomId,
     projectId: current.projectId,
-    legacyApproverId: current.dispatch.leadAgentId,
+    /** A hire filed in the requester's own Room has no reviewer of its own: the user decides. */
+    legacyApproverId:
+      current.dispatch.leadAgentId === current.requester.agentId
+        ? undefined
+        : current.dispatch.leadAgentId,
     /** Set by Studio when the hire was filed (new system, permission, spend or the 总管 itself). */
     operatorOnly:
       !!current.ruleException ||

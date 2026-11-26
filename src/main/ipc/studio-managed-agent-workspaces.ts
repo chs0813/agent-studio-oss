@@ -1,4 +1,7 @@
-import { BrowserWindow } from 'electron'
+import { BrowserWindow, ipcMain } from 'electron'
+import { requireTrustedBrowserRenderer } from './browser-renderer-trust'
+import { bindProjectDirectory } from '../studio-workspaces/studio-project-directory-binding'
+import { managedAgentWorkspaceHost } from '../native-session/managed-agent-workspace-host'
 import type { Store } from '../persistence'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { RoomV2Runtime } from '../room-v2/room-v2-runtime'
@@ -33,11 +36,7 @@ export function registerStudioManagedAgentWorkspaces(
   if (roomV2) {
     roomV2.createAgentWithWorkspace = createWithWorkspace
   }
-  registerManagedAgentHandlers(
-    store,
-    { adapters: nativeSessionAdapters, workspaceSource: store, roomV2 },
-    createWithWorkspace,
-    studioAgentWorkspacePreviewOwner(store, runtime) ?? undefined,
+  const migrateWorkspace =
     withRoomRenewal(
       studioAgentWorkspaceMigrationOwner(
         store,
@@ -82,7 +81,33 @@ export function registerStudioManagedAgentWorkspaces(
       ),
       roomV2
     ) ?? undefined
+  if (roomV2) {
+    roomV2.migrateAgentWorkspace = migrateWorkspace
+  }
+  registerManagedAgentHandlers(
+    store,
+    { adapters: nativeSessionAdapters, workspaceSource: store, roomV2 },
+    createWithWorkspace,
+    studioAgentWorkspacePreviewOwner(store, runtime) ?? undefined,
+    migrateWorkspace
   )
+  // Seating people in a project department moves their default directory to the project's.
+  ipcMain.handle('managedAgents:bindProjectDirectory', (event, value: unknown) => {
+    requireTrustedBrowserRenderer(event)
+    if (!migrateWorkspace) {
+      throw new Error('studio_workspace_migration_unavailable')
+    }
+    return bindProjectDirectory(
+      {
+        directory: () => store.getManagedAgentDirectory(),
+        agents: () => store.getManagedAgentInstances(),
+        repos: () => store.getRepos(),
+        hostOf: (workspaceId) => managedAgentWorkspaceHost(workspaceId, store),
+        migrate: migrateWorkspace
+      },
+      value
+    )
+  })
 }
 
 /** After the default workspace moves, the agent's Room conversations reopen in the new one. */

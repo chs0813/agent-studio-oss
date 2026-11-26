@@ -151,6 +151,8 @@ export function usePersistedUIWriter(): void {
       rightSidebarWidth: s.rightSidebarWidth,
       markdownTocPanelWidth: s.markdownTocPanelWidth,
       combinedDiffFileTreeWidth: s.combinedDiffFileTreeWidth,
+      agentChatPanelWidth: s.agentChatPanelWidth,
+      agentChatOverviewOpen: s.agentChatOverviewOpen,
       groupBy: s.groupBy,
       sortBy: s.sortBy,
       projectOrderBy: s.projectOrderBy,

@@ -1,4 +1,5 @@
-import { useMemo, type RefObject } from 'react'
+import { useCallback, useMemo, type RefObject } from 'react'
+import { useBrowserAgentCursor } from '../agent-cursor/use-browser-agent-cursor'
 
 /**
  * How a browser pane hands focus to whatever renders the page. Panes differ in what that
@@ -15,8 +16,11 @@ export type BrowserPageGuestFocus = {
 
 /** Guest focus for the panes whose page is a real <webview>: local and client-hosted. */
 export function useWebviewGuestFocus(
-  webviewRef: RefObject<Electron.WebviewTag | null>
+  webviewRef: RefObject<Electron.WebviewTag | null>,
+  browserPageId = ''
 ): BrowserPageGuestFocus {
+  const getHost = useCallback(() => webviewRef.current?.parentElement ?? null, [webviewRef])
+  useBrowserAgentCursor(browserPageId, webviewRef, getHost)
   return useMemo(
     () => ({
       blur: () => webviewRef.current?.blur(),

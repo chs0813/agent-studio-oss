@@ -33,6 +33,7 @@ import {
   readStudioSubscriptionEvents
 } from './studio-subscriptions'
 import { registerStudioKnowledgeHandlers } from './studio-knowledge'
+import { noteNativeQuotaRefusal } from '../native-session/native-quota-refusals'
 const events = { list: vi.fn() }
 const deps = {
   sources: {
@@ -146,33 +147,20 @@ it('keeps canonical read and rotationRecords on the same current original events
   }
 })
 
-it('passes room-only quota refusals to rotation alongside private holds without another resume path', () => {
+it('passes recent provider quota refusals to rotation', () => {
   vi.useFakeTimers()
   try {
     const identity = { provider: 'claude', credentialRef: 'a'.repeat(64) }
-    mocks.readOwner.mockReturnValue({
-      currentRoomV2: () => ({
-        getStatus: () => ({ ready: true }),
-        repository: { listQuotaHeldDeliveries: () => [{ quotaIdentity: identity }] }
-      })
-    })
+    noteNativeQuotaRefusal(identity)
     const stop = registerStudioSubscriptionHandlers({
       ...deps,
       rotation: {
         selectClaudeAccount: async () => {},
-        refreshInactiveClaudeUsage: async () => {},
-        queue: {
-          listQuotaRecoveryCandidates: () => [],
-          listActivity: () => [],
-          enqueue: vi.fn(),
-          listScopeBindings: () => [],
-          recoverQuota: vi.fn()
-        }
+        refreshInactiveClaudeUsage: async () => {}
       }
     })
     const options = mocks.rotation.mock.calls.at(-1)?.[0]
-    expect(options.heldIdentities()).toEqual([identity])
-    expect(options).not.toHaveProperty('resumeHeld')
+    expect(options.refusedIdentities()).toContainEqual({ identity, kind: 'quota' })
     stop()
   } finally {
     vi.useRealTimers()

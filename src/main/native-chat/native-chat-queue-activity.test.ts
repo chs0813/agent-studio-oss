@@ -3,10 +3,12 @@ import type { NativeChatQueueItem } from '../../shared/native-chat-message-queue
 import { nativeChatQueueScopeKey } from '../../shared/native-chat-message-queue'
 import { nativeChatQueueSnapshot } from './native-chat-folder-lock'
 import { NativeChatMessageQueueStore } from './native-chat-message-queue-store'
+import { recordFolderWrite } from './native-chat-folder-writes.test-support'
 import {
   projectNativeChatQueueSnapshot,
   readNativeChatQueueActivity
 } from './native-chat-queue-activity'
+import { claimNativeChatSessionsForAgents } from './native-chat-session-agent-claim'
 
 let store: NativeChatMessageQueueStore
 beforeEach(() => {
@@ -65,9 +67,10 @@ it('keeps a running attempt ahead of queued messages and never exposes message t
 })
 
 it('reports folder wait using the existing queue lock owner', () => {
-  add('holder', 'working', {
+  const holder = add('holder', 'working', {
     binding: { agent: 'codex', managedAgentId: 'holder', sessionId: 'holder', cwd: '/shared' }
   })
+  recordFolderWrite(holder.binding)
   add('waiter', 'queued', {
     binding: { agent: 'codex', managedAgentId: 'waiter', sessionId: 'waiter', cwd: '/shared' }
   })
@@ -130,25 +133,42 @@ it('keeps an unknown queued attempt explicitly unverifiable', () => {
   expect(readNativeChatQueueActivity(store)[0].state).toBe('unverifiable')
 })
 
-it('projects quota only for its refused scope, without overriding active work', () => {
-  const quotaIdentity = { provider: 'codex', credentialRef: 'a'.repeat(64) }
+it('treats a quota stop as a finished turn that waits on nothing', () => {
   const first = add('quota', 'failed', {
     errorCode: 'quota_exhausted',
-    failureKind: 'not_sent',
-    quotaIdentity
+    failureKind: 'not_sent'
   })
-  const key = nativeChatQueueScopeKey(first)
   store.putScopeState(first, 'idle', at)
-  store.putQuotaHold(key, { identity: quotaIdentity, observedAt: at })
   expect(readNativeChatQueueActivity(store)[0]).toMatchObject({
-    state: 'attention',
+    state: 'done',
     reasonCode: 'quota_exhausted'
   })
   add('other', 'working')
   expect(readNativeChatQueueActivity(store).find((item) => item.agentId === 'other')).toMatchObject(
     { state: 'working' }
   )
-  expect(
-    readNativeChatQueueActivity(store).find((item) => item.agentId === 'other')?.reasonCode
-  ).toBeUndefined()
+})
+
+it('shows a conversation turned into an Agent as that Agent working, through both reads', () => {
+  add('plain', 'submitted', { binding: { agent: 'claude', sessionId: 'session-1' } })
+  const claim = claimNativeChatSessionsForAgents([
+    { id: 'agent-1', system: 'claude', providerSession: { key: 'session_id', id: 'session-1' } },
+    { id: 'agent-2', system: 'codex', providerSession: { key: 'session_id', id: 'session-1' } }
+  ])
+  expect(readNativeChatQueueActivity(store)).toEqual([])
+  const [row] = readNativeChatQueueActivity(store, false, claim)
+  expect(row).toMatchObject({ agentId: 'agent-1', state: 'working' })
+  const scope = {
+    hostKey: 'local' as const,
+    binding: { agent: 'claude' as const, sessionId: 'session-1' }
+  }
+  expect(projectNativeChatQueueSnapshot(nativeChatQueueSnapshot(store, scope), claim)).toEqual(row)
+})
+
+it('claims nothing when two Agents record the same conversation', () => {
+  const claim = claimNativeChatSessionsForAgents([
+    { id: 'a', system: 'claude', providerSession: { key: 'session_id', id: 's' } },
+    { id: 'b', system: 'claude', providerSession: { key: 'session_id', id: 's' } }
+  ])
+  expect(claim({ agent: 'claude', sessionId: 's' })).toBeUndefined()
 })

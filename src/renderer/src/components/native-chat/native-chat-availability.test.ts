@@ -101,20 +101,21 @@ describe('canToggleNativeChat', () => {
     ).toBe(false)
   })
 
-  // Why: omp discloses no hook transcript path either, so its session file is
-  // only reachable when this process can read the agent's disk.
-  it('rejects Model-A SSH omp but accepts it local and runtime-owned', () => {
-    const forConnection = (connectionId: string | null): boolean =>
-      canToggleNativeChat({
-        experimentalNativeChatEnabled: true,
-        contentType: 'terminal',
-        launchAgent: 'omp',
-        nativeChatTranscriptIsLocalReadable: isNativeChatTranscriptLocalReadable(connectionId)
-      })
-    expect(forConnection('ssh-target-1')).toBe(false)
-    expect(forConnection(null)).toBe(true)
-    expect(forConnection('runtime-ssh-env-1')).toBe(true)
-  })
+  it.each(['omp', 'opencode'] as const)(
+    'rejects Model-A SSH %s but accepts it local and runtime-owned',
+    (launchAgent) => {
+      const forConnection = (connectionId: string | null): boolean =>
+        canToggleNativeChat({
+          experimentalNativeChatEnabled: true,
+          contentType: 'terminal',
+          launchAgent,
+          nativeChatTranscriptIsLocalReadable: isNativeChatTranscriptLocalReadable(connectionId)
+        })
+      expect(forConnection('ssh-target-1')).toBe(false)
+      expect(forConnection(null)).toBe(true)
+      expect(forConnection('runtime-ssh-env-1')).toBe(true)
+    }
+  )
 
   it('lets an existing Model-A SSH Grok chat toggle back to terminal', () => {
     expect(
@@ -128,19 +129,16 @@ describe('canToggleNativeChat', () => {
     ).toBe(true)
   })
 
-  it.each(['gemini', 'opencode'] as const)(
-    'rejects unsupported agent %s detected live',
-    (agent) => {
-      expect(
-        canToggleNativeChat({
-          experimentalNativeChatEnabled: true,
-          contentType: 'terminal',
-          launchAgent: null,
-          detectedAgent: agent
-        })
-      ).toBe(false)
-    }
-  )
+  it('rejects unsupported Gemini detected live', () => {
+    expect(
+      canToggleNativeChat({
+        experimentalNativeChatEnabled: true,
+        contentType: 'terminal',
+        launchAgent: null,
+        detectedAgent: 'gemini'
+      })
+    ).toBe(false)
+  })
 
   it('accepts Grok when resolved from the title', () => {
     expect(

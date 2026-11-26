@@ -15,25 +15,12 @@ import type {
   NativeChatQueuedEntry
 } from './native-chat-message-delivery'
 import type { NativeChatDeliveryActionHandler } from './use-native-chat-message-delivery'
-
-const REASON_COPY: Partial<Record<string, [string, string]>> = {
-  blocked_by_failure: [
-    'agentStudio.nativeQueue.delivery.reason.blockedByFailure',
-    'waits for the failed message above'
-  ],
-  folder_busy: [
-    'agentStudio.nativeQueue.delivery.reason.folderBusy',
-    'waits for another Agent writing in the same folder'
-  ],
-  external_unknown: [
-    'agentStudio.nativeQueue.delivery.reason.externalUnknown',
-    'the last reply before the restart could not be confirmed'
-  ]
-}
+import { NATIVE_CHAT_DELIVERY_REASON_COPY } from './native-chat-delivery-reason-copy'
 
 /**
  * Messages sent while the agent was busy wait here, above the composer, until their turn.
- * "Steer" sends one now: it goes first and the reply in progress stops.
+ * A supplement from the same sender goes into the reply in progress on its own (see the
+ * main-process auto steer); "Stop & send" sends one now: it goes first and the reply stops.
  */
 export function NativeChatQueuedMessages({
   entries,
@@ -64,7 +51,7 @@ export function NativeChatQueuedMessages({
     >
       {entries.map((entry) => {
         const { actions, reason } = entry.delivery
-        const reasonCopy = reason ? REASON_COPY[reason] : undefined
+        const reasonCopy = reason ? NATIVE_CHAT_DELIVERY_REASON_COPY[reason] : undefined
         const busy = busyId === entry.id
         const menuActions = actions.filter((action) => action === 'edit' || action === 'continue')
         const label =
@@ -107,13 +94,13 @@ export function NativeChatQueuedMessages({
                 data-native-chat-queued-action="steer"
                 title={translate(
                   'agentStudio.nativeQueue.steerHint',
-                  'Send now: stops the current reply and sends this message next'
+                  'Stops the current reply and sends this message now; the Agent is told to check what it was doing'
                 )}
                 className="h-7 shrink-0 gap-1 px-2 text-muted-foreground hover:text-foreground"
                 onClick={() => run(entry.id, 'steer')}
               >
                 <CornerUpRight className="size-3.5" />
-                {translate('agentStudio.nativeQueue.steer', 'Steer')}
+                {translate('agentStudio.nativeQueue.steer', 'Stop & send')}
               </Button>
             ) : null}
             {actions.includes('delete') ? (

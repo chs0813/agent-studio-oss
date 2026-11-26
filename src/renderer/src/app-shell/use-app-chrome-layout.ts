@@ -5,6 +5,8 @@ import { canShowRightSidebarForView } from '@/lib/right-sidebar-visibility'
 import { resolveLeftSidebarStyleVariables } from '@/lib/left-sidebar-appearance'
 import { resolveLeftTitlebarChromeLayout } from '@/lib/titlebar-left-chrome'
 import { shouldShowWorktreeCreationSurface } from '@/lib/worktree-creation-surface'
+import { useNavigationRailWidth } from '@/components/sidebar/navigation-rail-width'
+import { resolveCollectionHeaderLeftInsetStyle } from '@/components/sidebar/workspace-chrome-metrics'
 import { resolveLeftRegionVisibility } from './left-region-visibility'
 import { useAppStore } from '../store'
 import { selectActiveTerminalChromeState } from '../store/active-terminal-chrome-selector'
@@ -51,6 +53,7 @@ export function useAppChromeLayout() {
   )
 
   const systemPrefersDark = useSystemPrefersDark()
+  const navigationRailWidth = useNavigationRailWidth()
   const leftSidebarStyle = useMemo(
     () => resolveLeftSidebarStyleVariables(settings, systemPrefersDark),
     [settings, systemPrefersDark]
@@ -133,6 +136,14 @@ export function useAppChromeLayout() {
     activeTabCanExpand,
     effectiveActiveTabId,
     collapsedSidebarHeaderWidth,
+    collectionHeaderInsetStyle: resolveCollectionHeaderLeftInsetStyle({
+      leftTitlebarMounted: leftTitlebarChromeLayout.shouldMount,
+      sidebarOpen,
+      showNavigationRail,
+      showWorktreeCollection: collection === 'worktree',
+      collapsedSidebarHeaderWidth,
+      navigationRailWidth
+    }),
     creationLayoutActive,
     isFullScreen,
     leftSidebarStyle,

@@ -1,8 +1,10 @@
+import { browserAgentPresenceApi } from './browser-bridge-agent-presence'
 import { browserGuestRegistrationAndDownloadsApi } from './browser-bridge-guest-registration-and-downloads'
 import { browserPageInteractionAndSessionsApi } from './browser-bridge-page-interaction-and-sessions'
 import type { PreloadApi } from '../api-types'
 
 export const browserApi = {
   ...browserGuestRegistrationAndDownloadsApi,
-  ...browserPageInteractionAndSessionsApi
+  ...browserPageInteractionAndSessionsApi,
+  ...browserAgentPresenceApi
 } satisfies PreloadApi['browser']

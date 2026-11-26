@@ -16,6 +16,7 @@ export function mockBrowserManager(
   worktrees = new Map<string, string>(),
   overrides: Partial<BrowserManager> = {}
 ): BrowserManager {
+  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: a partial manager stub; tests set only what the bridge reads.
   return {
     getWebContentsIdByTabId: () => tabs,
     getTabIdForWebContentsId: (webContentsId: number) => {
@@ -33,6 +34,8 @@ export function mockBrowserManager(
     unregisterGuest: vi.fn(),
     ensureWebviewVisible: vi.fn(async () => () => {}),
     acquireAutomationVisibility: vi.fn(async () => () => {}),
+    holdGuestActive: vi.fn(() => () => {}),
+    observePageEvents: vi.fn(() => () => {}),
     ...overrides
   } as unknown as BrowserManager
 }
@@ -59,6 +62,10 @@ export type MockWebContents = {
   isDestroyed: () => boolean
   invalidate: Mock<() => void>
   focus: Mock<() => void>
+  // Why: defaults to an offscreen page; 'webview' opts a test into guest-direct key input.
+  getType: Mock<() => string>
+  sendInputEvent: Mock<(event: Electron.KeyboardInputEvent) => void>
+  setIgnoreMenuShortcuts: Mock<(ignore: boolean) => void>
   debugger: MockWebContentsDebugger
 }
 
@@ -81,6 +88,9 @@ export function mockWebContents(
     isDestroyed: () => false,
     invalidate: vi.fn(),
     focus: vi.fn(),
+    getType: vi.fn(() => 'window'),
+    sendInputEvent: vi.fn(),
+    setIgnoreMenuShortcuts: vi.fn(),
     debugger: {
       isAttached: vi.fn(() => true),
       attach: vi.fn(),

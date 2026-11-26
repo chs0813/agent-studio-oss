@@ -29,6 +29,7 @@ import {
 import { isCodexAppServerHandshakeExitUnprovenError } from '../codex/codex-app-server-handshake-exit-proof'
 import { isAppServerRecord } from '../codex/codex-app-server-jsonl'
 import { codexRequestError, isCodexActiveWriterError } from './codex-app-server-errors'
+import { codexAppServerProcessEnv } from './codex-thread-browser-env'
 import { codexCompactArgs } from './codex-compact-settings'
 
 export class CodexAppServerConnection {
@@ -167,7 +168,7 @@ export class CodexAppServerConnection {
     let connection: SharedCodexAppServerConnection | null = null
     try {
       connection = await openCodexAppServerConnection(
-        { command, args, cwd: homedir(), env: { CODEX_HOME: this.nativeHome } },
+        { command, args, cwd: homedir(), ...codexAppServerProcessEnv(this.nativeHome) },
         {
           onNotification: (method, params) => {
             if (

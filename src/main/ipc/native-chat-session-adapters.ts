@@ -19,8 +19,11 @@ import { workBuddyAccount } from './workbuddy-account'
 import { NativeSessionAdapterRegistry } from '../native-session/native-session-adapter-registry'
 import { HermesProfileRouterAdapter } from '../native-session/hermes-profile-router'
 import { StandardAcpAdapter } from '../native-session/standard-acp-adapter'
+import { AcpSessionSelectionMemory } from '../native-session/acp-session-selection-memory'
+import { configureAcpProcessLedger } from '../native-session/acp-process-ledger'
+import { opencodeAcpProfile } from '../native-session/opencode-acp-profile'
 import { antigravityAcpProfile } from '../native-session/antigravity-acp-profile'
-import { antigravityAcp } from './antigravity-acp'
+import { onAntigravityAccountSwitched } from './antigravity-acp'
 import { NativeCliSessionAdapter } from '../native-session/native-cli-session'
 import { ManagedAgentModelSettings } from '../native-session/claude-agent-session-settings'
 import { ClaudePermissionModeStore } from '../native-session/claude-permission-mode-store'
@@ -95,6 +98,13 @@ function resolveLinkedRoleContext(binding: NativeSessionBinding) {
 const nativeMcpSources = new NativeMcpSources()
 const resolveStudioSessionMcp = (binding: NativeSessionBinding) =>
   resolveStudioMcpDistribution(openClawCreatedSessionStore, nativeMcpSources, binding)
+
+/** ACP choices (model, effort, permission mode) that must outlive the agent's process. */
+const acpSessionSelections = new AcpSessionSelectionMemory(() =>
+  join(app.getPath('userData'), 'acp-session-selections.json')
+)
+
+configureAcpProcessLedger(() => join(app.getPath('userData'), 'acp-session-processes.json'))
 
 /** Role context for adapters that record a template only once the native turn completed. */
 const nativeCompletedRoleContext = {
@@ -185,6 +195,7 @@ export const nativeSessionAdapters = new NativeSessionAdapterRegistry(
       'grok',
       new GrokAcpSessionAdapter({
         resolveMcpServers: resolveStudioSessionMcp,
+        selections: acpSessionSelections,
         resolveTools: resolveStudioSessionTools,
         ...nativeCompletedRoleContext
       })
@@ -193,14 +204,21 @@ export const nativeSessionAdapters = new NativeSessionAdapterRegistry(
       'hermes',
       new HermesProfileRouterAdapter({
         resolveMcpServers: resolveStudioSessionMcp,
-        // Hermes runs as a CLI agent (`hermes acp`); the desktop backend stays selectable
-        // until that path is retired.
-        transport: process.env.ORCA_HERMES_TRANSPORT === 'gateway' ? 'gateway' : 'acp',
+        selections: acpSessionSelections,
         resolveTools: resolveStudioSessionTools,
         ...nativeCompletedRoleContext
       })
     ],
     ['antigravity', antigravityAdapter()],
+    [
+      'opencode',
+      new StandardAcpAdapter(opencodeAcpProfile(), {
+        resolveMcpServers: resolveStudioSessionMcp,
+        resolveTools: resolveStudioSessionTools,
+        selections: acpSessionSelections,
+        ...nativeCompletedRoleContext
+      })
+    ],
     [
       'openclaw',
       new OpenClawAcpSessionAdapter({
@@ -222,10 +240,11 @@ function antigravityAdapter(): StandardAcpAdapter {
     {
       resolveMcpServers: resolveStudioSessionMcp,
       resolveTools: resolveStudioSessionTools,
+      selections: acpSessionSelections,
       ...nativeCompletedRoleContext
     }
   )
-  antigravityAcp().onAccountSwitched(() => {
+  onAntigravityAccountSwitched(() => {
     void adapter.recycle().catch((error: unknown) => {
       console.error('[Antigravity] restart after account switch failed', error)
     })

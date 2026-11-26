@@ -1,17 +1,17 @@
 import { expect, it } from 'vitest'
 import { fixture, NOW } from './room-v2-native-delivery.fixture'
 import { deliveryRecord, wakeRequest } from './room-v2-native-delivery-records'
-import { matchesRoomDeliveryAttempt, quotaRetryRequest } from './room-v2-delivery-attempt'
+import { matchesRoomDeliveryAttempt, heldRetryRequest } from './room-v2-delivery-attempt'
 
 it('keeps the message identity and creates one linked attempt with a fresh deadline', () => {
   const f = fixture()
   const original = wakeRequest(f.event)
   const held = {
-    ...deliveryRecord(f.event, original, 'held', NOW, 'quota_exhausted'),
+    ...deliveryRecord(f.event, original, 'held', NOW, 'room_target_busy'),
     executionState: 'not_started' as const
   }
   const now = '2026-10-30T16:31:00.000Z'
-  const retry = quotaRetryRequest(f.event, [held], held.attemptId, now)
+  const retry = heldRetryRequest(f.event, [held], held.attemptId, now)
   expect(retry.wakeId).not.toBe(original.wakeId)
   expect(retry.correlation.causationId).toBe(f.event.id)
   expect(retry.createdAt).toBe(now)
@@ -22,7 +22,7 @@ it('keeps the message identity and creates one linked attempt with a fresh deadl
     attemptCreatedAt: now
   }
   expect(
-    quotaRetryRequest(f.event, [held, pending], held.attemptId, '2026-11-01T00:00:00.000Z')
+    heldRetryRequest(f.event, [held, pending], held.attemptId, '2026-11-01T00:00:00.000Z')
   ).toEqual(retry)
   expect(matchesRoomDeliveryAttempt(f.event, retry, [held, pending])).toBe(true)
   expect(
@@ -46,8 +46,8 @@ it.each([undefined, 'started'] as const)(
       ...deliveryRecord(f.event, wakeRequest(f.event), 'held', NOW, 'quota_exhausted'),
       executionState
     }
-    expect(() => quotaRetryRequest(f.event, [held], held.attemptId, NOW)).toThrow(
-      'room_quota_retry_execution_unconfirmed'
+    expect(() => heldRetryRequest(f.event, [held], held.attemptId, NOW)).toThrow(
+      'room_held_retry_execution_unconfirmed'
     )
   }
 )

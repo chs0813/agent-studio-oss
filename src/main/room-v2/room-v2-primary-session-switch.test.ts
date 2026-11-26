@@ -79,7 +79,7 @@ it.each(['claude', 'grok'] as const)(
       joinedAt: now
     })
     const adapter: NativeSessionAdapter = {
-      capabilities: NATIVE_SESSION_CAPABILITY_PROFILES.hermesGateway,
+      capabilities: NATIVE_SESSION_CAPABILITY_PROFILES.grokAcp,
       createSession: vi.fn(async () => {
         writeSession('room-child')
         return { runtimeSessionId: 'room-child', providerSessionId: 'room-child' }

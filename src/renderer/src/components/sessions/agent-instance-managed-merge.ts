@@ -9,34 +9,44 @@ import { newestActivityFirst } from './agent-instance-order'
  * identity was bound) are listed by the provider under the folder, so the directory showed one
  * Agent as two rows. Only an unambiguous match folds: the same system and folder, no identity on
  * the row, and no second managed Agent claiming that folder. The sessions stay as they are.
+ *
+ * An Agent's folders are its workspace and the folders Studio made for it (`ownedFolders`, from
+ * the folder workspaces whose `studioOwner` is the Agent). Its workspace can move, by a rename or
+ * a new project, while its earlier conversations stay listed under the folder it was made in.
  */
 function sameFolderRowIndexes(
   rows: readonly AgentInstanceEntry[],
   instance: ManagedAgentInstance,
-  managed: readonly ManagedAgentInstance[]
+  managed: readonly ManagedAgentInstance[],
+  ownedFolders: ReadonlyMap<string, readonly string[]>
 ): number[] {
-  const folder = instance.workspacePath
-  if (
-    !folder ||
-    managed.some(
-      (other) =>
-        other.id !== instance.id &&
-        other.system === instance.system &&
-        other.workspacePath === folder
-    )
-  ) {
+  const foldersOf = (agent: ManagedAgentInstance) =>
+    [agent.workspacePath, ...(ownedFolders.get(agent.id) ?? [])]
+      .filter((folder): folder is string => Boolean(folder))
+      .map(normalizeFolder)
+  const claimedElsewhere = new Set(
+    managed
+      .filter((other) => other.id !== instance.id && other.system === instance.system)
+      .flatMap(foldersOf)
+  )
+  const folders = new Set(foldersOf(instance).filter((folder) => !claimedElsewhere.has(folder)))
+  if (folders.size === 0) {
     return []
   }
   return rows.flatMap((entry, index) =>
     !entry.managed &&
     entry.system === instance.system &&
-    entry.cwd === folder &&
+    Boolean(entry.cwd && folders.has(normalizeFolder(entry.cwd))) &&
     !entry.focusEntry?.managedAgentId &&
     !entry.historyEntry?.managedAgentId &&
     entry.sessions.every((session) => !session.managedAgentId)
       ? [index]
       : []
   )
+}
+
+function normalizeFolder(folder: string): string {
+  return folder.length > 1 ? folder.replace(/\/+$/, '') : folder
 }
 
 /**
@@ -73,7 +83,8 @@ function joinFolderRows(
 
 export function mergeManagedAgentInstances(
   projected: AgentInstanceEntry[],
-  managed: readonly ManagedAgentInstance[]
+  managed: readonly ManagedAgentInstance[],
+  ownedFolders: ReadonlyMap<string, readonly string[]> = new Map()
 ): AgentInstanceEntry[] {
   const result = [...projected]
   for (const instance of managed) {
@@ -123,7 +134,7 @@ export function mergeManagedAgentInstances(
               entry.focusEntry?.paneKey?.startsWith(`${instance.tabId}:`))
           ))
     )
-    const folderIndexes = sameFolderRowIndexes(result, instance, managed)
+    const folderIndexes = sameFolderRowIndexes(result, instance, managed, ownedFolders)
     const matchIndex = exactIndex !== -1 ? exactIndex : (folderIndexes[0] ?? -1)
     if (matchIndex !== -1) {
       const extraIndexes = folderIndexes.filter((index) => index !== matchIndex)

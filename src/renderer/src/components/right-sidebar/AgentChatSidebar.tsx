@@ -1,5 +1,6 @@
 import { NativeChatQueueOwner } from '../native-chat/NativeChatQueueOwner'
-import { useMemo, useState } from 'react'
+import { useMemo } from 'react'
+import { ExternalLink, Globe, Maximize2, Minimize2, X } from 'lucide-react'
 import { useAppStore } from '@/store'
 import { Button } from '@/components/ui/button'
 import { agentChatSidebarCopy as copy } from '@/i18n/agent-chat-sidebar-copy'
@@ -8,14 +9,20 @@ import { resolveTerminalTabTitle } from '../../../../shared/tab-title-resolution
 import { useManagedAgentDirectoryGovernance } from '../sessions/use-managed-agent-directory-governance'
 import { selectAgentChatContextTab } from './agent-chat-context-tab'
 import { DETAILS_CONTENT_GUARD } from './details-content-guard'
-import { agentChatPositions } from './agent-chat-position'
+import { AgentChatPlacement } from './AgentChatPlacement'
 import { useSessionArtifacts } from './use-session-artifacts'
 import { useNativeChatMessageQueue } from '../native-chat/use-native-chat-message-queue'
 import { StudioTicketList } from '../tickets/StudioTicketList'
 import { readManagedAgentInstances } from '../sessions/managed-agent-registry'
-import { AgentChatBrowser, AgentChatChanges, AgentChatProgress } from './AgentChatWorkSections'
-
-type SidebarTab = 'work' | 'tickets' | 'details' | 'files'
+import { AgentChatChanges, AgentChatProgress } from './AgentChatWorkSections'
+import {
+  AgentChatBrowser,
+  moveBrowserToWorkspace,
+  useAgentChatBrowsers,
+  useAgentChatPanelBrowser
+} from './AgentChatBrowser'
+import type { AgentChatPanelView } from '@/store/slices/editor/actions/right-sidebar-state'
+import { isActiveNativeChatQueueStatus } from '../../../../shared/native-chat-message-queue'
 
 function canOpenArtifact(uri: string): boolean {
   try {
@@ -87,9 +94,7 @@ function FolderLock({ tab }: { tab: TerminalTab }): React.JSX.Element {
   const holderName = holder?.managedAgentId
     ? readManagedAgentInstances().find((agent) => agent.id === holder.managedAgentId)?.displayName
     : undefined
-  const writing = snapshot?.items.some((item) =>
-    ['dispatching', 'submitted', 'working'].includes(item.status)
-  )
+  const writing = snapshot?.items.some((item) => isActiveNativeChatQueueStatus(item.status))
   const message = !tab.startupCwd
     ? copy('noFolder')
     : snapshot?.blockedReason === 'folder_busy'
@@ -119,46 +124,21 @@ function FolderLock({ tab }: { tab: TerminalTab }): React.JSX.Element {
 }
 
 function WorkTab({ tab }: { tab: TerminalTab }): React.JSX.Element {
-  const governance = useManagedAgentDirectoryGovernance()
-  const positions = agentChatPositions(governance.snapshot, tab.managedAgentId)
   return (
     <div className="space-y-4">
-      <section className="space-y-2" data-agent-chat-work>
-        <h3 className="text-xs font-medium text-muted-foreground">{copy('position')}</h3>
-        {positions.length === 0 ? (
-          <p className="text-muted-foreground">{copy('noPosition')}</p>
-        ) : (
-          positions.map((position) => (
-            <div
-              key={position.roleId}
-              className="space-y-1 rounded-md border border-border px-3 py-2"
-              data-agent-chat-position={position.roleId}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="min-w-0 font-medium">
-                  {position.unit ? `${position.unit} · ` : ''}
-                  {position.name}
-                </span>
-                {position.lead ? (
-                  <span className="shrink-0 rounded-full bg-foreground px-2 py-0.5 text-[11px] text-background">
-                    {copy('lead')}
-                  </span>
-                ) : null}
-              </div>
-              {position.reportsTo ? (
-                <p className="text-xs text-muted-foreground">
-                  {copy('reportsTo')} {position.reportsTo}
-                </p>
-              ) : null}
-            </div>
-          ))
-        )}
-      </section>
       <AgentChatProgress tabId={tab.id} />
-      <AgentChatChanges tab={tab} />
-      <BackgroundWork tabId={tab.id} />
-      <AgentChatBrowser tab={tab} />
       <FolderLock tab={tab} />
+    </div>
+  )
+}
+
+/** Where the Agent sits in the organization and who it is. */
+function SetupTab({ tab }: { tab: TerminalTab }): React.JSX.Element {
+  const governance = useManagedAgentDirectoryGovernance()
+  return (
+    <div className="space-y-4">
+      <AgentChatPlacement tab={tab} snapshot={governance.snapshot} />
+      <DetailsTab tab={tab} />
     </div>
   )
 }
@@ -204,6 +184,18 @@ function DetailsTab({ tab }: { tab: TerminalTab }): React.JSX.Element {
 }
 
 function FilesTab({ tab }: { tab: TerminalTab }): React.JSX.Element {
+  return (
+    <div className="space-y-4">
+      <AgentChatChanges tab={tab} />
+      <section className="space-y-2">
+        <h3 className="text-xs font-medium text-muted-foreground">{copy('artifacts')}</h3>
+        <SessionArtifacts tab={tab} />
+      </section>
+    </div>
+  )
+}
+
+function SessionArtifacts({ tab }: { tab: TerminalTab }): React.JSX.Element {
   const { request, state, refresh } = useSessionArtifacts(tab)
   const result = state.phase === 'resolved' ? state.result : null
   const references =
@@ -250,49 +242,119 @@ function FilesTab({ tab }: { tab: TerminalTab }): React.JSX.Element {
   )
 }
 
-/** The private chat's sidebar: what the Agent is in the organization, who it is, what it made. */
+const VIEW_TITLE_KEY = {
+  browser: 'browser',
+  work: 'work',
+  files: 'files',
+  subagents: 'subagents',
+  tickets: 'tickets',
+  setup: 'setup'
+} as const satisfies Record<AgentChatPanelView, string>
+
+function PanelAction({
+  label,
+  onClick,
+  children,
+  ...data
+}: {
+  label: string
+  onClick: () => void
+  children: React.ReactNode
+} & Record<`data-${string}`, string>): React.JSX.Element {
+  return (
+    <Button
+      size="icon-xs"
+      variant="ghost"
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+      {...data}
+    >
+      {children}
+    </Button>
+  )
+}
+
+/**
+ * The private chat's side panel. Like AGY and Codex it is a wide pane beside the conversation:
+ * the chat's live browser pages, or the one overview detail the reader opened from the header.
+ */
 export function AgentChatSidebar(): React.JSX.Element {
   const tab = useAppStore(selectAgentChatContextTab)
-  const [active, setActive] = useState<SidebarTab>('work')
+  const requestedView = useAppStore((state) => state.agentChatPanelView)
+  const expanded = useAppStore((state) => state.agentChatPanelExpanded)
+  const setExpanded = useAppStore((state) => state.setAgentChatPanelExpanded)
+  const setRightSidebarOpen = useAppStore((state) => state.setRightSidebarOpen)
+  const showAgentChatPanel = useAppStore((state) => state.showAgentChatPanel)
+  const browsers = useAgentChatBrowsers(tab)
+  const selected = useAgentChatPanelBrowser(browsers)
   if (!tab) {
     return <p className="p-4 text-sm text-muted-foreground">{copy('selectConversation')}</p>
   }
-  const tabs: SidebarTab[] = tab.managedAgentId
-    ? ['work', 'tickets', 'details', 'files']
-    : ['work', 'details', 'files']
+  // A chat without pages opens on its progress; a chat without an identity has no tickets.
+  const view: AgentChatPanelView =
+    (requestedView === 'browser' && browsers.length === 0) ||
+    (requestedView === 'tickets' && !tab.managedAgentId)
+      ? 'work'
+      : requestedView
   return (
-    <div
-      className={`flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 text-sm scrollbar-sleek ${DETAILS_CONTENT_GUARD}`}
-      data-agent-chat-sidebar={tab.id}
-    >
-      <div role="tablist" className="flex rounded-md bg-muted p-0.5">
-        {tabs.map((value) => (
-          <button
-            key={value}
-            type="button"
-            role="tab"
-            aria-selected={active === value}
-            className={`flex-1 rounded px-2 py-1 text-xs ${
-              active === value ? 'bg-background shadow-sm' : 'text-muted-foreground'
-            }`}
-            onClick={() => setActive(value)}
+    <div className="flex min-h-0 flex-1 flex-col" data-agent-chat-sidebar={tab.id}>
+      <div
+        className="flex h-[36px] shrink-0 items-center gap-1 border-b border-border px-3 right-sidebar-header-side-inset right-sidebar-header-drag"
+        data-agent-chat-panel-header={view}
+      >
+        <span className="min-w-0 flex-1 truncate text-xs font-semibold">
+          {copy(VIEW_TITLE_KEY[view])}
+        </span>
+        {view !== 'browser' && browsers.length > 0 ? (
+          <PanelAction label={copy('browser')} onClick={() => showAgentChatPanel('browser')}>
+            <Globe />
+          </PanelAction>
+        ) : null}
+        {view === 'browser' && selected ? (
+          <PanelAction
+            label={copy('moveToWorkspace')}
+            onClick={() => moveBrowserToWorkspace(selected)}
+            data-agent-chat-move-to-workspace={selected.id}
           >
-            {copy(value)}
-          </button>
-        ))}
+            <ExternalLink />
+          </PanelAction>
+        ) : null}
+        {view === 'browser' ? (
+          <PanelAction
+            label={copy(expanded ? 'restorePanel' : 'expandPanel')}
+            onClick={() => setExpanded(!expanded)}
+            data-agent-chat-panel-expand={expanded ? 'on' : 'off'}
+          >
+            {expanded ? <Minimize2 /> : <Maximize2 />}
+          </PanelAction>
+        ) : null}
+        <PanelAction label={copy('closePanel')} onClick={() => setRightSidebarOpen(false)}>
+          <X />
+        </PanelAction>
       </div>
-      {active === 'work' ? <WorkTab tab={tab} /> : null}
-      {active === 'tickets' && tab.managedAgentId ? (
-        <StudioTicketList
-          agentId={tab.managedAgentId}
-          agentName={(agentId) =>
-            readManagedAgentInstances().find((agent) => agent.id === agentId)?.displayName ??
-            agentId
-          }
-        />
-      ) : null}
-      {active === 'details' ? <DetailsTab tab={tab} /> : null}
-      {active === 'files' ? <FilesTab tab={tab} /> : null}
+      {view === 'browser' ? (
+        <AgentChatBrowser browsers={browsers} selected={selected} />
+      ) : (
+        <div
+          className={`flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-4 text-sm scrollbar-sleek ${DETAILS_CONTENT_GUARD}`}
+          data-agent-chat-panel-view={view}
+        >
+          {view === 'work' ? <WorkTab tab={tab} /> : null}
+          {view === 'tickets' && tab.managedAgentId ? (
+            <StudioTicketList
+              agentId={tab.managedAgentId}
+              agentName={(agentId) =>
+                readManagedAgentInstances().find((agent) => agent.id === agentId)?.displayName ??
+                agentId
+              }
+            />
+          ) : null}
+          {view === 'files' ? <FilesTab tab={tab} /> : null}
+          {view === 'subagents' ? <BackgroundWork tabId={tab.id} /> : null}
+          {view === 'setup' ? <SetupTab tab={tab} /> : null}
+        </div>
+      )}
     </div>
   )
 }

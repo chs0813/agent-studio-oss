@@ -9,6 +9,7 @@ export type ManagedAgentLookupStore = {
     id?: string
     system?: string
     disabled?: boolean
+    workspaceId?: string
     providerSession?: { id?: string }
     providerSessionLifecycle?: string
   }[]
@@ -23,6 +24,9 @@ export function toNativeSessionBinding(args: NativeChatSessionRequest): NativeSe
     sessionId: args.sessionId,
     ...(args.sourceSessionId ? { sourceSessionId: args.sourceSessionId } : {}),
     ...(args.managedAgentId ? { managedAgentId: args.managedAgentId } : {}),
+    ...(typeof args.workspaceId === 'string' && args.workspaceId
+      ? { workspaceId: args.workspaceId }
+      : {}),
     ...(args.cwd ? { cwd: args.cwd } : {}),
     ...(args.transcriptPath ? { transcriptPath: args.transcriptPath } : {}),
     ...(args.agentInstanceId ? { agentInstanceId: args.agentInstanceId } : {}),

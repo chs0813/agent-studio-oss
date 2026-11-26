@@ -92,6 +92,42 @@ describe('directory governance keeps identity, scope and role distinct', () => {
     expect(f.directory.snapshot()).toMatchObject({ revision: 1, approvalPolicy: policy })
   })
 
+  it('drops the approval rule of a removed post so the whole policy saves again', () => {
+    const f = fixture()
+    const role = { name: '临时岗位', responsibilities: '', expectedRevision: 0 }
+    const withRole = f.directory.saveRole(role)
+    const temp = withRole.roles.find((entry) => entry.name === '临时岗位')?.id ?? ''
+    const rule = { spend: { mode: 'operator' as const } }
+    const policy = { schemaVersion: 1 as const, global: {}, byRole: { [temp]: rule } }
+    f.directory.saveApprovalPolicy({ expectedRevision: withRole.revision, policy })
+    const before = f.directory.snapshot()
+    const removed = f.directory.saveStructure({
+      expectedRevision: before.revision,
+      organizationUnits: before.organizationUnits ?? [],
+      roles: before.roles.filter((entry) => entry.id !== temp),
+      structurePositions: before.structurePositions ?? [],
+      appointments: []
+    })
+    expect(removed.approvalPolicy?.byRole).toEqual({})
+    // Data written before the pruning existed still carries the rule; saving it back must work.
+    f.state.studioDirectoryGovernance = {
+      ...f.state.studioDirectoryGovernance!,
+      approvalPolicy: policy
+    }
+    const legacy = new ManagedAgentDirectoryPersistence(f.state, f.agents, {
+      ...f.callbacks,
+      getProjects: () => removed.projects
+    })
+    const resaved = legacy.saveApprovalPolicy({ expectedRevision: removed.revision, policy })
+    expect(resaved.approvalPolicy?.byRole).toEqual({})
+    expect(() =>
+      legacy.saveApprovalPolicy({
+        expectedRevision: resaved.revision,
+        policy: { ...policy, byRole: { never_existed: rule } }
+      })
+    ).toThrow('role_not_found')
+  })
+
   it('keeps the tier table and an Agent’s tier until either is changed or cleared', () => {
     const f = fixture()
     f.agents.upsert(f.instance)

@@ -1,8 +1,18 @@
+import {
+  setBrowserAgentPageActive,
+  showBrowserAgentCursor
+} from '@/components/browser-pane/agent-cursor/browser-agent-activity-state'
 import { rememberLiveBrowserUrl } from '@/components/browser-pane/describe-page/live-browser-url-registry'
 import { getRuntimeEnvironmentIdForWorktree } from '@/lib/worktree-runtime-owner'
 import { redactKagiSessionToken } from '../../../../shared/browser-url'
 import { useAppStore } from '../../store'
 import { acquireBrowserAutomationBootstrapLease } from './browser-automation-bootstrap-lease'
+import { agentBrowserTabCreateOptions } from './agent-browser-tab-create-options'
+import {
+  beginAgentInputFocusGuard,
+  clearAgentInputFocusGuards,
+  endAgentInputFocusGuard
+} from '@/components/browser-pane/host-guest/agent-input-focus-guard'
 
 /**
  * A client-hosted page is a local Electron webview on this desktop that happens to belong to a
@@ -68,6 +78,22 @@ export function registerBrowserStateIpcBridge(
       }
     })
   )
+  const unsubscribeAgentInputFocusGuard = window.api.browser.onAgentInputFocusGuard?.(
+    ({ browserPageId, token, active }) => {
+      if (active) {
+        beginAgentInputFocusGuard(browserPageId, token)
+        window.api.browser.agentInputFocusGuardReady(token)
+      } else {
+        endAgentInputFocusGuard(token)
+      }
+    }
+  )
+  if (unsubscribeAgentInputFocusGuard) {
+    unsubs.push(() => {
+      unsubscribeAgentInputFocusGuard()
+      clearAgentInputFocusGuards()
+    })
+  }
   unsubs.push(
     window.api.browser.onPaneFocus(({ worktreeId, browserPageId }) => {
       if (isRuntimeEnvironmentActive()) {
@@ -94,9 +120,21 @@ export function registerBrowserStateIpcBridge(
       const sourceTab = (store.browserTabsByWorktree[sourcePage.worktreeId] ?? []).find(
         (tab) => tab.id === sourcePage.workspaceId
       )
-      store.createBrowserTab(sourcePage.worktreeId, url, {
+      // Why: a link opened from a chat's page (Google's 登入 / 建立帳戶 popups) belongs to that chat.
+      // Without the opener's agentSessionId the chat side panel, which lists only its own pages,
+      // never shows the new page — the user's click looks like it did nothing.
+      const agentSessionId = sourcePage.agentSessionId ?? sourceTab?.agentSessionId
+      const agentOpen = agentBrowserTabCreateOptions(store, sourcePage.worktreeId, agentSessionId)
+      const foreground = activate ?? true
+      const workspace = store.createBrowserTab(sourcePage.worktreeId, url, {
         title: url,
-        activate: activate ?? true,
+        activate: agentOpen ? false : foreground,
+        ...(agentOpen
+          ? {
+              agentSessionId: agentOpen.agentSessionId,
+              ...(agentOpen.targetGroupId ? { targetGroupId: agentOpen.targetGroupId } : {})
+            }
+          : {}),
         ...(sourceTab
           ? {
               sessionProfileId: sourceTab.sessionProfileId,
@@ -104,6 +142,32 @@ export function registerBrowserStateIpcBridge(
             }
           : {})
       })
+      // Why: a foreground open from the side panel must land in the side panel, not behind it.
+      if (agentOpen && foreground) {
+        store.showAgentChatPanel('browser', workspace.id)
+      }
     })
   )
+  const unsubscribeAgentActivity = window.api.browser.onAgentActivity?.(
+    ({ browserPageId, worktreeId, active, controllerHostLabel, agentSessionId }) => {
+      setBrowserAgentPageActive(
+        browserPageId,
+        active,
+        worktreeId,
+        controllerHostLabel,
+        agentSessionId
+      )
+    }
+  )
+  if (unsubscribeAgentActivity) {
+    unsubs.push(unsubscribeAgentActivity)
+  }
+  const unsubscribeAgentCursor = window.api.browser.onAgentCursor?.((event) => {
+    if (!showBrowserAgentCursor(event) && event.awaitsArrival) {
+      window.api.browser.agentCursorArrived?.(event.sequence)
+    }
+  })
+  if (unsubscribeAgentCursor) {
+    unsubs.push(unsubscribeAgentCursor)
+  }
 }

@@ -10,6 +10,7 @@ export const STUDIO_TOOL_NAMES = {
   appoint: 'studio_appoint',
   handOverPost: 'studio_hand_over_post',
   setPostTier: 'studio_set_post_tier',
+  setMemberWorkspace: 'studio_set_member_workspace',
   listTickets: 'studio_list_tickets',
   assignTicket: 'studio_assign_ticket',
   deliverTicket: 'studio_deliver_ticket',
@@ -41,7 +42,8 @@ export const STUDIO_TOOL_NAMES = {
   workflowDispatchRound: 'workflow_review_dispatch_round',
   workflowDeliver: 'workflow_review_deliver',
   searchKnowledge: 'studio_search_knowledge',
-  knowledgeFeedback: 'studio_knowledge_feedback'
+  knowledgeFeedback: 'studio_knowledge_feedback',
+  feishuSend: 'studio_feishu_send'
 } as const
 export const STUDIO_PERMISSION_IDS = {
   ...STUDIO_TOOL_NAMES,
@@ -115,6 +117,7 @@ const projectWrites = new Set<StudioPermissionId>([
   STUDIO_TOOL_NAMES.appoint,
   STUDIO_TOOL_NAMES.handOverPost,
   STUDIO_TOOL_NAMES.setPostTier,
+  STUDIO_TOOL_NAMES.setMemberWorkspace,
   STUDIO_TOOL_NAMES.assignTicket,
   STUDIO_TOOL_NAMES.deliverTicket,
   STUDIO_TOOL_NAMES.reviewTicket,

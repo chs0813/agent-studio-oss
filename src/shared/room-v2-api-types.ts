@@ -1,5 +1,4 @@
 import type { RoomBrief } from './room-v2-brief'
-import type { NativeQuotaRecoveryPreview } from './native-chat-message-queue'
 import type { RoomV2ActivityReason } from './room-v2-activity-reason'
 import { z } from 'zod'
 import type { NativeSessionExecutionState } from './native-session-adapter-types'
@@ -59,18 +58,6 @@ export const RoomV2SessionLocationRequestSchema = z
   .strict()
 export type RoomV2SessionLocationRequest = z.infer<typeof RoomV2SessionLocationRequestSchema>
 export type RoomV2SessionLocation = { roomId: string; title: string }
-export const RoomV2QuotaResumeRequestSchema = RoomV2RecoveryRequestSchema.extend({
-  expectedPrivateItemIds: z.array(z.string().min(1).max(512)).max(5000)
-})
-export type RoomV2QuotaResumeRequest = z.infer<typeof RoomV2QuotaResumeRequestSchema>
-export type RoomV2QuotaRecoveryPreview = Readonly<{
-  roomTitle: string
-  pausedAt: string
-  eventId: string
-  agentId: string
-  text: string
-  privateMessages: NativeQuotaRecoveryPreview
-}>
 export const RoomV2MessageReceiptsRequestSchema = z
   .object({ roomId: boundedId, eventIds: z.array(boundedId).max(200) })
   .strict()

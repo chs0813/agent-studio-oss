@@ -13,6 +13,7 @@ const { repository, orchestration } = vi.hoisted(() => {
 vi.mock('electron', () => ({ ipcMain: { handle: vi.fn() } }))
 
 import { registerWorkflowReviewHandlers } from './workflow-review'
+import { setTrustedBrowserRendererWebContentsId } from './browser-renderer-trust'
 
 const handlers = new Map<string, (event: unknown, input: unknown) => unknown>()
 
@@ -141,6 +142,7 @@ describe('workflow review delivery view channels', () => {
   it('exposes a read-artifact channel keyed by contract id', () => {
     expect(handlers.has('workflow:reviewDeliveryReadArtifact')).toBe(true)
     repository.getWorkflowReviewContract.mockReturnValue(null)
+    setTrustedBrowserRendererWebContentsId(901)
     const mainFrame = {}
     const event = {
       sender: {

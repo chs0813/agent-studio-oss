@@ -62,17 +62,6 @@ export const NATIVE_SESSION_CAPABILITY_PROFILES = {
     deliveryReceipt: 'terminal_result',
     concurrency: 'single_writer'
   },
-  hermesGateway: {
-    resume: true,
-    createSession: true,
-    send: true,
-    abort: true,
-    history: 'incremental',
-    modelSelection: 'structured',
-    wake: 'resumable',
-    deliveryReceipt: 'lifecycle_events',
-    concurrency: 'single_writer'
-  },
   standardAcp: {
     resume: true,
     createSession: true,

@@ -15,8 +15,7 @@ function statusCopy(status: StudioDirectMessageStatus): string {
     replied: ['replied', '已回信'],
     no_reply: ['noReply', '无需回复'],
     failed: ['failed', '执行未完成'],
-    unknown: ['unknown', '结果待确认'],
-    held_quota: ['heldQuota', '等待额度恢复']
+    unknown: ['unknown', '结果待确认']
   } satisfies Record<StudioDirectMessageStatus, [string, string]>
   const [key, fallback] = labels[status]
   return translate(`agentStudio.directMessage.${key}`, fallback)

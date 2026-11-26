@@ -48,12 +48,7 @@ it('reuses memo ownership checks and removes a memo when its original approval r
     })
   }
   try {
-    const read = () =>
-      readPendingRoomActions(
-        repository,
-        (id) => id,
-        () => false
-      )
+    const read = () => readPendingRoomActions(repository, (id) => id)
     expect(read()).toMatchObject([
       {
         id: 'memo:memo-moderator',

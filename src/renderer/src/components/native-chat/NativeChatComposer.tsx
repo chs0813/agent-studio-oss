@@ -298,6 +298,7 @@ const NativeChatComposerPane = forwardRef<NativeChatComposerHandle, NativeChatCo
     })
 
     const providerControls = useNativeChatComposerControls({
+      terminalTabId,
       agent,
       sessionId,
       managedAgentId,

@@ -36,3 +36,8 @@ export const ANTIGRAVITY_MANAGED_SCRIPT_FILE_NAMES = [
   'antigravity-hook.cmd',
   ...ANTIGRAVITY_EVENTS.map((event) => event.windowsWrapperFileName)
 ] as const
+
+// Why: an Antigravity session Studio launched must browse in Studio's built-in browser so the user sees the
+// page beside the chat; its own sandboxed webview is invisible there. Native (non-Studio) sessions keep it.
+export const ANTIGRAVITY_STUDIO_BROWSER_DENY_DECISION =
+  '{"decision":"deny","reason":"This session runs inside Agent Studio: use the Studio built-in browser instead. From the shell run: orca tab create --url <url> --json, then orca snapshot / click --element <ref> / fill / screenshot --json (guide: orca skills get orca-cli --reference references/browser.md)."}'

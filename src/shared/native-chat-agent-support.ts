@@ -9,6 +9,7 @@ export type NativeChatSendAgent =
   | 'openclaw'
   | 'workbuddy'
   | 'antigravity'
+  | 'opencode'
 
 /** Agents whose transcripts the native chat view can parse and render, in the
  *  order the settings pane advertises them. */
@@ -21,6 +22,7 @@ export const NATIVE_CHAT_SUPPORTED_AGENT_LIST: readonly SessionAgent[] = [
   'openclaw',
   'workbuddy',
   'antigravity',
+  'opencode',
   'omp'
 ]
 
@@ -44,7 +46,8 @@ export function isNativeChatSendSupportedAgent(
     agent === 'hermes' ||
     agent === 'openclaw' ||
     agent === 'workbuddy' ||
-    agent === 'antigravity'
+    agent === 'antigravity' ||
+    agent === 'opencode'
   )
 }
 
@@ -57,10 +60,11 @@ export function nativeChatAttachesToTerminalAgent(agent: string | null | undefin
 /** Agents whose hook discloses no transcript path (`extractAgentProviderSession`),
  *  so native chat can only reach the session file by scanning a sessions root on
  *  a disk THIS process can read. Under Model-A SSH that disk is the wrong host,
- *  so the chat view must stay closed instead of loading forever. */
+ *  so the chat view must stay closed instead of loading forever. OpenCode’s
+ *  ACP history also lives on the local execution host. */
 export function nativeChatRequiresLocalTranscript(agent: string | null | undefined): boolean {
   const transcriptAgent = resolveNativeChatTranscriptAgent(agent)
-  return transcriptAgent === 'grok' || transcriptAgent === 'omp'
+  return agent === 'opencode' || transcriptAgent === 'grok' || transcriptAgent === 'omp'
 }
 
 /** True when the agent renders a digit-commit question selector that ignores

@@ -1,17 +1,26 @@
 import { appendDirectReplyDelivery } from './native-chat-direct-reply-delivery'
-import { nativeChatPassiveWindowStart } from './native-chat-passive-window'
+import { nativeChatHiddenPassiveNotices } from './native-chat-passive-window'
 // Pure projection of the main-owned message queue into the conversation: every message
 // that has not yet settled into the transcript is drawn as the person's own bubble, with
 // one status line under it. Kept apart from React so the rules are unit-testable.
 
 import type { NativeChatMessage } from '../../../../shared/native-chat-types'
 import {
+  isPassiveNativeChatNotice,
   nativeChatQueueBlockingItem,
   nativeChatQueueNeedsReview,
   type NativeChatQueueItem,
   type NativeChatQueueSnapshot
 } from '../../../../shared/native-chat-message-queue'
-import { stripStudioPromptDecorations } from '../../../../shared/studio-prompt-decorations'
+import { mergedQueueDelivery } from './native-chat-merged-delivery'
+import {
+  failedQueueItemDelivery,
+  nativeChatProviderTextReason
+} from './native-chat-failed-delivery'
+import {
+  isNativeChatQueueItemInFlight,
+  isQueueUserMessage
+} from './native-chat-queue-transcript-match'
 
 export type NativeChatDeliveryState =
   | 'waiting'
@@ -19,9 +28,18 @@ export type NativeChatDeliveryState =
   | 'sent'
   | 'checking'
   | 'failed'
+  /** The agent received it and ran, then the turn ended with an error before finishing. */
+  | 'interrupted'
   | 'maybe_sent'
 
-export type NativeChatDeliveryAction = 'resend' | 'edit' | 'delete' | 'continue' | 'steer'
+export type NativeChatDeliveryAction =
+  | 'resend'
+  | 'edit'
+  | 'delete'
+  | 'continue'
+  | 'steer'
+  /** Drafts a "carry on from where it stopped" message in the same session. */
+  | 'follow_up'
 
 /** Why a message is where it is. Codes are translated by the status line. */
 export type NativeChatDeliveryReason =
@@ -30,6 +48,7 @@ export type NativeChatDeliveryReason =
   | 'external_unknown'
   | 'folder_busy'
   | 'quota_exhausted'
+  | 'provider_auth_failed'
   | 'execution_failed'
   | 'not_sent'
   | 'active_writer'
@@ -39,7 +58,9 @@ export type NativeChatDeliveryReason =
   | 'launch_not_delivered'
   | 'working_folder_missing'
   | 'model_unavailable'
+  | 'quota_stopped'
   | 'compacting'
+  | 'wake_reserve'
 
 export type NativeChatMessageDelivery = {
   origin?: NativeChatQueueItem['origin']
@@ -68,36 +89,6 @@ export type NativeChatDeliveryCheck = 'checking' | 'uncertain'
 
 const QUEUE_MESSAGE_PREFIX = 'queue:'
 
-const ERROR_REASONS: Record<string, NativeChatDeliveryReason> = {
-  codex_session_active_writer: 'active_writer',
-  grok_model_switch_unsupported: 'model_unsupported',
-  native_tool_reconnect_required: 'permission_reconnect',
-  grok_model_binding_unverifiable: 'model_unverified',
-  native_working_folder_missing: 'working_folder_missing'
-}
-
-/**
- * Provider texts that arrive as free text, not codes. Why a pattern: Claude reports a model the
- * account's plan does not include (such as Fable needing usage credits) only in its error text.
- */
-export function nativeChatProviderTextReason(text: string): NativeChatDeliveryReason | undefined {
-  return /usage credits|not available on your plan|does not have access to (this )?model/i.test(
-    text
-  )
-    ? 'model_unavailable'
-    : undefined
-}
-
-/** Errors a plain resend cannot fix; the person edits, deletes or starts a new session. */
-const NOT_RESENDABLE = new Set([
-  'grok_model_switch_unsupported',
-  'grok_model_binding_unverifiable',
-  'native_tool_reconnect_required'
-])
-
-/** How far before the queue's own clock a transcript row may be stamped and still be it. */
-const TRANSCRIPT_CLOCK_SLACK_MS = 5_000
-
 export function nativeChatQueueMessageId(itemId: string): string {
   return `${QUEUE_MESSAGE_PREFIX}${itemId}`
 }
@@ -106,34 +97,27 @@ export function isNativeChatQueueMessageId(id: string): boolean {
   return id.startsWith(QUEUE_MESSAGE_PREFIX)
 }
 
-function userText(message: NativeChatMessage): string {
-  return stripStudioPromptDecorations(
-    message.blocks
-      .map((block) => (block.type === 'text' && !block.presentation ? block.text : ''))
-      .join('')
-  ).trim()
-}
-
-/** A sent message stops needing its own bubble once the transcript carries it. */
-function isQueueUserMessage(item: NativeChatQueueItem, message: NativeChatMessage): boolean {
-  if (message.role !== 'user') {
-    return false
-  }
-  if (item.turnId && message.turnId) {
-    return item.turnId === message.turnId
-  }
-  const since = Date.parse(item.createdAt) - TRANSCRIPT_CLOCK_SLACK_MS
-  return (
-    (message.timestamp === null || Number.isNaN(since) || message.timestamp >= since) &&
-    userText(message) === item.text.trim()
-  )
-}
-
 function itemDelivery(
   item: NativeChatQueueItem,
   snapshot: NativeChatQueueSnapshot,
   blockedByFailure: boolean,
-  check: NativeChatDeliveryCheck | undefined
+  check: NativeChatDeliveryCheck | undefined,
+  received: boolean
+): NativeChatMessageDelivery {
+  const delivery = queueItemDelivery(item, snapshot, blockedByFailure, check, received)
+  // Why: editing re-sends a private message as plain chat, so its reply never reaches the
+  // sender; 立即发送 (steer) and delete keep the private-message origin intact.
+  return item.origin?.kind === 'agent_direct' && item.origin.direction === 'request'
+    ? { ...delivery, actions: delivery.actions.filter((action) => action !== 'edit') }
+    : delivery
+}
+
+function queueItemDelivery(
+  item: NativeChatQueueItem,
+  snapshot: NativeChatQueueSnapshot,
+  blockedByFailure: boolean,
+  check: NativeChatDeliveryCheck | undefined,
+  received: boolean
 ): NativeChatMessageDelivery {
   const itemId = item.id
   if (nativeChatQueueNeedsReview(item)) {
@@ -142,21 +126,7 @@ function itemDelivery(
       : { state: 'checking', actions: [], itemId }
   }
   if (item.status === 'failed') {
-    const code = item.errorCode ?? ''
-    if (code === 'quota_exhausted' && item.failureKind === 'not_sent') {
-      return { state: 'waiting', reason: 'quota_exhausted', actions: ['edit', 'delete'], itemId }
-    }
-    const executed = item.failureKind === 'execution' || (!item.failureKind && !!item.turnId)
-    const known = ERROR_REASONS[code] ?? nativeChatProviderTextReason(code)
-    const reason = known ?? (executed ? 'execution_failed' : 'not_sent')
-    return {
-      state: 'failed',
-      reason,
-      ...(known || !code ? {} : { detail: code }),
-      actions: NOT_RESENDABLE.has(code) ? ['edit', 'delete'] : ['resend', 'edit', 'delete'],
-      ...(executed ? { resendRepeatsSideEffects: true } : {}),
-      itemId
-    }
+    return failedQueueItemDelivery(item, received)
   }
   if (item.status === 'dispatching') {
     return item.preparation === 'compacting'
@@ -166,12 +136,14 @@ function itemDelivery(
   if (item.status === 'submitted' || item.status === 'working') {
     return { state: 'sent', actions: [], itemId }
   }
-  const reason: NativeChatDeliveryReason | undefined =
-    snapshot.blockedReason === 'quota_exhausted'
-      ? 'quota_exhausted'
-      : blockedByFailure
-        ? 'blocked_by_failure'
-        : snapshot.blockedReason
+  const merged = mergedQueueDelivery(item, itemId)
+  if (merged) {
+    return merged
+  }
+  const reason: NativeChatDeliveryReason | undefined = blockedByFailure
+    ? 'blocked_by_failure'
+    : (snapshot.blockedReason ??
+      (snapshot.wakeHeldItemIds?.includes(itemId) ? 'wake_reserve' : undefined))
   return {
     state: 'waiting',
     ...(reason ? { reason } : {}),
@@ -179,9 +151,7 @@ function itemDelivery(
       reason === 'external_unknown'
         ? ['continue', 'edit', 'delete']
         : // Steer stops this chat's own reply; it cannot free a folder another Agent holds.
-          reason === 'blocked_by_failure' ||
-            reason === 'folder_busy' ||
-            reason === 'quota_exhausted'
+          reason === 'blocked_by_failure' || reason === 'folder_busy'
           ? ['edit', 'delete']
           : ['steer', 'edit', 'delete'],
     itemId
@@ -197,7 +167,9 @@ export function projectNativeChatQueueDelivery(
   snapshot: NativeChatQueueSnapshot | null,
   transcript: readonly NativeChatMessage[],
   checks: ReadonlyMap<string, NativeChatDeliveryCheck>,
-  olderHistory = false
+  olderHistory = false,
+  /** Sent items whose prompt history beyond the loaded window already holds. */
+  inOlderHistory: ReadonlySet<string> = new Set()
 ): {
   messages: NativeChatMessage[]
   delivery: Map<string, NativeChatMessageDelivery>
@@ -227,30 +199,35 @@ export function projectNativeChatQueueDelivery(
     (latest, message) => Math.max(latest, message.timestamp ?? Number.NEGATIVE_INFINITY),
     Number.NEGATIVE_INFINITY
   )
-  const passiveStart = nativeChatPassiveWindowStart(transcript, olderHistory)
+  const hiddenPassive = nativeChatHiddenPassiveNotices(snapshot.items, transcript, olderHistory)
   const messages = snapshot.items.flatMap((item) => {
-    const passive =
-      item.status === 'completed' &&
-      (item.notificationOnly ||
-        (item.origin?.kind === 'agent_direct' && item.origin.direction !== 'request'))
+    const passive = isPassiveNativeChatNotice(item)
     if (
       (!passive && ['completed', 'cancelled', 'interrupted'].includes(item.status)) ||
       replaced.has(item.id) ||
-      (passive && Date.parse(item.createdAt) < passiveStart)
+      (passive && hiddenPassive.has(item.id))
     ) {
       return []
     }
     if (
-      (item.status === 'submitted' || item.status === 'working') &&
-      transcript.some((message) => isQueueUserMessage(item, message))
+      isNativeChatQueueItemInFlight(item) &&
+      (inOlderHistory.has(item.id) ||
+        transcript.some((message) => isQueueUserMessage(item, message)))
     ) {
       return []
     }
+    // A failed send whose prompt the agent's history shows was received after all; its status
+    // goes on that prompt, in place, instead of a second "not sent" copy below its own output.
+    const shown =
+      item.status === 'failed'
+        ? transcript.find((message) => isQueueUserMessage(item, message))
+        : undefined
+    const received = Boolean(shown) || (item.status === 'failed' && inOlderHistory.has(item.id))
     const id = nativeChatQueueMessageId(item.id)
     const itemState: NativeChatMessageDelivery = {
       ...(passive
         ? { state: 'sent', actions: [] }
-        : itemDelivery(item, snapshot, blockedByFailure, checks.get(item.id))),
+        : itemDelivery(item, snapshot, blockedByFailure, checks.get(item.id), received)),
       ...(item.origin ? { origin: item.origin } : {})
     }
     const images = (item.attachments ?? []).flatMap((attachment) =>
@@ -260,10 +237,14 @@ export function projectNativeChatQueueDelivery(
       queued.push({ id, text: item.text, imageCount: images.length, delivery: itemState })
       return []
     }
+    if (shown) {
+      delivery.set(shown.id, itemState)
+      return []
+    }
     delivery.set(id, itemState)
     const created = Date.parse(item.createdAt)
     const stamped = Number.isNaN(created) ? Date.now() : created
-    const actionable = ['failed', 'maybe_sent', 'checking'].includes(itemState.state)
+    const actionable = ['failed', 'interrupted', 'maybe_sent', 'checking'].includes(itemState.state)
     return [
       {
         id,
@@ -302,12 +283,21 @@ export function withTranscriptDelivery(
   }
   // The queue's own failure already explains itself on its bubble.
   if (
-    [...next.values()].some((entry) => entry.state === 'failed' || entry.state === 'maybe_sent')
+    [...next.values()].some((entry) =>
+      ['failed', 'interrupted', 'maybe_sent'].includes(entry.state)
+    )
   ) {
     return next
   }
-  const lastUser = messages.findLast((message) => message.role === 'user')
+  const lastUserIndex = messages.findLastIndex((message) => message.role === 'user')
+  const lastUser = messages[lastUserIndex]
   if (lastUser && !next.has(lastUser.id)) {
+    // Why: a turn that already answered (e.g. stopped later by the 5-hour limit) was delivered;
+    // calling it "not sent" made people resend work the Agent had done.
+    if (messages.slice(lastUserIndex + 1).some((message) => message.role === 'assistant')) {
+      next.set(lastUser.id, { state: 'sent', detail: turnError, actions: [] })
+      return next
+    }
     const reason = nativeChatProviderTextReason(turnError)
     next.set(
       lastUser.id,

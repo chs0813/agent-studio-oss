@@ -21,9 +21,8 @@ const COPY = {
     agentDisabledSend:
       'This Agent is disabled. Enable it in the directory before sending a new task.',
     agentLifecycleHelp: 'Disabling stops new tasks. Accepted work and chat history are retained.',
-    nativeSettings: 'Model and permissions',
-    nativeSettingsHelp:
-      'Open this Agent’s native chat in Studio to configure its mapped model and permission controls.',
+    openChat: 'Open chat',
+    advanced: 'Advanced',
     newNode: 'New node',
     group: 'Group',
     department: 'Department',
@@ -95,8 +94,8 @@ const COPY = {
     agentDisabled: '已停用',
     agentDisabledSend: '此智能体已停用。请先在通讯录中重新启用，再发送新任务。',
     agentLifecycleHelp: '停用后停止接收新任务，已接受的任务和会话历史会保留。',
-    nativeSettings: '模型与权限',
-    nativeSettingsHelp: '在 Studio 打开此智能体的原生会话，通过已有模型与权限控件进行设置。',
+    openChat: '打开会话',
+    advanced: '高级设置',
     newNode: '新建节点',
     group: '集团',
     department: '部门',
@@ -153,13 +152,14 @@ export function structureCopy(key: keyof typeof COPY.en): string {
 }
 export function structureFailure(cause: unknown): string {
   const message = cause instanceof Error ? cause.message : ''
-  return structureCopy(
-    message.includes('revision_conflict')
-      ? 'conflict'
-      : message.includes('reference_in_use')
-        ? 'inUse'
-        : message.includes('structure_') || message.includes('invalid_managed_agent')
-          ? 'invalid'
-          : 'failed'
-  )
+  const key = message.includes('revision_conflict')
+    ? 'conflict'
+    : message.includes('reference_in_use')
+      ? 'inUse'
+      : message.includes('structure_') || message.includes('invalid_managed_agent')
+        ? 'invalid'
+        : 'failed'
+  // An unrecognised failure names its code so it can be reported instead of guessed at.
+  const code = /[a-z]+(?:_[a-z]+)+/.exec(message)?.[0]
+  return key === 'failed' && code ? `${structureCopy(key)}（${code}）` : structureCopy(key)
 }

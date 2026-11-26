@@ -1,12 +1,6 @@
 import type { Session } from 'electron'
 
-import {
-  currentUserAgent,
-  googleAuthUserAgent,
-  isGoogleAuthUrl,
-  setUserAgentHeader,
-  stripClientHints
-} from './browser-google-auth-ua'
+import { googleAuthUserAgent, isGoogleAuthUrl, setUserAgentHeader } from './browser-google-auth-ua'
 
 // Why: Electron's default UA includes "Electron/X.X.X" and the app name
 // (e.g. "orca/1.2.3"), an impossible identity for sessions imported from Chrome.
@@ -23,33 +17,14 @@ export function cleanElectronUserAgent(ua: string): string {
 }
 
 // Why: Chromium already publishes one internally consistent client-hint identity through both
-// request headers and navigator.userAgentData. This handler only owns the host-scoped Firefox
-// exception; synthesizing Chrome brands here would make those two browser-owned surfaces disagree.
+// request headers and navigator.userAgentData. This handler only swaps the legacy UA header on
+// Google's sign-in hosts back to the engine's stock UA, which those hints already describe; it
+// never touches sec-ch-ua*, so no request can pair one identity's UA with another's hints.
 export function setupGoogleAuthUserAgentOverride(sess: Session): void {
-  const firefoxUa = googleAuthUserAgent()
-
   sess.webRequest.onBeforeSendHeaders({ urls: ['https://*/*'] }, (details, callback) => {
     const headers = details.requestHeaders
     if (isGoogleAuthUrl(details.url)) {
-      // Why: present a Firefox identity on Google's sign-in hosts so the user logs
-      // in inside the app and Google issues self-refreshing bound cookies. Strip
-      // sec-ch-ua* because real Firefox sends none.
-      setUserAgentHeader(headers, firefoxUa)
-      stripClientHints(headers)
-      callback({ requestHeaders: headers })
-      return
-    }
-    if (currentUserAgent(headers) === firefoxUa) {
-      // Why: while the auth document is on screen the WebContents UA is Firefox,
-      // so its cross-host subresource/XHR requests (gstatic, play.google.com, the
-      // sign-in challenge endpoints) reach here carrying the Firefox UA yet still
-      // bearing Chromium client hints. Rewriting those to Chrome pairs a Firefox
-      // UA with Chrome hints — a sharper cross-host identity tell than either
-      // alone, which can stall Google's password-submit challenge. Real Firefox
-      // sends no client hints, so strip them to keep one identity for the flow.
-      stripClientHints(headers)
-      callback({ requestHeaders: headers })
-      return
+      setUserAgentHeader(headers, googleAuthUserAgent())
     }
     callback({ requestHeaders: headers })
   })

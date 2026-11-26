@@ -10,6 +10,12 @@ import { managedAgentRoleTemplateCapability } from '../../shared/managed-agent-r
 import { findRoleTemplate } from '../../shared/role-library'
 import { validateManagedAgentTemplate } from '../persistence/loading-store/managed-agent-role-template-validation'
 
+export const STUDIO_BUILTIN_BROWSER_GUIDANCE =
+  '浏览器操作默认使用 Studio 内置浏览器（通过 shell 调用 `orca tab create`/`goto`/`snapshot`/`click`/`screenshot` 等命令，完整用法见 `orca skills get orca-cli --reference references/browser.md` 或 `studio-tools` 中的 `skill:orca-cli`）；仅当站点在内置浏览器中无法登录时，才改用 `orca computer`（`skill:computer-use`）操作用户的 Chrome；`chrome-devtools-mcp --autoConnect` 仅在用户明确要求使用自己的 Chrome 时使用。'
+
+export const STUDIO_HEAVY_CHECK_GUIDANCE =
+  '全量检查由经理统一做：执行成员只跑与改动相关的 lint 和单项测试，不自行运行全量类型检查、全量测试或打包构建（如 `pnpm run typecheck`、不带文件参数的 vitest、build），也不要放到后台跑；这类任务每个占用数 GB 内存，多人同时跑会拖垮整台机器。确实需要时，先私信派发任务的经理说明原因，获批后再跑，跑完或命令超时都要确认进程已退出。经理在合并后统一串行执行全量检查，同一时间只跑一个。'
+
 export type ManagedAgentRoleContextStore = {
   getManagedAgentInstances?(): {
     id?: string
@@ -90,6 +96,8 @@ export function resolveManagedAgentRoleContext(
         ]
       : []),
     HIRE_SYSTEM_RULE_GUIDANCE,
+    STUDIO_BUILTIN_BROWSER_GUIDANCE,
+    STUDIO_HEAVY_CHECK_GUIDANCE,
     ...(binding.agent === 'claude'
       ? [
           '需要 claude.ai 连接器时先用 studio_request_approval 申请（category=claude_ai_connectors）；用完主动释放，临时授权会在工单交付或关闭后自动失效，无工单时两小时失效。'

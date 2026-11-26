@@ -110,7 +110,7 @@ it.each(['claude', 'codex', 'grok'] as const)(
   async (agent) => {
     await openStudioPendingAction(
       action({
-        kind: 'quota',
+        kind: 'session',
         binding: {
           agent,
           sessionId: 'original',

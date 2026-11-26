@@ -7,6 +7,7 @@ import type {
   SessionArtifactQueryRequest,
   SessionArtifactQueryResult
 } from '../../../../shared/agent-studio/session-artifact-query'
+import type { AgentChatPanelView } from '@/store/slices/editor/actions/right-sidebar-state'
 import { AgentChatSidebar } from './AgentChatSidebar'
 import { browserTabCreateWorktreeId, selectAgentChatContextTab } from './agent-chat-context-tab'
 
@@ -79,11 +80,19 @@ function ready(
   }
 }
 
+function showView(view: AgentChatPanelView): void {
+  act(() => useAppStore.getState().showAgentChatPanel(view))
+}
+
 let saved: ReturnType<typeof useAppStore.getState>
 let originalApi: PropertyDescriptor | undefined
 beforeEach(() => {
   saved = useAppStore.getState()
-  useAppStore.setState(selection)
+  useAppStore.setState({
+    ...selection,
+    agentChatPanelView: 'browser',
+    agentChatPanelBrowserTabId: null
+  })
   originalApi = Object.getOwnPropertyDescriptor(window, 'api')
   query.mockReset()
   openFileUri.mockReset()
@@ -104,15 +113,18 @@ afterEach(() => {
 })
 
 describe('private chat sidebar', () => {
-  it('opens on the Agent’s work and says when it holds no position', () => {
+  it('opens a chat without pages on its progress and hides placement without a directory', () => {
     render(<AgentChatSidebar />)
-    expect(screen.getByRole('tab', { name: 'Work', selected: true })).toBeTruthy()
-    expect(screen.getByText('Not placed in the organization.')).toBeTruthy()
+    // The panel asked for its browser, but a chat without pages opens on its progress.
+    expect(document.querySelector('[data-agent-chat-panel-header="work"]')).not.toBeNull()
+    expect(screen.queryByRole('tablist')).toBeNull()
+    showView('setup')
+    expect(document.querySelector('[data-agent-chat-placement]')).toBeNull()
   })
 
   it('shows details for the selected chat, keeps identifiers folded, and follows selection', () => {
     render(<AgentChatSidebar />)
-    fireEvent.click(screen.getByRole('tab', { name: 'Details' }))
+    showView('setup')
     expect(screen.getByText('Conversation A')).toBeTruthy()
     expect(screen.getByText('/session-a')).toBeTruthy()
     expect(screen.getByText('session-a').closest('details')).not.toBeNull()
@@ -126,7 +138,7 @@ describe('private chat sidebar', () => {
   it('opens only a local file the session recorded', async () => {
     query.mockImplementation(async (request) => ready(request))
     render(<AgentChatSidebar />)
-    fireEvent.click(screen.getByRole('tab', { name: 'Files' }))
+    showView('files')
     await screen.findByText('artifact-session-a')
     fireEvent.click(screen.getByRole('button', { name: 'Open' }))
     expect(openFileUri).toHaveBeenCalledWith('file:///artifact-session-a')
@@ -135,7 +147,7 @@ describe('private chat sidebar', () => {
   it('does not offer a remote file to the local shell', async () => {
     query.mockImplementation(async (request) => ready(request, 'https://example.com/artifact'))
     render(<AgentChatSidebar />)
-    fireEvent.click(screen.getByRole('tab', { name: 'Files' }))
+    showView('files')
     await screen.findByText('artifact')
     expect(screen.queryByRole('button', { name: 'Open' })).toBeNull()
   })
@@ -153,7 +165,7 @@ describe('private chat sidebar', () => {
       return Promise.resolve(ready(request))
     })
     render(<AgentChatSidebar />)
-    fireEvent.click(screen.getByRole('tab', { name: 'Files' }))
+    showView('files')
     await waitFor(() => expect(query).toHaveBeenCalledOnce())
     act(() => useAppStore.setState({ agentChatTabId: second.id, activeTabId: second.id }))
     await screen.findByText('artifact-session-b')
@@ -221,15 +233,18 @@ describe('background work in the sidebar', () => {
       }
     })
     render(<AgentChatSidebar />)
-    expect(screen.getByText('Write tests')).toBeTruthy()
     expect(screen.getByText('Step 1 of 2')).toBeTruthy()
     expect(screen.getByText('Fix bug')).toBeTruthy()
+    showView('files')
     expect(screen.getByText('a.ts')).toBeTruthy()
     expect(screen.getByText('+3 −1')).toBeTruthy()
+    showView('subagents')
+    expect(screen.getByText('Write tests')).toBeTruthy()
     expect(screen.getByText('Sub-agent · running')).toBeTruthy()
     act(() => useAppStore.setState({ agentChatTabId: second.id, activeTabId: second.id }))
     expect(screen.queryByText('Write tests')).toBeNull()
     expect(screen.getByText('Nothing running in the background.')).toBeTruthy()
+    showView('work')
     expect(screen.queryByText('Fix bug')).toBeNull()
   })
 })

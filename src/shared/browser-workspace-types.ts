@@ -89,6 +89,7 @@ export type BrowserPageConversionOrigin =
 
 export type BrowserPage = {
   id: string
+  agentSessionId?: string
   workspaceId: string
   worktreeId: string
   /** Blank for a page whose `docLocation` is set; a live grant URL is never written here. */
@@ -150,6 +151,8 @@ export type BrowserWorkspace = {
   createdAt: number
   /** Mirrored from the active page, like the fields above it. */
   docLocation?: BrowserPageDocLocation | null
+  /** Chat that opened the page. Equals the injected `ORCA_AGENT_SESSION_ID` from B1-1. */
+  agentSessionId?: string
 }
 
 export type BrowserTab = BrowserWorkspace

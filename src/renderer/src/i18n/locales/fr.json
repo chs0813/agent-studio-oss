@@ -8,6 +8,12 @@
     }
   },
   "browser": {
+    "userControl": {
+      "agentActive": "L’agent utilise cette page",
+      "takeOver": "Prendre la main",
+      "userHolds": "Vous avez la main · l’agent est en pause",
+      "handBack": "Rendre la main"
+    },
     "loadFailure": {
       "connectionNotSecure": "La connexion n'est pas sécurisée",
       "cantReachHost": "Impossible d'accéder à {{value0}}",
@@ -6771,6 +6777,7 @@
           "dd6f0a1d45": "Compagnon",
           "0e89a574ae": "Compagnon animé flottant dans le coin inférieur droit.",
           "nativeChat": {
+            "approvalDetail": "Voir la demande complète",
             "title": "Chat UI",
             "description": "Prévisualisez la surface de chat de bureau pour les sessions de terminal d'agents prises en charge.",
             "copy": "Ajoute une vue Chat UI accessible depuis les volets de terminal d'agents pris en charge. Expérimental pendant que nous peaufinons la fidélité de la transcription, le streaming et la parité avec le terminal.",
@@ -15886,7 +15893,13 @@
         "running": "En cours…",
         "result": "Résultat",
         "countOne": "1 appel d'outil",
-        "countN": "{{value0}} appels d'outils"
+        "countN": "{{value0}} appels d'outils",
+        "runBrowserOne": "A utilisé le navigateur",
+        "runBrowser": "A utilisé le navigateur {{count}} fois",
+        "runLiveBrowserOne": "Utilise le navigateur",
+        "runLiveBrowser": "Utilise le navigateur {{count}} fois",
+        "showBrowser": "Afficher",
+        "showBrowserPage": "Afficher la page du navigateur"
       },
       "status": {
         "responding": "L'agent répond"
@@ -16393,7 +16406,7 @@
       "modelUnsupported": "Cette session Grok ne permet pas de changer de modèle. Démarrez une nouvelle session.",
       "permissionReconnect": "Les autorisations des outils ont changé. Créez une nouvelle session Codex pour mettre à jour la liste des outils. Le message n’a pas été envoyé.",
       "modelUnverified": "Le modèle de cette session Grok n’a pas pu être vérifié. Le message n’a pas été envoyé. Vérifiez la session d’origine.",
-      "steer": "Orienter",
+      "steer": "Arrêter et envoyer",
       "steerHint": "Envoyer maintenant : arrête la réponse en cours et envoie ce message ensuite",
       "more": "Plus d’actions",
       "imageOnly": "{{count}} image(s)",
@@ -16406,15 +16419,20 @@
         "checking": "Vérification de l’envoi…",
         "failed": "Non envoyé",
         "maybeSent": "Peut-être envoyé",
+        "interrupted": "Reçu · exécution interrompue",
         "reason": {
           "blockedByFailure": "attend le message en échec ci-dessus",
+          "wakeReserve": "retenu par la réserve de quota ; envoi automatique dès que l’usage baisse ou se réinitialise",
           "externalWorking": "attend la fin de la réponse en cours",
           "externalUnknown": "la dernière réponse avant le redémarrage n’a pas pu être confirmée",
-          "executionFailed": "l’exécution a échoué",
+          "executionFailed": "tâche non terminée",
+          "quotaStopped": "limite d’utilisation atteinte avant la fin ; appuie sur Continuer après sa réinitialisation",
           "compacting": "compactage préalable de la longue conversation, en général une ou deux minutes",
           "notSent": "il n’a pas atteint l’agent",
           "folderBusy": "attend un autre agent qui écrit dans le même dossier"
         },
+        "followUp": "Continuer",
+        "followUpDraft": "La dernière exécution s’est arrêtée avant la fin de la tâche (une erreur ou la limite d’utilisation). Vérifie ce qui est déjà fait et modifié, ne recommence pas et reprends là où elle s’est arrêtée jusqu’à la terminer.",
         "resend": "Renvoyer",
         "edit": "Modifier",
         "delete": "Supprimer",
@@ -17183,7 +17201,8 @@
       "trySearch": "Essayez un autre terme de recherche.",
       "startSession": "Démarrez une session d’agent pour la voir ici.",
       "readOnly": "Historique en lecture seule : revenez aux sessions d’agents pour créer ou ouvrir un agent géré.",
-      "roomSessionOpenedPrivate": "Cette session appartient au groupe {{room}} ; le chat privé a été ouvert à la place."
+      "roomSessionOpenedPrivate": "Cette session appartient au groupe {{room}} ; le chat privé a été ouvert à la place.",
+      "retiredSessionOpenedCurrent": "Cette session a été renouvelée ; la session actuelle de {{name}} a été ouverte à la place."
     },
     "webRuntime": {
       "nativeCreateError": "La création d’une discussion native nécessite l’adaptateur de bureau.",
@@ -17686,8 +17705,8 @@
       "agentDisabled": "Désactivé",
       "agentDisabledSend": "Cet agent est désactivé. Activez-le dans l’annuaire avant d’envoyer une nouvelle tâche.",
       "agentLifecycleHelp": "La désactivation arrête les nouvelles tâches. Le travail accepté et l’historique sont conservés.",
-      "nativeSettings": "Modèle et autorisations",
-      "nativeSettingsHelp": "Ouvrez la discussion native de cet agent dans Studio pour configurer son modèle et ses autorisations.",
+      "openChat": "Ouvrir la discussion",
+      "advanced": "Avancé",
       "newNode": "Nouveau nœud",
       "group": "Groupe",
       "department": "Département",
@@ -17857,7 +17876,10 @@
       "functionBusiness": "Développement commercial (propose des opportunités)",
       "functionEfficiency": "Efficacité (adapte systèmes et modèles aux postes)",
       "functionOperations": "Exploitation (reçoit et traite les pannes système)",
-      "leadVacant": "Personne n’occupe encore le poste responsable. Placez-y d’abord un agent.",
+      "leadVacant": "Ce service n’a pas encore de responsable. Donnez d’abord le niveau Responsable à un membre.",
+      "leadDisabled": "Le responsable est désactivé. Activez-le dans les détails de l’agent ou choisissez un autre membre comme responsable.",
+      "leadDisabledNamed": "Le responsable « {{name}} » est désactivé. Activez-le dans les détails de l’agent ou choisissez un autre membre comme responsable.",
+      "projectMissing": "Le dossier du projet n’est plus ajouté à Studio. Ajoutez-le à nouveau, puis enregistrez.",
       "leadAmbiguous": "Le poste responsable a plusieurs sièges et aucun responsable. Choisissez d’abord son responsable.",
       "roomTaken": "Ce département a déjà sa propre Room.",
       "departmentTaken": "Cette Room appartient déjà à un autre département."
@@ -18028,6 +18050,7 @@
       "terminal": "Terminal",
       "privateChat": "Conversation privée",
       "quota": "{{location}} · Quota épuisé",
+      "background": "{{location}} · Tâche en arrière-plan",
       "folderQueue": "{{location}} · En attente du dossier",
       "working": "En cours dans {{location}}",
       "queued": "{{location}} · En attente",

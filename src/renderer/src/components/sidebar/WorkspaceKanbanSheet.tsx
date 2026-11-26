@@ -4,7 +4,7 @@ import { isWorkspaceBoardKeepOpenTarget } from './use-workspace-kanban-outside-d
 import {
   STATUS_BAR_RESERVE_HEIGHT,
   WORKSPACE_TOP_CHROME_HEIGHT,
-  resolveCompanionSheetLeftInset
+  useCompanionSheetLeftInset
 } from './workspace-chrome-metrics'
 
 type WorkspaceKanbanSheetProps = {
@@ -32,7 +32,7 @@ export default function WorkspaceKanbanSheet({
   sidebarWidth,
   statusBarVisible
 }: WorkspaceKanbanSheetProps): React.JSX.Element {
-  const { left: drawerLeft, leftCss: drawerLeftCss } = resolveCompanionSheetLeftInset({
+  const { left: drawerLeft, leftCss: drawerLeftCss } = useCompanionSheetLeftInset({
     sidebarOpen,
     sidebarWidth
   })

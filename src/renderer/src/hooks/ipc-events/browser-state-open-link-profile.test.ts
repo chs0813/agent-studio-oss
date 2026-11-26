@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
-const { createBrowserTabMock, storeState } = vi.hoisted(() => ({
+const { createBrowserTabMock, showAgentChatPanelMock, storeState } = vi.hoisted(() => ({
   createBrowserTabMock: vi.fn(),
+  showAgentChatPanelMock: vi.fn(),
   storeState: {
     value: {} as Record<string, unknown>
   }
@@ -64,6 +65,7 @@ function captureOpenLinkHandler(): (event: {
 describe('link-opened Orca tabs', () => {
   beforeEach(() => {
     createBrowserTabMock.mockReset()
+    showAgentChatPanelMock.mockReset()
   })
 
   it('inherits the opener tab session so an isolated profile cannot leak into the default one', () => {
@@ -130,5 +132,68 @@ describe('link-opened Orca tabs', () => {
       'https://docs.example.com/background',
       expect.objectContaining({ activate: false })
     )
+  })
+
+  function chatOwnedState(): Record<string, unknown> {
+    return {
+      browserPagesByWorkspace: {
+        'workspace-1': [
+          {
+            id: 'page-1',
+            workspaceId: 'workspace-1',
+            worktreeId: 'worktree-1',
+            agentSessionId: 'chat-a'
+          }
+        ]
+      },
+      browserTabsByWorktree: { 'worktree-1': [{ id: 'workspace-1', agentSessionId: 'chat-a' }] },
+      unifiedTabsByWorktree: {
+        'worktree-1': [
+          { id: 'u-1', entityId: 'workspace-1', contentType: 'browser', groupId: 'group-chat' }
+        ]
+      },
+      tabsByWorktree: {},
+      activeGroupIdByWorktree: {},
+      groupsByWorktree: {},
+      createBrowserTab: createBrowserTabMock.mockReturnValue({ id: 'workspace-new' }),
+      showAgentChatPanel: showAgentChatPanelMock
+    }
+  }
+
+  it('keeps a link opened from a chat page in that chat and shows it in the side panel', () => {
+    storeState.value = chatOwnedState()
+
+    captureOpenLinkHandler()({
+      browserPageId: 'page-1',
+      url: 'https://accounts.google.com/v3/signin/identifier'
+    })
+
+    expect(createBrowserTabMock).toHaveBeenCalledWith(
+      'worktree-1',
+      'https://accounts.google.com/v3/signin/identifier',
+      expect.objectContaining({
+        agentSessionId: 'chat-a',
+        targetGroupId: 'group-chat',
+        activate: false
+      })
+    )
+    expect(showAgentChatPanelMock).toHaveBeenCalledWith('browser', 'workspace-new')
+  })
+
+  it('leaves a background chat link in the chat without switching the side panel', () => {
+    storeState.value = chatOwnedState()
+
+    captureOpenLinkHandler()({
+      browserPageId: 'page-1',
+      url: 'https://docs.example.com/background',
+      activate: false
+    })
+
+    expect(createBrowserTabMock).toHaveBeenCalledWith(
+      'worktree-1',
+      'https://docs.example.com/background',
+      expect.objectContaining({ agentSessionId: 'chat-a', activate: false })
+    )
+    expect(showAgentChatPanelMock).not.toHaveBeenCalled()
   })
 })

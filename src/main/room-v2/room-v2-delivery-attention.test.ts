@@ -73,27 +73,3 @@ describe('missing Room delivery attention', () => {
     expect(listUndeliveredRoomMessages(f.repository, 'room-a')).toEqual([])
   })
 })
-
-it.each(['not_started', 'started'] as const)(
-  'repairs a missing quota attention item for %s work without sending',
-  (executionState) => {
-    const f = fixture()
-    const request = wakeRequest(f.event)
-    const result = f.kernel.requestWake(request)
-    f.kernel.recordWakeReceipt({
-      ...result.receipt,
-      state: 'held',
-      reason: 'quota_exhausted',
-      updatedAt: NOW
-    })
-    f.repository.putDelivery({
-      ...deliveryRecord(f.event, request, 'held', NOW, 'quota_exhausted'),
-      executionState
-    })
-    repairRoomDeliveryAttention(f.repository, f.kernel, 'room-a')
-    expect(f.repository.listAttentionItems('room-a')).toMatchObject([
-      { category: 'held', status: 'open' }
-    ])
-    expect(f.adapter.send).not.toHaveBeenCalled()
-  }
-)

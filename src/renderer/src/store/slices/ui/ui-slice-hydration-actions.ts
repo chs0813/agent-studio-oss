@@ -120,6 +120,8 @@ export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Par
           ui.rightSidebarTab,
           ui.rightSidebarExplorerView
         )
+        const rightWidth = (value: number | undefined, fallback: number): number =>
+          sanitizePersistedSidebarWidth(value, fallback, MAX_RIGHT_SIDEBAR_WIDTH)
         const hydrated = {
           // Why: persisted widths may be stale/corrupt/hand-edited; clamp during hydration so invalid values can't break layout.
           sidebarWidth: sanitizePersistedSidebarWidth(
@@ -127,11 +129,9 @@ export function createUiHydrationActions(set: UISliceSet, _get: UISliceGet): Par
             s.sidebarWidth,
             MAX_LEFT_SIDEBAR_WIDTH
           ),
-          rightSidebarWidth: sanitizePersistedSidebarWidth(
-            ui.rightSidebarWidth,
-            s.rightSidebarWidth,
-            MAX_RIGHT_SIDEBAR_WIDTH
-          ),
+          rightSidebarWidth: rightWidth(ui.rightSidebarWidth, s.rightSidebarWidth),
+          agentChatPanelWidth: rightWidth(ui.agentChatPanelWidth, s.agentChatPanelWidth),
+          agentChatOverviewOpen: ui.agentChatOverviewOpen ?? s.agentChatOverviewOpen,
           markdownTocPanelWidth: clampMarkdownTocPanelWidth(
             ui.markdownTocPanelWidth,
             undefined,

@@ -344,6 +344,8 @@ describe('windowed transcript', () => {
         { type: 'tool-call', name: 'shell', input: { command: 'ls' }, state: 'completed' }
       ]
     }
+    // A prompt right after keeps the tool on the turn's last row, where a settled turn shows it.
+    withTool[2] = { ...marker(2), role: 'user' }
     const { container } = render(list(withTool))
 
     const header = screen.getByRole('button', { name: /1×/ })

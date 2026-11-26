@@ -30,3 +30,6 @@ export class RendererPublicationThrottle {
     }
   }
 }
+
+// Why: browser guests share one owner so concurrent commands, captures and streams keep a page active until the last releases.
+export const rendererPublicationThrottle = new RendererPublicationThrottle()

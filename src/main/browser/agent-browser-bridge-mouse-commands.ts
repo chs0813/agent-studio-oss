@@ -8,8 +8,25 @@ import {
 } from './agent-browser-bridge-mouse'
 import { acquireElectronDebugger } from './electron-debugger-lease'
 import { AgentBrowserBridgeInputCommands } from './agent-browser-bridge-input-commands'
+import { isEmbeddedGuest } from './guest-direct-key-input'
+import { enablePageFocusEmulation } from './agent-input-focus-guard'
 
 export abstract class AgentBrowserBridgeMouseCommands extends AgentBrowserBridgeInputCommands {
+  // Why: a press on an embedded guest takes Chromium focus whatever we do; its pane gives the
+  // user's focus back (#20595) and emulation keeps the page from seeing that as a blur.
+  // Offscreen pages keep the native focus their caret and IME need.
+  protected async focusPageForPress(
+    wc: Electron.WebContents,
+    webContentsId: number
+  ): Promise<() => void> {
+    if (!isEmbeddedGuest(wc)) {
+      wc.focus()
+      return () => {}
+    }
+    await enablePageFocusEmulation((method, params) => wc.debugger.sendCommand(method, params))
+    return await this.browserManager.guardUserFocusForAgentInput(webContentsId)
+  }
+
   // ── Mouse commands ──
 
   async mouseMove(
@@ -42,7 +59,7 @@ export abstract class AgentBrowserBridgeMouseCommands extends AgentBrowserBridge
     radius?: number,
     modifiers?: BrowserMouseModifier[]
   ): Promise<unknown> {
-    return this.enqueueTargetedCommand(
+    return this.enqueuePageAction(
       worktreeId,
       browserPageId,
       async (_sessionName, target) => {
@@ -57,8 +74,9 @@ export abstract class AgentBrowserBridgeMouseCommands extends AgentBrowserBridge
         const buttons = cdpMouseButtonMask(cdpButton)
         const cdpModifiers = cdpMouseModifierMask(modifiers)
         const lease = acquireElectronDebugger(wc)
+        let releaseFocusGuard = (): void => {}
         try {
-          wc.focus()
+          releaseFocusGuard = await this.focusPageForPress(wc, target.webContentsId)
           const point =
             cdpButton === 'left'
               ? // Why: DOM activation can't carry Cmd/Ctrl/Alt/Shift, so modifier clicks use the adjusted point and let CDP dispatch the event.
@@ -67,6 +85,9 @@ export abstract class AgentBrowserBridgeMouseCommands extends AgentBrowserBridge
           // Why: land the tap as one atomic op — separate move/down/up CLI calls visibly hover and can miss small controls.
           // Why: mobile-emulated BrowserViews can ignore CDP mouse clicks, so the runtime may already have activated DOM controls.
           if (!point.handled) {
+            const at = { x: point.x, y: point.y }
+            await this.showAgentPointer(target.browserPageId, wc, { type: 'mouseMoved', ...at })
+            await this.showAgentPointer(target.browserPageId, wc, { type: 'mousePressed', ...at })
             await wc.debugger.sendCommand('Input.dispatchMouseEvent', {
               type: 'mousePressed',
               x: point.x,
@@ -96,6 +117,7 @@ export abstract class AgentBrowserBridgeMouseCommands extends AgentBrowserBridge
             }
           }
         } finally {
+          releaseFocusGuard()
           lease.release()
         }
       },
@@ -138,13 +160,17 @@ export abstract class AgentBrowserBridgeMouseCommands extends AgentBrowserBridge
     worktreeId?: string,
     browserPageId?: string
   ): Promise<unknown> {
-    return this.enqueueTargetedCommand(worktreeId, browserPageId, async (sessionName) => {
+    const run = async (sessionName: string): Promise<unknown> => {
       const args = ['find', locator, value, action]
       if (text) {
         args.push(text)
       }
       return await this.execAgentBrowser(sessionName, args)
-    })
+    }
+    // Why: `text` reads the element; every other find action acts on it.
+    return action === 'text'
+      ? this.enqueueTargetedCommand(worktreeId, browserPageId, run)
+      : this.enqueuePageAction(worktreeId, browserPageId, run)
   }
 
   // ── Set commands ──

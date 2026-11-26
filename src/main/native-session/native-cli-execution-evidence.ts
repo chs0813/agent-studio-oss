@@ -6,6 +6,7 @@ import type {
 } from '../../shared/native-session-adapter-types'
 import type { ActiveNativeCliTurn } from './native-cli-session-turn'
 import { NativeCliTurnLedger } from './native-cli-turn-ledger'
+import { NativeCliStoppingTurns } from './native-cli-stopping-turns'
 import {
   markClaudeStructuredChildExited,
   markClaudeStructuredChildSpawned
@@ -17,6 +18,9 @@ export class NativeCliExecutionEvidence {
     string,
     { binding: NativeSessionBinding; live: Set<ActiveNativeCliTurn>; exited: string[] }
   >()
+
+  /** Stopped turns whose child has not exited yet; a session's next turn waits for them. */
+  readonly stopping = new NativeCliStoppingTurns()
 
   /** The ledger only answers for sessions this process has not run (native-cli-turn-ledger.ts). */
   private readonly ledger?: NativeCliTurnLedger

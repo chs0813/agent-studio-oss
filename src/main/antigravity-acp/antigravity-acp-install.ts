@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto'
 import { createWriteStream, existsSync } from 'node:fs'
 import { access, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
-import { homedir } from 'node:os'
 import { join } from 'node:path'
 import { Readable } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
@@ -11,6 +10,7 @@ import {
   antigravityAcpArtifact,
   type AntigravityAcpArtifact
 } from './antigravity-acp-release'
+import { antigravityGeminiRoot, antigravityNativeAcp } from './antigravity-native-acp'
 
 /** Written last, so a half-extracted directory never counts as installed. */
 const VERIFIED_MARKER = '.studio-verified'
@@ -21,9 +21,17 @@ export function antigravityAcpRoot(userData: string): string {
   return join(userData, 'agent-runtimes', 'antigravity-acp', ANTIGRAVITY_ACP_VERSION)
 }
 
-/** Where the server keeps its login and conversations; it honours `GEMINI_HOME` the same way. */
+/** Where the downloaded server keeps its login and conversations; it honours `GEMINI_HOME`. */
+export function antigravityServerHome(env: NodeJS.ProcessEnv = process.env): string {
+  return join(antigravityGeminiRoot(env), 'antigravity-acp')
+}
+
+/**
+ * The conversation store of the runtime Studio chats through: `agy`'s own when its ACP mode is
+ * available, otherwise the downloaded server's.
+ */
 export function antigravityAcpHome(env: NodeJS.ProcessEnv = process.env): string {
-  return join(env.GEMINI_HOME ?? join(env.HOME ?? homedir(), '.gemini'), 'antigravity-acp')
+  return antigravityNativeAcp(env)?.home ?? antigravityServerHome(env)
 }
 
 export type AntigravityAcpLaunch = { program: string; args: string[] }
@@ -46,7 +54,9 @@ export async function resolveAntigravityAcpLaunch(
 }
 
 /** The auth method the server stored at its last sign-in, or null. */
-export async function readAntigravityAcpAuth(home = antigravityAcpHome()): Promise<string | null> {
+export async function readAntigravityAcpAuth(
+  home = antigravityServerHome()
+): Promise<string | null> {
   try {
     const parsed: unknown = JSON.parse(await readFile(join(home, 'settings.json'), 'utf8'))
     if (typeof parsed !== 'object' || parsed === null || !('auth' in parsed)) {

@@ -6,6 +6,7 @@ export const SESSION_TICKET_TOOLS = new Set([
   'studio_appoint',
   'studio_hand_over_post',
   'studio_set_post_tier',
+  'studio_set_member_workspace',
   'studio_list_tickets',
   'studio_assign_ticket',
   'studio_review_ticket',

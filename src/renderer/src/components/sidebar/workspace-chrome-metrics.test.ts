@@ -1,6 +1,23 @@
-import { describe, expect, it } from 'vitest'
+// @vitest-environment happy-dom
+
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { APP_NAVIGATION_RAIL_WIDTH } from './AppNavigationRail'
+import {
+  NAVIGATION_RAIL_COMPACT_WIDTH,
+  resetNavigationRailStateForTests,
+  setNavigationRailCompact
+} from './navigation-rail-width'
 import { resolveCompanionSheetLeftInset } from './workspace-chrome-metrics'
+
+beforeEach(() => {
+  window.localStorage.clear()
+  resetNavigationRailStateForTests()
+})
+
+afterEach(() => {
+  window.localStorage.clear()
+  resetNavigationRailStateForTests()
+})
 
 describe('resolveCompanionSheetLeftInset', () => {
   // Regression: the sheets were placed at the tree's width, which was the left block's right edge
@@ -37,5 +54,15 @@ describe('resolveCompanionSheetLeftInset', () => {
       left: 0,
       leftCss: '0px'
     })
+  })
+
+  it('follows the compact rail width when the navigation rail is collapsed to icon mode', () => {
+    setNavigationRailCompact(true)
+    const inset = resolveCompanionSheetLeftInset({ sidebarOpen: true, sidebarWidth: 280 })
+
+    expect(inset.left).toBe(NAVIGATION_RAIL_COMPACT_WIDTH + 280)
+    expect(inset.leftCss).toBe(
+      `calc(${NAVIGATION_RAIL_COMPACT_WIDTH}px + var(--workspace-sidebar-live-width, 280px))`
+    )
   })
 })

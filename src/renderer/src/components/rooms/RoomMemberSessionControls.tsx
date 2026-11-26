@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { translate } from '@/i18n/i18n'
 import type { NativeSessionBinding } from '../../../../shared/native-session-adapter-types'
 import {
-  isNativeChatPermissionOption,
+  withoutNativeChatPermissionOptions,
   NativeChatPermissionPicker
 } from '../native-chat/NativeChatPermissionPicker'
 import { NativeChatSessionOptionPickers } from '../native-chat/NativeChatSessionOptionPickers'
@@ -56,7 +56,7 @@ export function RoomMemberSessionControls({
       <div className="flex min-w-0 max-w-full flex-wrap items-center gap-1 [&_button]:min-w-0 [&_button]:max-w-full [&_button_span]:truncate [&_div]:flex-wrap">
         <NativeChatSessionOptionPickers
           surface={controls.surface}
-          snapshot={options.filter((option) => !isNativeChatPermissionOption(option))}
+          snapshot={withoutNativeChatPermissionOptions(options)}
           isWorking={isWorking}
         />
         <NativeChatPermissionPicker

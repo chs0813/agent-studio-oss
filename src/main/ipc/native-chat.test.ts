@@ -111,9 +111,9 @@ async function invokeReadSession(args: {
 }
 
 describe('nativeChat:readSession handler', () => {
-  it('registers WorkBuddy using the original native adapter entry', async () => {
+  it.each(['workbuddy', 'opencode'])('registers the %s native adapter', async (agent) => {
     const { nativeSessionAdapters } = await import('./native-chat-session-adapters')
-    expect(nativeSessionAdapters.get('workbuddy')).toMatchObject({
+    expect(nativeSessionAdapters.get(agent)).toMatchObject({
       historySource: 'adapter',
       capabilities: { resume: true, send: true, abort: true }
     })

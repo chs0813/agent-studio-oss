@@ -70,7 +70,7 @@ describe('ensureRoomMemberSession', () => {
     expect(sendWithReceipt).not.toHaveBeenCalled()
   })
 
-  it.each(['grok', 'hermes', 'openclaw', 'workbuddy', 'antigravity', 'codex'] as const)(
+  it.each(['grok', 'hermes', 'openclaw', 'workbuddy', 'antigravity', 'codex', 'opencode'] as const)(
     'gives a %s member with no session one, and a first turn only if still unprovable',
     async (system) => {
       const { deps, sendWithReceipt } = harness({ provableAfter: 'first_turn' })

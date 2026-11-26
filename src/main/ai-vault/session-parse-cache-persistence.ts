@@ -16,7 +16,8 @@ import type { SessionSidecarObservation } from './session-sidecar-stat'
 // Bump when the persisted entry layout or cached session semantics change; a
 // mismatched file is discarded whole.
 // Native archive state must be reparsed; older cached rows did not preserve it.
-const SCHEMA_VERSION = 3
+// v4: Claude summary-helper (`claude -p`) sessions are no longer listed.
+const SCHEMA_VERSION = 4
 const STUDIO_ROLE_CONTEXT_MARK = 'Agent Studio instance role context.'
 // Debounce so back-to-back scans (desktop IPC + runtime RPC) collapse into one write.
 const SAVE_DEBOUNCE_MS = 1_500

@@ -9,6 +9,19 @@ export class NativeSessionTurnInterruptedError extends Error {
   }
 }
 
+/** The provider answered the turn with an error: a known failure, not an outcome to review. */
+export class NativeSessionTurnFailedError extends Error {
+  constructor(
+    message: string,
+    readonly turnId: string,
+    /** The provider refused before running anything, so a resend repeats no work. */
+    readonly notStarted: boolean,
+    readonly code?: string
+  ) {
+    super(message)
+  }
+}
+
 export function nativeSessionTerminalReceipt(
   provider: string,
   result: { turnId: string; aborted: boolean }

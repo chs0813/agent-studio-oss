@@ -13,15 +13,29 @@ const concurrent =
   process.env.ORCA_TYPECHECK_PARALLEL === '1' &&
   process.env.ORCA_TYPECHECK_SERIAL !== '1'
 
+// A tsc run holds several GB; when this runner is stopped (an agent's command timeout, Ctrl-C,
+// a closed terminal) its checks must stop too, or they keep running detached and starve memory.
+const running = new Set()
+for (const stopSignal of ['SIGINT', 'SIGTERM', 'SIGHUP']) {
+  process.on(stopSignal, () => {
+    for (const child of running) {
+      child.kill('SIGKILL')
+    }
+    process.exit(1)
+  })
+}
+
 function checkProject(project) {
   return new Promise((resolve, reject) => {
     const child = spawn(process.execPath, [tsc, '--noEmit', '-p', `config/${project}`], {
       cwd: repoRoot,
       stdio: 'inherit'
     })
+    running.add(child)
 
     child.on('error', reject)
     child.on('exit', (code, signal) => {
+      running.delete(child)
       if (signal) {
         reject(new Error(`tsc ${project} exited with signal ${signal}`))
       } else if (code !== 0) {

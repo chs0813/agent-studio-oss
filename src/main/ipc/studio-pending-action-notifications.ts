@@ -29,11 +29,7 @@ export function createPendingActionNotifications(
       const settings = store.getSettings()
       const parameters = resolveStudioRuntimeParameters(settings.studioRuntimeParameters)
       const ids = items
-        .filter(
-          (item) =>
-            !events ||
-            (item.source !== 'quota' && events.latest('approval', item.id)?.state === 'open')
-        )
+        .filter((item) => !events || events.latest('approval', item.id)?.state === 'open')
         .map((item) => item.id)
       if (!ids.length) {
         return

@@ -11,7 +11,7 @@ import {
 } from './hermes-profile-router'
 
 class FakeAdapter implements NativeSessionAdapter {
-  readonly capabilities = NATIVE_SESSION_CAPABILITY_PROFILES.hermesGateway
+  readonly capabilities = NATIVE_SESSION_CAPABILITY_PROFILES.grokAcp
   readonly resume = vi.fn(async (binding: NativeSessionBinding) => ({
     runtimeSessionId: `runtime:${binding.sessionId}`,
     messages: []
@@ -26,25 +26,6 @@ class FakeAdapter implements NativeSessionAdapter {
 }
 
 describe('HermesProfileRouterAdapter', () => {
-  it('keeps legacy history readable but refuses MCP additions on the gateway transport', async () => {
-    const native = new FakeAdapter()
-    const router = new HermesProfileRouterAdapter({
-      transport: 'gateway',
-      createAdapter: () => native,
-      resolveMcpServers: async () => [
-        { name: 'notes', server: { transport: 'stdio', command: 'fixture', args: [] } }
-      ]
-    })
-    const binding = { agent: 'hermes', sessionId: 'original' }
-    try {
-      await router.resume(binding)
-      await expect(router.send(binding, 'text')).rejects.toThrow('studio_mcp_transport_unsupported')
-      expect(native.send).not.toHaveBeenCalled()
-      expect(native.resume).toHaveBeenCalledOnce()
-    } finally {
-      await router.close()
-    }
-  })
   it('preserves the saved final identity when cold-verifying through the original profile', async () => {
     const verifyDurableTurn = vi.fn(async () => ({ reply: 'original summary', messageId: '14' }))
     const native = Object.assign(new FakeAdapter(), { verifyDurableTurn })

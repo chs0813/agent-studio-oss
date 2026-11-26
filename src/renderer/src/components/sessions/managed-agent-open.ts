@@ -101,6 +101,7 @@ export async function ensureManagedAgentCreatedSession(
   const created = await window.api.nativeChat.createSession({
     agent: instance.system,
     managedAgentId: instance.id,
+    workspaceId: worktreeId,
     ...(instance.system === 'openclaw' && instance.openClawAgentId
       ? { agentInstanceId: instance.openClawAgentId }
       : {}),

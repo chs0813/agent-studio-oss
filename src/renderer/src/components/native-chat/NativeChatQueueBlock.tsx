@@ -1,10 +1,8 @@
-import { NativeQuotaRecovery } from './NativeQuotaRecovery'
 import { useEffect, useState } from 'react'
 import { useAppStore } from '../../store'
 import { resolveStudioRuntimeParameters } from '../../../../shared/studio-runtime-parameters'
 import {
   nativeChatQueueScopeKey,
-  nativeChatQuotaRecoverableItems,
   type NativeChatQueueSnapshot
 } from '../../../../shared/native-chat-message-queue'
 import { translate } from '@/i18n/i18n'
@@ -13,7 +11,6 @@ import { NativeChatQueueOwner } from './NativeChatQueueOwner'
 import { ExternalExecutionRecovery } from './ExternalExecutionRecovery'
 
 const REASONS = {
-  quota_exhausted: '此账号额度已耗尽，消息保留在队列中，等待确认恢复。',
   folder_busy: '另一会话正在使用此工作目录，消息将继续排队。',
   external_working: '原会话仍在执行，消息将继续排队。',
   external_unknown: '原会话执行结果尚未确认，请先核对原始记录。'
@@ -36,7 +33,8 @@ export function NativeChatQueueBlock({
     const timer = setInterval(() => setNow(Date.now()), 30_000)
     return () => clearInterval(timer)
   }, [reason])
-  if (!snapshot || !reason || !nativeChatQuotaRecoverableItems(snapshot.items).length) {
+  const queued = snapshot?.items.filter((item) => item.status === 'queued') ?? []
+  if (!snapshot || !reason || !queued.length) {
     return null
   }
   const owner = snapshot.folderHolder
@@ -51,9 +49,7 @@ export function NativeChatQueueBlock({
     ? Math.max(0, Math.floor((now - observed) / 60_000))
     : null
   const queuedAt = Math.min(
-    ...nativeChatQuotaRecoverableItems(snapshot.items)
-      .map((item) => Date.parse(item.createdAt))
-      .filter(Number.isFinite)
+    ...queued.map((item) => Date.parse(item.createdAt)).filter(Number.isFinite)
   )
   const waitingMinutes = Number.isFinite(queuedAt)
     ? Math.max(0, Math.floor((now - queuedAt) / 60_000))
@@ -65,9 +61,6 @@ export function NativeChatQueueBlock({
       data-native-chat-queue-block={reason}
     >
       <p>{translate(`agentStudio.nativeQueue.block.${messageReason}`, REASONS[messageReason])}</p>
-      {reason === 'quota_exhausted' ? (
-        <NativeQuotaRecovery binding={snapshot.binding} resetAt={snapshot.quotaResetAt} />
-      ) : null}
       {waitingMinutes !== null ? (
         <p className="mt-1 text-muted-foreground">
           {translate(

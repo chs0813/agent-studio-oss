@@ -22,6 +22,32 @@ export type AgentSessionCompletions = {
   unseenAgentIds: ReadonlySet<string>
   /** Agents with work in flight anywhere: a chat, a Room, or a terminal. */
   runningAgentIds: ReadonlySet<string>
+  /** Conversations with no managed Agent that are running, keyed by `runningSessionKey`. */
+  runningSessionKeys: ReadonlySet<string>
+}
+
+/** A conversation's key in `runningSessionKeys`. */
+export function runningSessionKey(system: string, sessionId: string): string {
+  return `${system}\n${sessionId}`
+}
+
+/** A list row runs when its Agent works, or, for a history conversation with no Agent id, when
+ *  one of its sessions does. */
+export function isEntryRunning(
+  completions: Pick<AgentSessionCompletions, 'runningAgentIds' | 'runningSessionKeys'>,
+  entry: {
+    id: string
+    system: string
+    managed?: { id: string }
+    sessions: readonly { sessionId: string }[]
+  }
+): boolean {
+  return (
+    completions.runningAgentIds.has(entry.managed?.id ?? entry.id) ||
+    entry.sessions.some((session) =>
+      completions.runningSessionKeys.has(runningSessionKey(entry.system, session.sessionId))
+    )
+  )
 }
 
 type Finished = { agentId: string; system: RuntimeSystem }
@@ -109,6 +135,11 @@ function buildView(): AgentSessionCompletions {
     unseenAgentIds: new Set(finished.map((entry) => entry.agentId)),
     runningAgentIds: new Set(
       lastItems.filter((item) => item.state === 'working').map((item) => item.agentId)
+    ),
+    runningSessionKeys: new Set(
+      lastUnmanaged.flatMap((entry) =>
+        entry.sessionId ? [runningSessionKey(entry.system, entry.sessionId)] : []
+      )
     )
   }
 }

@@ -25,7 +25,7 @@ export function startRoomUnknownInspection(
       }
       const event = repository.getEventById(held.roomId, held.eventId)
       if (event) {
-        await delivery.retryQuotaHeld(event, held.attemptId, held.agentId)
+        await delivery.retryHeld(event, held.attemptId, held.agentId)
       }
     }
   }

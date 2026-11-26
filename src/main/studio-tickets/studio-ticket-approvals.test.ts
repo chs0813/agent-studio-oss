@@ -160,41 +160,24 @@ it('rechecks the original designated reviewer membership before a legacy decisio
   expect(f.hire).not.toHaveBeenCalled()
 })
 
-it('records one original request without waking the legacy reviewer and executes once through their actual decision', async () => {
+it('sends a hire straight to the user without waking the think tank and executes once', async () => {
   const f = fixture()
   const ticket = f.requests.requestHire(hiringLead, hiringRequest)
   expect(ticket).toMatchObject({ approvalOwner: 'wp16', projectId: 'web', status: 'open' })
   expect(f.deliver).not.toHaveBeenCalled()
-  expect(f.forward).toHaveBeenCalledOnce()
+  expect(f.forward).not.toHaveBeenCalled()
   const entry = f.approvals.list()[0]
   expect(entry).toBeDefined()
-  const read = f.approvals.execute(
-    'studio_list_approvals',
-    { roomId: entry.roomId, attentionId: entry.attentionId },
-    { agentId: 'chair', roomId: 'tank-room' }
-  )
-  expect(JSON.parse(read?.text ?? 'null')).toMatchObject([
-    { source: { hire: hiringRequest, projectId: 'web' } }
-  ])
-  const result = await f.requests.decideHire(hiringReviewer, {
-    ticketId: ticket.ticketId,
-    approve: true,
-    note: 'Needed'
-  })
-  expect(result).toMatchObject({
-    status: 'accepted',
-    reviewNote: 'Needed',
-    report: expect.stringContaining('已招聘：New staff')
-  })
+  await expect(
+    Promise.resolve().then(() =>
+      f.requests.decideHire(hiringReviewer, { ticketId: ticket.ticketId, approve: true })
+    )
+  ).rejects.toThrow()
+  expect(f.hire).not.toHaveBeenCalled()
+  f.approvals.decide({ roomId: entry.roomId, attentionId: entry.attentionId, decision: 'approve' })
+  await vi.waitFor(() => expect(f.kernel.tickets.get(ticket.ticketId)?.status).toBe('accepted'))
   f.approvals.reconcilePolicy()
-  await f.requests.decideHire(hiringReviewer, {
-    ticketId: ticket.ticketId,
-    approve: true,
-    note: 'Needed'
-  })
   expect(f.hire).toHaveBeenCalledOnce()
-  expect(f.deliver).toHaveBeenCalledOnce()
-  expect(f.deliver.mock.calls[0]?.[0].body).toContain('chair批准了招聘')
   expect(f.owner.hasActiveOperations).toBe(false)
 })
 
@@ -208,21 +191,15 @@ it('keeps a known live asynchronous hire active across original ticks without re
       })
   )
   const ticket = f.requests.requestHire(hiringLead, hiringRequest)
-  const operation = f.requests.decideHire(hiringReviewer, {
-    ticketId: ticket.ticketId,
-    approve: true
-  })
+  const entry = f.approvals.list()[0]
+  f.approvals.decide({ roomId: entry.roomId, attentionId: entry.attentionId, decision: 'approve' })
   expect(f.owner.hasActiveOperations).toBe(true)
   for (let index = 0; index < 3; index++) {
     f.approvals.reconcilePolicy()
   }
   expect(f.hire).toHaveBeenCalledOnce()
   expect(f.kernel.tickets.get(ticket.ticketId)?.status).toBe('open')
-  expect(
-    f.repository.listAttentionItems('dev-room').some((entry) => entry.category === 'human_required')
-  ).toBe(false)
   finish()
-  await operation
   await vi.waitFor(() => expect(f.owner.hasActiveOperations).toBe(false))
   expect(f.kernel.tickets.get(ticket.ticketId)?.status).toBe('accepted')
 })

@@ -3,6 +3,7 @@ import {
   type RoomNativeSessionCreation,
   type CreatedRoomNativeSession
 } from './native-chat-room-session-creation'
+import { isBoundSessionUnusable } from './native-chat-bound-session-usability'
 import { normalizeAgentProviderSession } from '../../shared/agent-session-resume'
 import type {
   NativeChatCreateSessionArgs,
@@ -96,12 +97,12 @@ export async function createNativeChatSession(
       sessionId: replaceSessionId
     })) === 'exited'
   )
-  // Why: a session whose native record vanished can never resume; mint a replacement instead
-  // of leaving the Agent bound to it (Room and chat would fail on every send).
-  // Only adapters that can tell are asked, so other providers keep creating synchronously.
   const lost =
-    !!existingKey && !existing.disabled && adapter.isSessionLost
-      ? await adapter.isSessionLost({
+    !!existingKey &&
+    !existing.disabled &&
+    !parsed.renew &&
+    (!!adapter.isSessionLost || !!adapter.isSessionHeldElsewhere)
+      ? await isBoundSessionUnusable(adapter, {
           ...toCreateBinding(parsed),
           sessionId: existingKey,
           ...(existing.providerSession?.transcriptPath
@@ -109,7 +110,13 @@ export async function createNativeChatSession(
             : {})
         })
       : false
-  if (existingKey && !lost && !replace && isUsableExistingSession(parsed.agent, existingKey)) {
+  if (
+    existingKey &&
+    !parsed.renew &&
+    !lost &&
+    !replace &&
+    isUsableExistingSession(parsed.agent, existingKey)
+  ) {
     if (
       parsed.agent === 'codex' &&
       existing.providerSessionLifecycle !== 'durable' &&
@@ -251,6 +258,7 @@ function parseCreateArgs(args: unknown): { ok: false; error: string } | ParsedCr
   return {
     agent,
     managedAgentId,
+    ...(optionalText(record.workspaceId) ? { workspaceId: optionalText(record.workspaceId) } : {}),
     ...(optionalText(record.cwd) ? { cwd: optionalText(record.cwd) } : {}),
     ...(optionalText(record.sessionId) ? { sessionId: optionalText(record.sessionId) } : {}),
     ...(optionalText(record.transcriptPath)
@@ -258,7 +266,8 @@ function parseCreateArgs(args: unknown): { ok: false; error: string } | ParsedCr
       : {}),
     ...(optionalText(record.agentInstanceId)
       ? { agentInstanceId: optionalText(record.agentInstanceId) }
-      : {})
+      : {}),
+    ...(record.renew === true ? { renew: true } : {})
   }
 }
 
@@ -268,6 +277,7 @@ function toCreateBinding(parsed: ParsedCreateArgs): NativeSessionBinding {
     sessionId: parsed.sessionId?.trim() ?? '',
     managedAgentId: parsed.managedAgentId,
     ...(parsed.model ? { model: parsed.model } : {}),
+    ...(parsed.workspaceId ? { workspaceId: parsed.workspaceId } : {}),
     ...(parsed.cwd ? { cwd: parsed.cwd } : {}),
     ...(parsed.transcriptPath ? { transcriptPath: parsed.transcriptPath } : {}),
     ...(parsed.agentInstanceId ? { agentInstanceId: parsed.agentInstanceId } : {})

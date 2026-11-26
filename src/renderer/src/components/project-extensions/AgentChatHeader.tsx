@@ -19,6 +19,10 @@ import { useAgentDirectorySelection } from '@/components/sessions/agent-director
 import { useAppStore } from '@/store'
 import { resolveTerminalTabTitle } from '../../../../shared/tab-title-resolution'
 import { selectAgentChatContextTab } from '@/components/right-sidebar/agent-chat-context-tab'
+import {
+  AgentChatOverviewToggle,
+  useAgentChatBrowserAutoOpen
+} from '@/components/right-sidebar/AgentChatOverview'
 import { RoomAvatar } from '@/components/rooms/RoomAvatar'
 import { AgentGlobalActivity } from '../studio-ops/AgentGlobalActivity'
 import { readManagedAgentInstances } from '@/components/sessions/managed-agent-registry'
@@ -33,12 +37,13 @@ import {
 
 /**
  * The conversation column's part of the window's one 36px top bar: who this chat is
- * with, on which system, in which folder. Only the selected chat's identity is shown;
- * details and actions stay in the right sidebar.
+ * with, on which system, in which folder. Its overview card summarizes the chat's work, and the
+ * side panel toggle opens the wide panel beside it, where pages and details are shown.
  */
 export function AgentChatHeader(): React.JSX.Element | null {
   const tab = useAppStore(selectAgentChatContextTab)
   const selection = useAgentDirectorySelection()
+  useAgentChatBrowserAutoOpen(tab)
   if (!tab) {
     // Keeps the top band continuous while no chat is selected.
     return <div data-agent-chat-header="none" className="h-9 shrink-0 border-b border-l" />
@@ -137,9 +142,10 @@ export function AgentChatHeader(): React.JSX.Element | null {
             </DropdownMenuContent>
           </DropdownMenu>
         ) : null}
+        <AgentChatOverviewToggle tab={tab} />
         <BusinessDetailsButton
           size="icon-sm"
-          aria-label={translate('agentStudio.chat.details', 'Conversation details')}
+          aria-label={translate('agentStudio.chat.sidePanel', 'Side panel')}
         >
           <PanelRight />
         </BusinessDetailsButton>

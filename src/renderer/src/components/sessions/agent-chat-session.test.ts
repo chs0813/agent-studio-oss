@@ -34,7 +34,9 @@ const registered = {
   providerSession: target.providerSession
 }
 const originalApi = window.api
-vi.mock('sonner', () => ({ toast: { loading: vi.fn(), dismiss: vi.fn(), error: vi.fn() } }))
+vi.mock('sonner', () => ({
+  toast: { loading: vi.fn(), dismiss: vi.fn(), error: vi.fn(), message: vi.fn() }
+}))
 
 let saved: ReturnType<typeof useAppStore.getState>
 beforeEach(() => {
@@ -270,4 +272,20 @@ it('entering the private collection drops a legacy canvas tab even when it is th
   useAppStore.getState().openProjectExtension('agent-chats')
   expect(useAppStore.getState().agentChatTabId).toBeNull()
   expect(useAppStore.getState().agentChatSession).toBeNull()
+})
+
+it('opens the Agent current session for a session it was renewed away from', async () => {
+  listAgents.mockResolvedValue([
+    {
+      ...registered,
+      providerSession: { key: 'session_id', id: 'session-new' },
+      retiredProviderSessionIds: ['session-a']
+    }
+  ])
+  const { managedAgentId: _unbound, ...listed } = target
+  await openAgentChatSession(listed)
+  const opened = useAppStore.getState().agentChatSession
+  expect(opened?.id).toBe(agentChatSessionTabId('claude', 'session-new'))
+  expect(opened?.managedAgentId).toBe('managed-a')
+  expect(toast.message).toHaveBeenCalledTimes(1)
 })

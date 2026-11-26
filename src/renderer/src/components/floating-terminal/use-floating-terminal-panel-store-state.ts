@@ -6,6 +6,9 @@ import { selectFloatingTerminalPanelInputs } from './floating-terminal-panel-inp
 export function useFloatingTerminalPanelStoreState() {
   const { tabs, browserTabs, groups, unifiedTabs, floatingFiles, expandedPaneByTabId } =
     useAppStore(selectFloatingTerminalPanelInputs)
+  const activeGroupId = useAppStore(
+    (state) => state.activeGroupIdByWorktree[FLOATING_TERMINAL_WORKTREE_ID]
+  )
   const createTab = useAppStore((state) => state.createTab)
   const createBrowserTab = useAppStore((state) => state.createBrowserTab)
   const closeTab = useAppStore((state) => state.closeTab)
@@ -36,6 +39,7 @@ export function useFloatingTerminalPanelStoreState() {
     tabs,
     browserTabs,
     groups,
+    activeGroupId,
     unifiedTabs,
     floatingFiles,
     expandedPaneByTabId,

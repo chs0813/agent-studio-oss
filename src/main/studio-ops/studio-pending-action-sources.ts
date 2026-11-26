@@ -5,24 +5,18 @@ import type { StudioPendingActionSource } from '../../shared/studio-pending-acti
 import type { NativeSessionEvent } from '../../shared/native-session-adapter-types'
 import type { Store } from '../persistence'
 import type { RoomV2Runtime } from '../room-v2/room-v2-runtime'
-import type { NativeChatMessageQueue } from '../native-chat/native-chat-message-queue'
 import type { NativeSessionApprovalInbox } from '../native-session/native-session-approval-inbox'
 import type { AgentHookServer } from '../agent-hooks/server'
 import type { StudioPendingActionReader } from './studio-pending-actions'
 import { readPendingRoomActions } from './studio-pending-room-actions'
 import { readPendingTicketActions } from './studio-pending-ticket-actions'
-import {
-  readPendingHookActions,
-  readPendingNativeActions,
-  readPendingQuotaActions
-} from './studio-pending-session-actions'
+import { readPendingHookActions, readPendingNativeActions } from './studio-pending-session-actions'
 
 export function studioPendingActionSources(deps: {
   store: Pick<Store, 'getSettings' | 'getManagedAgentInstances' | 'onSettingsChanged'> &
     StudioOperationStore
   rooms: RoomV2Runtime | null
   readRooms?: () => RoomV2Runtime | null
-  queue: Pick<NativeChatMessageQueue, 'listQuotaRecoveryCandidates' | 'subscribeAll'>
   nativeInbox: Pick<NativeSessionApprovalInbox, 'read' | 'pendingBindings'>
   onNativeEvent: (listener: (event: NativeSessionEvent) => void) => () => void
   hooks: Pick<AgentHookServer, 'getStatusSnapshot' | 'subscribeStatusRowMutations'>
@@ -63,7 +57,7 @@ export function studioPendingActionSources(deps: {
       {
         read: () => {
           const repository = roomStore()
-          return repository ? readPendingRoomActions(repository, describe, () => true) : []
+          return repository ? readPendingRoomActions(repository, describe) : []
         },
         subscribe: (changed) => {
           const cleanup = [subscribeRoom(changed), subscribeSettings(changed)]
@@ -114,36 +108,6 @@ export function studioPendingActionSources(deps: {
           const cleanup = [
             rooms.subscribe((room) => room.tickets?.subscribe(changed) ?? (() => {})),
             subscribeSettings(changed)
-          ]
-          return () => cleanup.forEach((close) => close())
-        }
-      }
-    ],
-    [
-      'quota',
-      {
-        read: () => {
-          const repository = roomStore()
-          const candidates = deps.queue
-            .listQuotaRecoveryCandidates()
-            .filter(
-              ({ binding }) =>
-                !(
-                  binding.managedAgentId &&
-                  repository?.findConversationRoom(
-                    binding.agent,
-                    binding.managedAgentId,
-                    binding.sessionId
-                  )
-                )
-            )
-          return readPendingQuotaActions(candidates, () => true, describe)
-        },
-        subscribe: (changed) => {
-          const cleanup = [
-            deps.queue.subscribeAll(changed),
-            subscribeSettings(changed),
-            subscribeRoom(changed)
           ]
           return () => cleanup.forEach((close) => close())
         }

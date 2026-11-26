@@ -33,6 +33,8 @@ type ReadAiVaultSessionsOptions = {
   managedInstances: readonly ManagedAgentInstance[]
   executionHostForInstance?: (instance: ManagedAgentInstance) => string | null
   liveRuntimeBindings: ReadonlyMap<string, StudioSessionBinding>
+  /** Room sessions' Agents, keyed `provider:sessionId` (`roomV2.listConversationOwners`). */
+  conversations?: ReadonlyMap<string, string>
 }
 
 export function shouldUseAiVaultDelta(args: {
@@ -72,7 +74,8 @@ export async function readAiVaultSessions({
   force,
   managedInstances,
   executionHostForInstance,
-  liveRuntimeBindings
+  liveRuntimeBindings,
+  conversations
 }: ReadAiVaultSessionsOptions): Promise<AiVaultProjection> {
   // Both list their sessions from the runtime; Antigravity's vault rows are CLI sessions.
   if (selectedSystem === 'workbuddy' || selectedSystem === 'antigravity') {
@@ -132,31 +135,14 @@ export async function readAiVaultSessions({
           const systemCache = sharedAiVaultCache.get(typedRaw.agent) ?? new Map()
           const fingerprint = aiVaultFingerprint(typedRaw)
           const cached = systemCache.get(cacheKey)
-          const managedAgentId = managedAgentIdForProviderSession(
-            managedInstances,
-            typedRaw.agent,
-            {
-              id: typedRaw.sessionId,
-              transcriptPath: typedRaw.filePath
-            },
-            {
-              executionHostId: typedRaw.executionHostId,
-              executionHostForInstance: executionHostForInstance ?? (() => 'local')
-            }
-          )
           const session =
             cached?.fingerprint === fingerprint ? cached.session : fromAiVaultSession(typedRaw)
           const bindingWithoutManagedIdentity =
             cached?.fingerprint === fingerprint
               ? cached.binding
               : buildBindingFromAiVaultSession(typedRaw)
-          const binding = managedAgentId
-            ? { ...bindingWithoutManagedIdentity, managedAgentId }
-            : (() => {
-                const { managedAgentId: _staleManagedAgentId, ...unbound } =
-                  bindingWithoutManagedIdentity
-                return unbound
-              })()
+          // Owner is resolved below, per projection: a renew or a Room changes it without a rescan.
+          const { managedAgentId: _scannedOwner, ...binding } = bindingWithoutManagedIdentity
           const resume = {
             agent: typedRaw.agent,
             sessionId: typedRaw.sessionId,
@@ -201,9 +187,22 @@ export async function readAiVaultSessions({
               lifecycle: 'active' as const
             }
           : session
+        const managedAgentId = cached.resume
+          ? managedAgentIdForProviderSession(
+              managedInstances,
+              session.agent,
+              { id: cached.resume.sessionId, transcriptPath: cached.resume.filePath },
+              {
+                executionHostId: cached.resume.executionHostId,
+                executionHostForInstance: executionHostForInstance ?? (() => 'local')
+              },
+              conversations
+            )
+          : undefined
+        const ownedBinding = managedAgentId ? { ...cached.binding, managedAgentId } : cached.binding
         const projectedBinding = liveBinding
-          ? { ...cached.binding, runtimeRef: liveBinding.runtimeRef }
-          : cached.binding
+          ? { ...ownedBinding, runtimeRef: liveBinding.runtimeRef }
+          : ownedBinding
         bindings.set(projectedSession.id, projectedBinding)
         resumeMetadata.set(projectedSession.id, cached.resume)
         sessions.push(projectedSession)

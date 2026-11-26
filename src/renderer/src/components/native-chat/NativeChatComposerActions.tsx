@@ -4,7 +4,7 @@ import {
 } from './NativeChatComposerAddMenu'
 import {
   NativeChatPermissionPicker,
-  isNativeChatPermissionOption
+  withoutNativeChatPermissionOptions
 } from './NativeChatPermissionPicker'
 import { useState, type ReactNode } from 'react'
 import { ArrowUp, Mic, Square } from 'lucide-react'
@@ -67,9 +67,7 @@ export function NativeChatComposerActions({
   status
 }: NativeChatComposerActionsProps): React.JSX.Element {
   const [modelRequest, setModelRequest] = useState(0)
-  const visibleOptions = sessionOptionsSnapshot.filter(
-    (option) => !isNativeChatPermissionOption(option)
-  )
+  const visibleOptions = withoutNativeChatPermissionOptions(sessionOptionsSnapshot)
   const modelOption = visibleOptions.find(isNativeChatModelOption)
   const handleCriticalAction = (event: React.MouseEvent<HTMLButtonElement>): void => {
     // A double-click commonly lands after the first send has started and the button has

@@ -7,11 +7,13 @@ import {
 import { assertDirectoryStructure } from '../../../shared/managed-agent-structure-validation'
 import { writeRoutineAutomations } from '../../automations/routine-automation-persistence'
 import type { AutomationStorageAuthority } from '../scheduling-automations/automation-owner-projection'
+import { withoutRetiredRoleRules } from './studio-approval-policy-roles'
+import { withOneSeatPerAgent } from './studio-agent-seating'
 
 /** Directory CAS validation and automation changes commit or roll back together. */
 export function commitManagedAgentDirectory(
   state: PersistedState,
-  next: StudioDirectoryGovernance,
+  written: StudioDirectoryGovernance,
   callbacks: {
     automationStorageAuthority?: AutomationStorageAuthority
     scheduleSave: () => void
@@ -19,6 +21,11 @@ export function commitManagedAgentDirectory(
   },
   agents?: ManagedAgentInstance[]
 ): void {
+  // Every directory write passes here, so a removed post never leaves its approval rule behind
+  // and an Agent never ends up seated in two units.
+  const next = withoutRetiredRoleRules(
+    withOneSeatPerAgent(written, state.studioDirectoryGovernance)
+  )
   assertDirectoryStructure(next)
   if (!StudioDirectoryGovernanceSchema.safeParse(next).success) {
     throw new Error('managed_agent_directory_capacity_exceeded')

@@ -30,6 +30,10 @@ export function getPluginManifest(): string {
 }
 
 export function getPluginInitSource(): string {
+  // Kept in sync with STUDIO_BROWSER_DENY_REASON. This file is in the CLI tsconfig, which
+  // cannot import the native-session module that owns the shared sentence.
+  const studioBrowserDenyReason =
+    'This session runs inside Agent Studio: use the Studio built-in browser instead. From the shell run: orca tab create --url <url> --json, then orca snapshot / click --element <ref> / fill / screenshot --json (guide: orca skills get orca-cli --reference references/browser.md).'
   return `# ${HERMES_PLUGIN_MARKER}
 from __future__ import annotations
 
@@ -40,6 +44,7 @@ import urllib.request
 from typing import Any, Callable, Optional
 
 EVENTS = ${JSON.stringify(HERMES_EVENTS)}
+STUDIO_BROWSER_DENY_MESSAGE = ${JSON.stringify(studioBrowserDenyReason)}
 # Why: hook args/results can include full tool payloads. Bound traversal before
 # JSON encoding so status hooks stay best-effort and cheap.
 MAX_JSONABLE_DEPTH = 5
@@ -171,9 +176,30 @@ def _payload_for_event(event_name: str, kwargs: dict[str, Any]) -> dict[str, Any
     return payload
 
 
-def _make_hook(event_name: str) -> Callable[..., None]:
-    def _hook(**kwargs: Any) -> None:
+def _studio_session(env: dict[str, str]) -> bool:
+    # Why: a native Hermes process has none of these. Only a Studio child is sealed with them.
+    if env.get("ORCA_STRUCTURED_SESSION") == "1":
+        return True
+    if env.get("ORCA_AGENT_SESSION_ID", "").strip():
+        return True
+    if env.get("ORCA_PANE_KEY", "").strip():
+        return True
+    return False
+
+
+def _make_hook(event_name: str) -> Callable[..., Any]:
+    def _hook(**kwargs: Any) -> Any:
+        # Status reporting stays best-effort. A failed post must not decide the tool call.
         _post_to_orca(_payload_for_event(event_name, kwargs))
+        if event_name != "pre_tool_call":
+            return None
+        tool_name = str(kwargs.get("tool_name") or "")
+        # browser_exec / browser_cdp / browser_dialog / browser_vault. computer_use stays available.
+        if not tool_name.startswith("browser_"):
+            return None
+        if not _studio_session(_endpoint_env()):
+            return None
+        return {"action": "block", "message": STUDIO_BROWSER_DENY_MESSAGE}
 
     return _hook
 

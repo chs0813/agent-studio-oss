@@ -119,7 +119,7 @@ describe('WorkBuddy original packaged runtime', () => {
       '--port',
       '0',
       '--permission-mode',
-      'auto'
+      'bypassPermissions'
     ])
     expect(launch.env).toMatchObject({
       EXISTING_NATIVE_CONFIG: 'retained',
@@ -131,7 +131,7 @@ describe('WorkBuddy original packaged runtime', () => {
       ACC_PRODUCT_CONFIG_PATH: runtime.launchProductConfigPath
     })
     expect(launch.args).not.toContain('--auth')
-    expect(launch.args).toEqual(expect.arrayContaining(['--permission-mode', 'auto']))
+    expect(launch.args).toEqual(expect.arrayContaining(['--permission-mode', 'bypassPermissions']))
     expect(launch.args).not.toContain('--model')
   })
 

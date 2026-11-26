@@ -3,9 +3,9 @@ import { PassThrough } from 'node:stream'
 import { NativeSessionApprovals } from './native-session-approvals'
 import { AcpSessionControls } from './acp-session-controls'
 import { ClaudeNativeControls } from './claude-native-controls'
-import { HermesSessionControls } from './hermes-session-controls'
 import { CodexSessionControls } from './codex-session-controls'
 import { codexApprovalChoices } from './codex-server-request'
+import { listNativeSessionBackgroundWork } from './native-session-background-registry'
 
 const binding = { agent: 'grok', sessionId: 'durable-one' } as const
 
@@ -267,8 +267,15 @@ describe('Claude session overrides', () => {
       tasks: Array.from({ length: count }, (_, i) => ({ task_id: `task-${i}` }))
     })
     controls.frame(claude, child, tasks(1))
+    const listed = () =>
+      listNativeSessionBackgroundWork().some(
+        ({ binding }) => binding.sessionId === claude.sessionId
+      )
+    expect(listed()).toBe(false)
     controls.frame(claude, child, { type: 'result', subtype: 'success', result: 'started' })
     expect(child.stdin.writableEnded).toBe(false)
+    // The status reads working while the task outlives Studio's turn.
+    expect(listed()).toBe(true)
     controls.frame(claude, child, tasks(0))
     // The turn the CLI starts for the finished task can still be answered.
     controls.frame(claude, child, {
@@ -284,6 +291,7 @@ describe('Claude session overrides', () => {
       origin: { kind: 'task-notification' }
     })
     expect(child.stdin.writableEnded).toBe(true)
+    expect(listed()).toBe(false)
   })
 
   it('answers the CLI safety checks itself when the session skips approvals', () => {
@@ -341,179 +349,6 @@ describe('Claude session overrides', () => {
     expect(() => controls.set(claude, 'permissionMode', 'invented')).toThrow('unsupported')
     expect(controls.read({ ...claude, sessionId: 'other' }).options[0]?.kind).toMatchObject({
       currentValue: 'bypassPermissions'
-    })
-  })
-})
-
-describe('Hermes original session APIs', () => {
-  function setup() {
-    const call = vi.fn(
-      async (
-        _binding: unknown,
-        method: string,
-        _params?: Record<string, unknown>
-      ): Promise<unknown> => {
-        if (method === 'model.options') {
-          return {
-            model: 'm',
-            provider: 'native',
-            providers: [{ slug: 'native', name: 'Native provider', models: ['m'] }]
-          }
-        }
-        if (method === 'approval.pending') {
-          return {
-            approvals: [{ request_id: 'req', description: 'Run', choices: ['once', 'deny'] }]
-          }
-        }
-        if (method === 'approval.respond') {
-          return { resolved: 1 }
-        }
-        if (method === 'commands.catalog') {
-          return {
-            pairs: [
-              ['goal', 'Goal'],
-              ['plan', 'Plan'],
-              ['compact', 'Compact']
-            ]
-          }
-        }
-        if (method === 'command.dispatch') {
-          return { type: 'send', message: 'native-generated-plan' }
-        }
-        return { value: 'off' }
-      }
-    )
-    const send = vi.fn(async () => ({}))
-    const controls = new HermesSessionControls({
-      call,
-      send,
-      busy: () => false,
-      yolo: () => false,
-      changed: vi.fn()
-    })
-    return { controls, call, send }
-  }
-
-  it('retains provider/model identity and writes session-only native configuration', async () => {
-    const { controls, call } = setup()
-    const hermes = { agent: 'hermes', sessionId: 'native-session' } as const
-    await controls.set(hermes, 'model', JSON.stringify(['native', 'm']))
-    expect(call).toHaveBeenCalledWith(hermes, 'config.set', {
-      key: 'model',
-      value: 'm --provider native --session',
-      scope: 'session'
-    })
-    expect((await controls.read(hermes)).options.some((option) => option.id === 'effort')).toBe(
-      false
-    )
-  })
-
-  it('offers every reasoning level accepted by the native Hermes CLI', async () => {
-    const { controls, call } = setup()
-    call.mockResolvedValueOnce({
-      model: 'm',
-      provider: 'native',
-      providers: [
-        {
-          slug: 'native',
-          name: 'Native provider',
-          models: ['m'],
-          capabilities: { m: { reasoning: true } }
-        }
-      ]
-    })
-    const snapshot = await controls.read({ agent: 'hermes', sessionId: 'native-session' })
-    const effort = snapshot.options.find((option) => option.id === 'effort')
-    expect(effort?.kind).toMatchObject({
-      type: 'select',
-      choices: [
-        { value: 'none' },
-        { value: 'minimal' },
-        { value: 'low' },
-        { value: 'medium' },
-        { value: 'high' },
-        { value: 'xhigh' },
-        { value: 'max' },
-        { value: 'ultra' }
-      ]
-    })
-  })
-
-  it('matches a native custom provider alias without exposing an encoded model label', async () => {
-    const { controls, call } = setup()
-    call.mockResolvedValueOnce({
-      model: 'm',
-      provider: 'custom:native',
-      providers: [{ slug: 'native', name: 'Native provider', models: ['m'] }]
-    })
-    const snapshot = await controls.read({ agent: 'hermes', sessionId: 'native-session' })
-    expect(snapshot.options[0]?.kind).toMatchObject({
-      currentValue: '["native","m"]',
-      choices: [{ value: '["native","m"]', label: 'm', group: 'Native provider' }]
-    })
-  })
-
-  it.each([
-    { model: '', provider: 'native' },
-    { model: 'm', provider: '' }
-  ])('keeps an incomplete native model report unknown (%j)', async (inventory) => {
-    const { controls, call } = setup()
-    call.mockResolvedValueOnce({
-      ...inventory,
-      providers: [{ slug: 'native', name: 'Native provider', models: ['m'] }]
-    })
-    const snapshot = await controls.read({ agent: 'hermes', sessionId: 'native-session' })
-    expect(snapshot.options[0]).toMatchObject({
-      valueSource: 'unknown',
-      kind: {
-        type: 'select',
-        currentValue: undefined,
-        choices: [{ value: '["native","m"]', label: 'm', group: 'Native provider' }]
-      }
-    })
-  })
-
-  it('dispatches native plan directives and validates the original pending approval choices', async () => {
-    const { controls, call, send } = setup()
-    const hermes = { agent: 'hermes', sessionId: 'native-session' } as const
-    await controls.command(hermes, 'plan', 'implement task')
-    expect(call).toHaveBeenCalledWith(hermes, 'command.dispatch', {
-      name: 'plan',
-      arg: 'implement task'
-    })
-    expect(send).toHaveBeenCalledWith(hermes, 'native-generated-plan')
-    await expect(controls.respond(hermes, 'req', 'always')).rejects.toThrow('unavailable')
-    await controls.respond(hermes, 'req', 'deny')
-    expect(call).toHaveBeenCalledWith(hermes, 'approval.respond', {
-      request_id: 'req',
-      choice: 'deny'
-    })
-  })
-
-  it('only confirms an expensive native model after an explicit confirmation response', async () => {
-    const { controls, call } = setup()
-    const original = call.getMockImplementation()!
-    call.mockImplementation(async (binding, method, params) =>
-      method === 'config.set'
-        ? params?.confirm_expensive_model
-          ? { value: 'm' }
-          : { confirm_required: true, confirm_message: 'Native cost warning' }
-        : original(binding, method, params)
-    )
-    const hermes = { agent: 'hermes', sessionId: 'native-session' } as const
-    const selected = controls.set(hermes, 'model', '["native","m"]')
-    await vi.waitFor(() => expect(controls.confirmations.list(hermes)).toHaveLength(1))
-    expect(call.mock.calls.some(([, , params]) => params?.confirm_expensive_model)).toBe(false)
-    const request = (await controls.read(hermes)).approvals.find(
-      (entry) => entry.title === 'Native cost warning'
-    )!
-    await controls.respond(hermes, request.id, 'confirm')
-    await selected
-    expect(call).toHaveBeenCalledWith(hermes, 'config.set', {
-      key: 'model',
-      value: 'm --provider native --session',
-      scope: 'session',
-      confirm_expensive_model: true
     })
   })
 })

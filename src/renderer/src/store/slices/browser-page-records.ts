@@ -56,7 +56,8 @@ export function buildBrowserPage(
   title?: string,
   browserRuntimeEnvironmentId?: string | null,
   browserPageId?: string,
-  docLocation?: BrowserPageDocLocation
+  docLocation?: BrowserPageDocLocation,
+  agentSessionId?: string
 ): BrowserPage {
   // Why the url is overridden rather than trusted: this is the one place a page's url is minted,
   // and it is read by persistence, the mobile publisher, history and the address bar. A grant URL
@@ -77,6 +78,7 @@ export function buildBrowserPage(
     loadError: null,
     createdAt: Date.now(),
     ...(browserRuntimeEnvironmentId !== undefined ? { browserRuntimeEnvironmentId } : {}),
+    ...(agentSessionId ? { agentSessionId } : {}),
     ...(docLocation ? { docLocation } : {})
   }
 }
@@ -95,6 +97,7 @@ export function buildWorkspaceFromPage(
     sessionProfileId: sessionProfileId ?? null,
     sessionPartition: sessionPartition ?? null,
     activePageId: page.id,
+    ...(page.agentSessionId ? { agentSessionId: page.agentSessionId } : {}),
     pageIds,
     url: page.url,
     title: page.title,

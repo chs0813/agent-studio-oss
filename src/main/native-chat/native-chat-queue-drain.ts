@@ -1,9 +1,7 @@
-import { holdNativeChatForQuota } from './native-chat-quota-admission'
-import {
-  nativeChatQueueBlockingItem,
-  nativeChatQuotaOrderedItems
-} from '../../shared/native-chat-message-queue'
+import { nativeChatQueueBlockingItem } from '../../shared/native-chat-message-queue'
 import { recoverNativeQueueItem } from './native-chat-queue-durable-recovery'
+import { settleNativeQueueMerges } from './native-chat-queue-merge-settlement'
+import { releaseExitedNativeScope } from './native-chat-exited-release'
 import {
   canStartNativeChatTurn,
   NATIVE_CHAT_TURN_RETRY_MS,
@@ -37,6 +35,12 @@ export async function drainNativeChatQueue(
   if (deps.isClosed()) {
     return
   }
+  if (settleNativeQueueMerges(deps.store, scopeKey, deps.now().toISOString())) {
+    const changed = deps.store.list(scopeKey)[0]
+    if (changed) {
+      deps.onChange(changed)
+    }
+  }
   const items = deps.store.list(scopeKey)
   const blocking = nativeChatQueueBlockingItem(items)
   if (blocking) {
@@ -56,6 +60,13 @@ export async function drainNativeChatQueue(
     return
   }
   const external = deps.store.getScopeState(scopeKey)
+  // A restart leaves this session unconfirmed; release it once its process is proven gone.
+  const releaseExited = async (scope: NativeChatQueueScope) => {
+    if (await releaseExitedNativeScope(scope, deps)) {
+      deps.onChange(scope)
+      deps.requestDrain(scopeKey)
+    }
+  }
   if (external?.state === 'unknown' && external.turnId) {
     const item = items.find(
       (entry) => entry.status === 'completed' && entry.turnId === external.turnId
@@ -71,12 +82,17 @@ export async function drainNativeChatQueue(
         deps.requestDrain(scopeKey)
       }
     })
+    await releaseExited(external.scope)
     return
   }
   if (external && external.state !== 'idle') {
+    if (external.state === 'unknown') {
+      await releaseExited(external.scope)
+    }
     return
   }
-  const queued = nativeChatQuotaOrderedItems(items).filter((item) => item.status === 'queued')
+  // A merged supplement is delivered by the turn it went into, never by a turn of its own.
+  const queued = items.filter((item) => item.status === 'queued' && !item.merge)
   // A request the shared budget refuses waits in place; later items (the user's own) go ahead.
   const next = queued.find((item) => canStartNativeChatTurn(item))
   if (next !== queued[0]) {
@@ -97,18 +113,22 @@ export async function drainNativeChatQueue(
       scopeKey,
       at === null ? undefined : { at, requestDrain: deps.requestDrain }
     )
-  } else if (next) {
-    if (
-      !(await holdNativeChatForQuota(
-        deps.store,
-        next,
-        deps.adapters.get(next.binding.agent),
-        deps.onChange
-      ))
-    ) {
-      // Charged only now: a quota-paused or skipped request spends nothing.
-      startNativeChatTurn(next)
-      await deps.dispatch(next)
+    if (holder.state === 'unknown') {
+      const held = deps.store
+        .listScopeStates()
+        .find(
+          (entry) =>
+            entry.state === 'unknown' &&
+            entry.scope.binding.agent === holder.agent &&
+            entry.scope.binding.sessionId === holder.sessionId
+        )
+      if (held) {
+        await releaseExited(held.scope)
+      }
     }
+  } else if (next) {
+    // Charged only now: a skipped request spends nothing.
+    startNativeChatTurn(next)
+    await deps.dispatch(next)
   }
 }

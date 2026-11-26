@@ -17,7 +17,7 @@ function tokenLabel(value: number): string {
   return String(Math.round(value))
 }
 
-function currentOccupancy(usage: NativeChatContextUsage | null): number | null {
+export function currentOccupancy(usage: NativeChatContextUsage | null): number | null {
   if (usage?.measurement !== 'current_context' || !usage.contextWindowTokens) {
     return null
   }

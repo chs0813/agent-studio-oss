@@ -5,7 +5,12 @@ import type {
 import type { NativeChatMessage } from '../../shared/native-chat-types'
 import type { NativeSessionRequestOrigin } from '../../shared/native-session-request-origin'
 import { AcpStreamActivity } from './acp-stream-activity'
+import { AcpOpenToolCalls } from './acp-open-tool-calls'
+import { AcpContinuationTurns, isAcpAgentWorkUpdate } from './acp-continuation-turn'
+import type { AcpRunState } from './acp-continuation-turn'
+import { cleanReplay, nativeMessage, sessionUpdateText } from './acp-session-update-text'
 import { stripStudioPromptDecorations } from '../../shared/studio-prompt-decorations'
+import { AcpAgentRounds, markRound } from './acp-agent-round'
 import {
   parseAcpContextUsage,
   parseContextCompaction,
@@ -18,12 +23,18 @@ export type AcpActivePrompt = {
   requestOrigin?: NativeSessionRequestOrigin
   assistantText: string
   aborted: boolean
+  /** Agent work after a Studio prompt settled; no Studio request owns it. */
+  continuation?: true
+  /** The continuation's first row, marked as the start of an agent round. */
+  roundStartId?: string
 }
 
 /** Owns native ACP replay and live-turn projection independently from the transport. */
 export class AcpSessionEventState {
   private activePrompt: AcpActivePrompt | null = null
   private readonly activity = new AcpStreamActivity()
+  private readonly continuations: AcpContinuationTurns
+  private readonly openCalls = new AcpOpenToolCalls()
   private replaying = false
   /** A Studio prompt ended since the last load, so stray text belongs to that closed turn. */
   private promptSettled = false
@@ -31,14 +42,20 @@ export class AcpSessionEventState {
   private readonly replayMessageIds = new WeakMap<NativeChatMessage, string>()
   private contextUsage: NativeChatContextUsage | undefined
   private contextCompaction: NativeChatContextCompaction | undefined
+  private readonly rounds: AcpAgentRounds
 
   constructor(
     private readonly binding: NativeSessionBinding,
-    private readonly emit: (event: NativeSessionEvent) => void
-  ) {}
+    private readonly emit: (event: NativeSessionEvent) => void,
+    runState?: AcpRunState
+  ) {
+    this.continuations = new AcpContinuationTurns(undefined, undefined, undefined, runState)
+    this.rounds = new AcpAgentRounds(binding.agent)
+  }
 
   beginReplay(): void {
     this.activity.reset()
+    this.openCalls.clear()
     this.replayMessages = []
     this.replaying = true
     this.promptSettled = false
@@ -46,7 +63,7 @@ export class AcpSessionEventState {
 
   finishReplay(): NativeChatMessage[] {
     this.replaying = false
-    this.cleanReplay()
+    cleanReplay(this.replayMessages)
     return [...this.replayMessages]
   }
 
@@ -59,6 +76,10 @@ export class AcpSessionEventState {
     prompt?: string,
     requestOrigin?: NativeSessionRequestOrigin
   ): AcpActivePrompt {
+    if (this.activePrompt?.continuation) {
+      this.finishPrompt(this.activePrompt)
+    }
+    this.continuations.promptStarted(turnId)
     this.activity.reset()
     const active = {
       turnId,
@@ -90,6 +111,11 @@ export class AcpSessionEventState {
     return this.activePrompt
   }
 
+  /** Agent work no Studio prompt owns: a continuation, or calls left running when one settled. */
+  hasBackgroundWork(): boolean {
+    return this.activePrompt ? this.activePrompt.continuation === true : this.openCalls.running()
+  }
+
   getContext(): {
     contextUsage?: NativeChatContextUsage
     contextCompaction?: NativeChatContextCompaction
@@ -106,6 +132,8 @@ export class AcpSessionEventState {
     }
     this.activePrompt = null
     this.promptSettled = true
+    this.continuations.promptSettled()
+    this.openCalls.clear()
     this.emit({
       binding: this.binding,
       lifecycle: { state: 'interrupted', turnId: active.turnId, timestamp: Date.now() }
@@ -118,6 +146,11 @@ export class AcpSessionEventState {
     }
     this.activePrompt = null
     this.promptSettled = true
+    this.rounds.settled(active.assistantText, error)
+    this.continuations.promptSettled()
+    if (!error && !active.continuation) {
+      this.continuations.checkRunAfterSettle((turnId) => this.openContinuation(turnId))
+    }
     this.emit({
       binding: this.binding,
       ...(error ? { error } : {}),
@@ -143,12 +176,18 @@ export class AcpSessionEventState {
         ...(contextCompaction ? { contextCompaction } : {})
       })
     }
+    if (!this.replaying) {
+      this.openCalls.observe(params)
+    }
+    this.rounds.observe(params)
+    this.continueSettledTurn(params)
     const active = this.activePrompt
     const segment = this.activity.segment
-    const activity = this.activity.receive(
+    const received = this.activity.receive(
       params,
       active?.turnId ?? `${this.binding.agent}-history`
     )
+    const activity = received && active && !this.replaying ? markRound(active, received) : received
     if (activity) {
       if (this.replaying || !active) {
         // Replay carries no provider time; the load time would claim a "Worked for 0s" turn.
@@ -182,7 +221,7 @@ export class AcpSessionEventState {
       // while keeping the turn's tools left a reopened chat with "Worked for 0s" and no answer.
       this.appendReplay({ ...update, role })
       if (!this.replaying && role === 'user') {
-        this.cleanReplay()
+        cleanReplay(this.replayMessages)
       }
       return
     }
@@ -190,14 +229,14 @@ export class AcpSessionEventState {
       return
     }
     active.assistantText = update.replace ? update.text : `${active.assistantText}${update.text}`
-    const message = {
+    const message = markRound(active, {
       ...nativeMessage(
         `${active.turnId}:assistant${this.activity.segment ? `:${this.activity.segment}` : ''}`,
         'assistant',
         active.assistantText
       ),
       turnId: active.turnId
-    }
+    })
     const index = this.replayMessages.findIndex((row) => row.id === message.id)
     if (index === -1) {
       this.replayMessages.push(message)
@@ -212,6 +251,8 @@ export class AcpSessionEventState {
   }
 
   clear(): void {
+    this.continuations.clear()
+    this.openCalls.clear()
     this.activity.reset()
     this.activePrompt = null
     this.replaying = false
@@ -219,6 +260,37 @@ export class AcpSessionEventState {
     this.replayMessages = []
     this.contextUsage = undefined
     this.contextCompaction = undefined
+  }
+
+  private openContinuation(turnId: string): void {
+    if (this.activePrompt || !this.promptSettled || this.replaying) {
+      return
+    }
+    this.activity.reset()
+    const active = { turnId, assistantText: '', aborted: false, continuation: true as const }
+    this.activePrompt = active
+    this.rounds.opened(this.binding.sessionId)
+    this.emit({
+      binding: this.binding,
+      lifecycle: { state: 'working', turnId, timestamp: Date.now() }
+    })
+    this.continuations.touch(() => this.finishPrompt(active))
+  }
+
+  /** Agent work after the prompt settled runs as its own turn until the agent goes quiet. */
+  private continueSettledTurn(params: Record<string, unknown> | undefined): void {
+    if (this.replaying) {
+      return
+    }
+    const turnId =
+      !this.activePrompt && this.promptSettled ? this.continuations.openFor(params) : null
+    if (turnId) {
+      this.openContinuation(turnId)
+    }
+    const active = this.activePrompt
+    if (active?.continuation && isAcpAgentWorkUpdate(params)) {
+      this.continuations.touch(() => this.finishPrompt(active))
+    }
   }
 
   private appendReplay(update: {
@@ -256,74 +328,4 @@ export class AcpSessionEventState {
       this.replayMessageIds.set(row, update.messageId)
     }
   }
-
-  /** Replayed user rows show the user's words, not what Studio added for the Agent. */
-  private cleanReplay(): void {
-    for (const message of this.replayMessages) {
-      if (message.role === 'user') {
-        message.blocks = message.blocks.map((block) =>
-          block.type === 'text'
-            ? { ...block, text: stripStudioPromptDecorations(block.text) }
-            : block
-        )
-      }
-    }
-  }
-}
-
-function nativeMessage(
-  id: string,
-  role: NativeChatMessage['role'],
-  text: string
-): NativeChatMessage {
-  return {
-    id,
-    role,
-    blocks: [{ type: 'text', text }],
-    timestamp: Date.now(),
-    source: 'hook'
-  }
-}
-
-function sessionUpdateText(params: Record<string, unknown> | undefined): {
-  text: string
-  replace: boolean
-  role: NativeChatMessage['role'] | null
-  messageId?: string
-} {
-  const value = params?.update ?? params?.sessionUpdate
-  const update = isAcpObject(value) ? value : params
-  const kind = String(update?.sessionUpdate ?? update?.type ?? '')
-  if (
-    !['agent_message_chunk', 'agent_message', 'user_message_chunk', 'user_message'].includes(kind)
-  ) {
-    return { text: '', replace: false, role: null }
-  }
-  const content = update?.content ?? update?.message ?? update?.text
-  const text = textFromValue(content)
-  const role = kind.startsWith('user_') ? 'user' : 'assistant'
-  const messageId = typeof update?.messageId === 'string' ? update.messageId : undefined
-  return {
-    text,
-    replace: kind === 'agent_message' || kind === 'user_message',
-    role,
-    ...(messageId ? { messageId } : {})
-  }
-}
-
-function textFromValue(value: unknown): string {
-  if (typeof value === 'string') {
-    return value
-  }
-  if (Array.isArray(value)) {
-    return value.map(textFromValue).filter(Boolean).join('')
-  }
-  if (!isAcpObject(value)) {
-    return ''
-  }
-  return textFromValue(value.text ?? value.content ?? value.value)
-}
-
-function isAcpObject(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object'
 }

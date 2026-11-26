@@ -12,7 +12,7 @@ import { BrowserManagerVisibility } from './browser-manager-visibility'
 
 export abstract class BrowserManagerNavigation extends BrowserManagerVisibility {
   // Why: navigator.userAgent (read by Google's auth JS) reflects the WebContents UA,
-  // not the request header, so the header-level Firefox switch in setupGoogleAuthUserAgentOverride
+  // not the request header, so the header-level stock-UA switch in setupGoogleAuthUserAgentOverride
   // must be matched here per navigation or the two layers disagree — itself a bot tell.
   // Restores the session's base identity off the auth hosts. Native-UA profiles opt out
   // of the whole clean-UA path, so they keep their untouched identity everywhere.
@@ -23,9 +23,8 @@ export abstract class BrowserManagerNavigation extends BrowserManagerVisibility 
   ): void {
     const browserPageId = this.tabIdByWebContentsId.get(guest.id)
     // Why: popup child windows get these policies but are never in tabIdByWebContentsId, so a direct
-    // lookup misses the native-UA opt-out and would hand a native profile's popup the Firefox UA.
-    // That is worse than doing nothing: native sessions skip setupGoogleAuthUserAgentOverride, so
-    // the popup would send the raw Electron UA on the wire while navigator.userAgent claims Firefox.
+    // lookup misses the native-UA opt-out and would rewrite a native profile's popup identity,
+    // which native mode promises to leave untouched.
     const ownerTabId = this.resolveBrowserTabIdForGuestWebContentsId(guest.id)
     // Session state is authoritative before renderer registration and after a native profile imports a source UA.
     const mode =
@@ -34,7 +33,7 @@ export abstract class BrowserManagerNavigation extends BrowserManagerVisibility 
     if (mode === 'native') {
       return
     }
-    const firefoxUa = googleAuthUserAgent()
+    const authUa = googleAuthUserAgent()
     const overrideState = this.authUserAgentOverrideStateByGuestId.get(guest.id)
     const latestPendingOverride = overrideState?.pending.at(-1)
     const confirmedOverride = overrideState?.confirmed
@@ -44,10 +43,10 @@ export abstract class BrowserManagerNavigation extends BrowserManagerVisibility 
         : confirmedOverride
     const currentUa = currentOverride?.userAgent ?? guest.getUserAgent()
     const nextUa = isGoogleAuthUrl(url)
-      ? firefoxUa
+      ? authUa
       : // Only restore when the auth-host override is actually in place, so normal
         // navigation never touches the session UA.
-        currentUa === firefoxUa
+        currentUa === authUa
         ? guest.session.getUserAgent()
         : null
     let authOverrideIssuedOverCdp = false
@@ -62,7 +61,7 @@ export abstract class BrowserManagerNavigation extends BrowserManagerVisibility 
         if (this.canOverrideUserAgentOverCdp(guest)) {
           authOverrideIssuedOverCdp = true
           // Why: go through the viewport builder rather than writing nextUa raw, so both CDP writers
-          // resolve one identity for this URL — Firefox on auth hosts, the profile's clean base off
+          // resolve one identity for this URL — the stock UA on auth hosts, the profile's clean base off
           // them, any mobile preset preserved. Writing the session UA directly would put the
           // unlaundered Electron token back on the wire.
           void this.applyAuthUserAgentOverrideOverCdp(
@@ -188,8 +187,8 @@ export abstract class BrowserManagerNavigation extends BrowserManagerVisibility 
 
   // Why: Emulation.setUserAgentOverride is set once and stands across every later navigation,
   // outranking setUserAgent for navigator.userAgent. A viewport preset applied before reaching an
-  // auth host would otherwise pin navigator.userAgent to the Chrome-shaped preset UA while the
-  // request header says Firefox — the two-layer disagreement this scope exists to remove.
+  // auth host would otherwise pin navigator.userAgent to the cleaned preset UA while the
+  // request header carries the stock UA — the two-layer disagreement this scope exists to remove.
   protected reapplyViewportUserAgentOverride(
     guest: Electron.WebContents,
     browserTabId: string,
@@ -220,7 +219,7 @@ export abstract class BrowserManagerNavigation extends BrowserManagerVisibility 
         url: url ?? this.resolveTabNavigationUrl(guest),
         mobile,
         // Why: the session UA is the profile's stable base identity. guest.getUserAgent() is not:
-        // applyGoogleAuthUserAgent leaves it pinned to the Firefox auth UA once a guest switches to
+        // applyGoogleAuthUserAgent leaves it pinned to the stock auth UA once a guest switches to
         // the CDP override, so reading it back here would republish that identity on ordinary hosts.
         baseUserAgent: cleanElectronUserAgent(baseUserAgent ?? guest.session.getUserAgent())
       })
@@ -250,6 +249,14 @@ export abstract class BrowserManagerNavigation extends BrowserManagerVisibility 
       origin: safeOrigin(targetUrl),
       action: 'opened-in-orca'
     })
+    const ownerTabId = this.resolveBrowserTabIdForGuestWebContentsId(openerGuest.id)
+    if (ownerTabId) {
+      this.pageEvents.emit(ownerTabId, {
+        kind: 'popup',
+        action: 'window',
+        origin: safeOrigin(targetUrl)
+      })
+    }
     // Why: match Electron's child-window lifecycle so closing the owning tab doesn't orphan session-bearing popups.
     const closePopupWithOpener = (): void => popup.close()
     openerGuest.once('destroyed', closePopupWithOpener)

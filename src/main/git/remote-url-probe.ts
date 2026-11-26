@@ -5,6 +5,12 @@ import {
 import { gitExecFileAsync } from './runner'
 import { isStableMissingGitRemoteError } from './stable-missing-git-remote-error'
 import type { GitAdmissionTier } from './command-runner/git-exec-options'
+import {
+  forgetMissingRemote,
+  missingRemoteError,
+  missingRemoteSignature,
+  rememberMissingRemote
+} from './missing-remote-memo'
 
 /**
  * The `git remote get-url` probe every forge integration runs to decide whether
@@ -42,13 +48,27 @@ export async function readRemoteUrl(
     })
     return stdout
   }
-  const { stdout } = await gitExecFileAsync(['remote', 'get-url', remoteName], {
-    cwd: context.repoPath,
-    timeout: REMOTE_URL_PROBE_TIMEOUT_MS,
-    ...(context.wslDistro ? { wslDistro: context.wslDistro } : {}),
-    ...(context.admissionTier ? { admissionTier: context.admissionTier } : {})
-  })
-  return stdout
+  const memo = context.wslDistro
+    ? { known: false, signature: undefined }
+    : await missingRemoteSignature(context.repoPath, remoteName)
+  if (memo.known) {
+    throw missingRemoteError(remoteName)
+  }
+  try {
+    const { stdout } = await gitExecFileAsync(['remote', 'get-url', remoteName], {
+      cwd: context.repoPath,
+      timeout: REMOTE_URL_PROBE_TIMEOUT_MS,
+      ...(context.wslDistro ? { wslDistro: context.wslDistro } : {}),
+      ...(context.admissionTier ? { admissionTier: context.admissionTier } : {})
+    })
+    forgetMissingRemote(context.repoPath, remoteName)
+    return stdout
+  } catch (error) {
+    if (isStableMissingGitRemoteError(error)) {
+      rememberMissingRemote(context.repoPath, remoteName, memo.signature)
+    }
+    throw error
+  }
 }
 
 const TRANSIENT_PROBE_PATTERNS = [

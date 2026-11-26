@@ -3,6 +3,8 @@ import type { StudioAgentWorkspaceMigrationCommit } from '../../shared/studio-ag
 import { parseWorkspaceKey } from '../../shared/workspace-scope'
 import { splitWorktreeId } from '../../shared/worktree/id'
 import { managedAgentWorkspaceHost } from '../native-session/managed-agent-workspace-host'
+import { studioProjectWorkspace } from '../../shared/studio-project-directory'
+import { isStudioProjectSubfolder } from './studio-project-subfolder'
 
 type Source = Pick<
   Store,
@@ -24,6 +26,20 @@ export function assertStudioAgentMigrationRegistration(
   if (
     target.workspaceId === previous.workspaceId &&
     target.workspacePath === previous.workspacePath
+  ) {
+    return
+  }
+  // A project department's members share the project's own directory (or a folder inside it),
+  // which no Agent owns.
+  if (
+    source.getRepos().some((repo) => {
+      const project = studioProjectWorkspace(repo)
+      return (
+        project.workspaceId === target.workspaceId &&
+        target.workspacePath !== null &&
+        isStudioProjectSubfolder(project.workspacePath, target.workspacePath)
+      )
+    })
   ) {
     return
   }

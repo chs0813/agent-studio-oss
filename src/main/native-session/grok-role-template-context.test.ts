@@ -193,7 +193,8 @@ describe('ORG5 Grok native per-turn instance context', () => {
     expect(managedAgentRoleTemplateRuntimeSupports(oldHost, 'openclaw')).toBe(false)
     expect(
       managedAgentRoleTemplateRuntimeSupports({ roleTemplateSystems: ['opencode'] }, 'opencode')
-    ).toBe(false)
+    ).toBe(true)
+    expect(managedAgentRoleTemplateRuntimeSupports(oldHost, 'opencode')).toBe(false)
     expect(managedAgentRoleTemplateRuntimeSupports(oldHost, 'hermes')).toBe(false)
     expect(
       managedAgentRoleTemplateRuntimeSupports({ roleTemplateSystems: ['hermes'] }, 'hermes')

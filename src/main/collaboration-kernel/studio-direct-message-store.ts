@@ -17,15 +17,12 @@ const schema = z
     callerTurnId: z.string(),
     roomId: z.string().nullable(),
     text: z.string(),
-    status: z.enum([
-      'queued',
-      'delivered',
-      'replied',
-      'no_reply',
-      'failed',
-      'unknown',
-      'held_quota'
-    ]),
+    // Compatibility: rows written while quota stops were held read as plain failures. Exit when
+    // no stored direct message carries 'held_quota' (removed 2026-11-17).
+    status: z.preprocess(
+      (value) => (value === 'held_quota' ? 'failed' : value),
+      z.enum(['queued', 'delivered', 'replied', 'no_reply', 'failed', 'unknown'])
+    ),
     retry: z
       .object({ count: z.number().int().min(0).max(3), dueAt: z.string().nullable() })
       .strict()

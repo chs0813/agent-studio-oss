@@ -61,7 +61,7 @@ export async function runOpenClawAcpPrompt(
   if (host.isQuarantined()) {
     throw new Error('openclaw_session_quarantined')
   }
-  if (host.isPromptInFlight() || host.eventState.getActivePrompt()) {
+  if (host.isPromptInFlight() || host.eventState.getStudioPrompt()) {
     throw new Error('OpenClaw session is already processing a turn')
   }
   host.setPromptInFlight(true)
@@ -72,7 +72,7 @@ export async function runOpenClawAcpPrompt(
     if (host.isQuarantined()) {
       throw new Error('openclaw_session_quarantined')
     }
-    if (host.eventState.getActivePrompt()) {
+    if (host.eventState.getStudioPrompt()) {
       throw new Error('OpenClaw session is already processing a turn')
     }
     options?.beforeSend()

@@ -1,7 +1,5 @@
-import { execFile } from 'node:child_process'
-import { existsSync } from 'node:fs'
-import { homedir } from 'node:os'
-import path from 'node:path'
+import { runProcess } from '../../shared/child-process/run-process'
+import { antigravityCliPath } from '../antigravity-acp/antigravity-native-acp'
 
 const KEYRING_SERVICE = 'gemini'
 // Why: only the CLI's own item trusts /usr/bin/security; the ACP item would raise a macOS prompt.
@@ -18,22 +16,15 @@ export type AntigravityKeychainDeps = {
   now: () => number
 }
 
-function runFile(program: string, args: string[], timeoutMs: number): Promise<string> {
-  return new Promise((resolve, reject) => {
-    execFile(program, args, { timeout: timeoutMs, maxBuffer: 1024 * 1024 }, (error, stdout) =>
-      error ? reject(error) : resolve(stdout)
-    )
-  })
+async function runFile(program: string, args: string[], timeoutMs: number): Promise<string> {
+  const result = await runProcess({ program, args, timeoutMs, maxOutputBytes: 1024 * 1024 })
+  if (result.code !== 0 || result.timedOut) {
+    throw new Error(`${program} exited ${result.timedOut ? 'on timeout' : String(result.code)}`)
+  }
+  return result.stdout
 }
 
-export function antigravityCliPath(): string | null {
-  const candidates = [
-    path.join(homedir(), '.local', 'bin', 'agy'),
-    '/opt/homebrew/bin/agy',
-    '/usr/local/bin/agy'
-  ]
-  return candidates.find((candidate) => existsSync(candidate)) ?? null
-}
+export { antigravityCliPath }
 
 const defaultDeps: AntigravityKeychainDeps = {
   platform: process.platform,

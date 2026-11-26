@@ -35,7 +35,7 @@ export function mergeNativeChatMessages(
   return mergeNativeChatMessagesWith(existing, incoming, NATIVE_CHAT_SOURCE_PRIORITY)
 }
 
-/** Cap a message list to its most-recent `limit` entries. The base read is
+/** Cap a message list to about its most-recent `limit` entries, from a turn's prompt. The base read is
  *  already windowed; this keeps the live-append tail bounded to the same window
  *  so a long run can't grow the list without limit. A non-positive limit means
  *  "no cap". Returns the input reference when no trim is needed. */
@@ -46,7 +46,12 @@ export function boundNativeChatWindow(
   if (limit <= 0 || messages.length <= limit) {
     return messages as NativeChatMessage[]
   }
-  return messages.slice(messages.length - limit)
+  // Why: a cut inside a turn dropped its prompt, so the turn's work hung under an older prompt
+  // and folded as one run spanning days. Cut back to the prompt that opens the turn.
+  const cut = messages.length - limit
+  const prompt = messages.findLastIndex((message, index) => index <= cut && message.role === 'user')
+  const start = prompt === -1 ? cut : prompt
+  return start === 0 ? (messages as NativeChatMessage[]) : messages.slice(start)
 }
 
 /** Stateful id-dedup merger that caches the id→index map across appends so a
@@ -113,8 +118,77 @@ function applyIncoming(
       continue
     }
     const current = list[at]!
-    if (priority[message.source] >= priority[current.source]) {
-      list[at] = message
+    if (priority[message.source] < priority[current.source]) {
+      continue
+    }
+    if (isSplitTranscriptRow(current, message)) {
+      appendSplitRow(list, indexById, message)
+      continue
+    }
+    list[at] = message
+  }
+}
+
+/** Claude writes one provider message as several JSONL rows (thinking, text, each tool
+ *  call) under one `message.id`. A full read keeps every row; the live tail used to let
+ *  the later row replace the earlier one, so what the agent said mid-turn vanished until
+ *  the chat was reopened. Rows with no content in common are parts, not re-emissions. */
+function isSplitTranscriptRow(current: NativeChatMessage, incoming: NativeChatMessage): boolean {
+  if (current.source !== 'transcript' || incoming.source !== 'transcript') {
+    return false
+  }
+  return incoming.blocks.length > 0 && !sharesContent(current, incoming)
+}
+
+/** A part re-emitted later (live tail overlapping the base read, or a growing text row)
+ *  must update the row it came from rather than add a copy, so every row already
+ *  carrying this provider id is checked first. Only split rows reach this scan. */
+function appendSplitRow(
+  list: NativeChatMessage[],
+  indexById: Map<string, number>,
+  message: NativeChatMessage
+): void {
+  const prefix = `${message.id}#`
+  let parts = 0
+  for (let at = 0; at < list.length; at += 1) {
+    const row = list[at]!
+    const isPart = row.id.startsWith(prefix)
+    if (row.id !== message.id && !isPart) {
+      continue
+    }
+    if (isPart) {
+      parts = Math.max(parts, Number(row.id.slice(prefix.length)) || 0)
+    }
+    if (sharesContent(row, message)) {
+      list[at] = { ...message, id: row.id }
+      return
     }
   }
+  const id = `${message.id}#${parts + 1}`
+  indexById.set(id, list.length)
+  list.push({ ...message, id })
+}
+
+function sharesContent(a: NativeChatMessage, b: NativeChatMessage): boolean {
+  const seen = new Set(a.blocks.map(blockSignature))
+  if (b.blocks.some((block) => seen.has(blockSignature(block)))) {
+    return true
+  }
+  const aText = streamedText(a)
+  const bText = streamedText(b)
+  return aText !== '' && bText !== '' && (aText.startsWith(bText) || bText.startsWith(aText))
+}
+
+function streamedText(message: NativeChatMessage): string {
+  return message.blocks.map((block) => (block.type === 'text' ? block.text : '')).join('')
+}
+
+function blockSignature(block: NativeChatMessage['blocks'][number]): string {
+  if (block.type === 'text') {
+    return `text:${block.text}`
+  }
+  if (block.type === 'tool-call' || block.type === 'tool-result') {
+    return `${block.type}:${block.callId ?? JSON.stringify(block)}`
+  }
+  return JSON.stringify(block)
 }

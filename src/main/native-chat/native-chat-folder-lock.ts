@@ -1,7 +1,11 @@
+import { homedir } from 'node:os'
+import { dirname } from 'node:path'
 import { isPathInsideOrEqual } from '../../shared/cross-platform-path'
 import { normalizeNativeChatQueueScope } from './native-chat-message-queue-identity'
-import { resolve } from 'node:path'
-import { sameNativeQuotaIdentity } from '../native-session/native-quota-identity'
+import { canonicalNativeChatFolder } from './native-chat-canonical-folder'
+import { nativeChatFolderWritesOf } from './native-chat-folder-writes'
+import { canStartNativeChatTurn } from './native-chat-turn-admission'
+import { areNativeChatFolderPeers } from './native-chat-folder-coordinators'
 import type {
   NativeChatQueueItem,
   NativeChatQueueScope,
@@ -11,7 +15,6 @@ import {
   nativeChatQueueScopeKey,
   type NativeChatMessageQueueStore
 } from './native-chat-message-queue-store'
-import { nativeChatQuotaRecoverableItems } from '../../shared/native-chat-message-queue'
 
 export type NativeChatFolderHolder = NonNullable<NativeChatQueueSnapshot['folderHolder']>
 
@@ -28,11 +31,34 @@ export function nativeChatFolderHoldExpiry(holder: NativeChatFolderHolder): numb
 
 function folderOf(scope: Pick<NativeChatQueueScope, 'binding'>): string | null {
   const cwd = scope.binding.cwd?.trim()
-  return cwd ? resolve(cwd) : null
+  return cwd ? canonicalNativeChatFolder(cwd) : null
 }
 
 function foldersOverlap(left: string, right: string): boolean {
   return isPathInsideOrEqual(left, right) || isPathInsideOrEqual(right, left)
+}
+
+/**
+ * Whether a chat launched in `folder` waits for others' edits below it. Why: 11-19 an Agent
+ * opened at the home folder (e.g. /Users/alice) held every project under home. The home folder, its
+ * parents, a disk root and a mounted volume root are launch places, not one project to guard.
+ */
+function guardsFolder(folder: string): boolean {
+  if (isPathInsideOrEqual(folder, canonicalNativeChatFolder(homedir()))) {
+    return false
+  }
+  return dirname(folder) !== folder && !/^\/Volumes\/[^/]+\/?$/.test(folder)
+}
+
+/**
+ * A chat waits only for a reply that has edited files inside its folder. The holder's launch
+ * folder says nothing about where it writes (see native-chat-folder-writes), so it is not used.
+ */
+function wroteInside(folder: string, holderScopeKey: string): boolean {
+  return (
+    guardsFolder(folder) &&
+    nativeChatFolderWritesOf(holderScopeKey).some((path) => isPathInsideOrEqual(folder, path))
+  )
 }
 
 export function nativeChatFolderHolders(
@@ -75,7 +101,6 @@ export function findNativeChatFolderHolder(
   const own = nativeChatQueueScopeKey(scope)
   const holders = nativeChatFolderHolders(store)
   const holder = holders.find((entry) => {
-    const other = folderOf(entry.scope)
     const sameAgent = !!managedAgentId && entry.scope.binding.managedAgentId === managedAgentId
     // An unknown turn keeps its own Agent fenced; unrelated Agents retain the bounded folder wait.
     const expired =
@@ -85,7 +110,14 @@ export function findNativeChatFolderHolder(
     return (
       !expired &&
       nativeChatQueueScopeKey(entry.scope) !== own &&
-      (sameAgent || (folder !== null && other !== null && foldersOverlap(folder, other)))
+      (sameAgent ||
+        (folder !== null &&
+          wroteInside(folder, nativeChatQueueScopeKey(entry.scope)) &&
+          // A project manager and its own unit's members share the project folder on purpose.
+          !areNativeChatFolderPeers(
+            scope.binding.managedAgentId,
+            entry.scope.binding.managedAgentId
+          )))
     )
   })
   if (!holder) {
@@ -105,29 +137,10 @@ export function findNativeChatFolderHolder(
 
 /** Why a scope's queued messages cannot go out right now, for its snapshot. */
 export function nativeChatQueueBlock(
-  store: Pick<
-    NativeChatMessageQueueStore,
-    'getScopeState' | 'listStarted' | 'listScopeStates' | 'listQuotaHolds'
-  >,
+  store: Pick<NativeChatMessageQueueStore, 'getScopeState' | 'listStarted' | 'listScopeStates'>,
   scope: NativeChatQueueScope,
   items: readonly NativeChatQueueItem[]
-): Pick<
-  NativeChatQueueSnapshot,
-  'blockedReason' | 'folderHolder' | 'blockedSince' | 'quotaResetAt'
-> {
-  const queued = nativeChatQuotaRecoverableItems(items)[0]
-  const hold =
-    queued?.quotaIdentity &&
-    store
-      .listQuotaHolds()
-      .find((entry) => sameNativeQuotaIdentity(entry.identity, queued.quotaIdentity ?? null))
-  if (hold) {
-    return {
-      blockedReason: 'quota_exhausted',
-      blockedSince: hold.observedAt,
-      ...(hold.resetAt ? { quotaResetAt: hold.resetAt } : {})
-    }
-  }
+): Pick<NativeChatQueueSnapshot, 'blockedReason' | 'folderHolder' | 'blockedSince'> {
   const external = store.getScopeState(nativeChatQueueScopeKey(scope))
   if (external?.state === 'working') {
     return { blockedReason: 'external_working', blockedSince: external.updatedAt }
@@ -171,7 +184,15 @@ export function nativeChatQueueSnapshot(
 ) {
   const normalized = normalizeNativeChatQueueScope(scope)
   const items = store.list(nativeChatQueueScopeKey(normalized))
-  return { ...normalized, items, ...nativeChatQueueBlock(store, normalized, items) }
+  const wakeHeldItemIds = items
+    .filter((item) => item.status === 'queued' && !canStartNativeChatTurn(item))
+    .map((item) => item.id)
+  return {
+    ...normalized,
+    items,
+    ...nativeChatQueueBlock(store, normalized, items),
+    ...(wakeHeldItemIds.length > 0 ? { wakeHeldItemIds } : {})
+  }
 }
 
 /** Read-only archive gate over the same holders and queue reservations used by dispatch. */
@@ -182,6 +203,12 @@ export function hasNativeChatFolderActivity(
   const holds = nativeChatFolderHolders(store).map((entry) => entry.scope)
   const waiting = store.listOpenItems().filter((item) => item.status === 'queued')
   return [...holds, ...waiting].some((scope) =>
-    Boolean(scope.binding.cwd && foldersOverlap(resolve(folderPath), resolve(scope.binding.cwd)))
+    Boolean(
+      scope.binding.cwd &&
+      foldersOverlap(
+        canonicalNativeChatFolder(folderPath),
+        canonicalNativeChatFolder(scope.binding.cwd)
+      )
+    )
   )
 }

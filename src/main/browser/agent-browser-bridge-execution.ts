@@ -48,13 +48,11 @@ export abstract class AgentBrowserBridgeExecution extends AgentBrowserBridgeTabs
    * interception the caller configured is silently gone (#16367).
    */
   protected reinitializeIfDaemonIdledOut(sessionName: string, session: SessionState): void {
-    if (
-      this.agentBrowserIdleTimeoutMs === null ||
-      Date.now() - session.lastCommandAt < this.agentBrowserIdleTimeoutMs
-    ) {
+    if (!this.isDaemonIdledOut(session)) {
       return
     }
     session.initialized = false
+    session.hasDeltaBaseline = false
     if (session.activeInterceptPatterns.length > 0) {
       this.pendingInterceptRestore.set(sessionName, [...session.activeInterceptPatterns])
     }
@@ -92,7 +90,7 @@ export abstract class AgentBrowserBridgeExecution extends AgentBrowserBridgeTabs
 
     const needsInit = !session.initialized
     // Why: a restarted named daemon auto-launches Chrome unless every invocation reasserts Orca's CDP owner.
-    args.push('--cdp', String(session.proxy.getPort()))
+    args.push('--cdp', session.cdpEndpoint)
 
     // Why: exec passthrough can produce a large argv; spreading into push risks V8 argument limits.
     for (const commandArg of commandArgs) {
@@ -128,7 +126,7 @@ export abstract class AgentBrowserBridgeExecution extends AgentBrowserBridgeTabs
             '--session',
             sessionName,
             '--cdp',
-            String(session.proxy.getPort()),
+            session.cdpEndpoint,
             'network',
             'route',
             urlPattern,

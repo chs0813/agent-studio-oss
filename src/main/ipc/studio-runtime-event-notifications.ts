@@ -42,17 +42,11 @@ export async function notifyStudioRuntimeEvents(
                 count: first.approvalDigest.groups.reduce((sum, group) => sum + group.count, 0)
               }
             )
-        : first.kind === 'quota' && first.state === 'recovered'
-          ? translateMain(
-              'agentStudio.runtimeParameters.quotaRecoveredNotice',
-              '{{provider}} quota recovered; {{count}} item(s) resumed.',
-              { provider: first.objectId.replace('recovery:', ''), count: first.count ?? 0 }
-            )
-          : translateMain(
-              'agentStudio.events.notification',
-              '{{count}} runtime finding(s) need attention',
-              { count: events.length }
-            )
+        : translateMain(
+            'agentStudio.events.notification',
+            '{{count}} runtime finding(s) need attention',
+            { count: events.length }
+          )
     },
     settings.notifications,
     () => open(first.id)

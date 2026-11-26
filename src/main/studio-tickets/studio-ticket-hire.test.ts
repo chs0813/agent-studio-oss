@@ -208,11 +208,14 @@ it('fills a vacant post in its own department instead of adding one in the reque
   expect(addMember).not.toHaveBeenCalledWith('dev-room', result.agentId)
 })
 
-it('hires an Antigravity Agent from a request that names the native Antigravity system', async () => {
+it.each([
+  ['antigravity', 'Antigravity'],
+  ['opencode', 'OpenCode']
+])('hires a %s Agent from the native system request', async (system, label) => {
   const hire = HireSubmissionSchema.parse({
     postName: '测试',
     responsibilities: '回归',
-    system: 'antigravity',
+    system,
     modelTier: 'standard',
     permissions: ['department'],
     expectedUsage: '每天一次',
@@ -237,6 +240,6 @@ it('hires an Antigravity Agent from a request that names the native Antigravity 
     },
     { ...ticket, hire }
   )
-  expect(created[0]?.instance.system).toBe('antigravity')
-  expect(result.displayName).toBe('开发部 · 测试 · Antigravity')
+  expect(created[0]?.instance.system).toBe(system)
+  expect(result.displayName).toBe(`开发部 · 测试 · ${label}`)
 })

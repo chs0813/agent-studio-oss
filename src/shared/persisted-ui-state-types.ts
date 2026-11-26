@@ -38,6 +38,10 @@ export type PersistedUIState = {
   rightSidebarWidth: number
   markdownTocPanelWidth?: number
   combinedDiffFileTreeWidth?: number
+  /** Width of the chat side panel, kept apart from the workspace sidebar so a page gets room. */
+  agentChatPanelWidth?: number
+  /** The overview card beside a chat is shown; it starts shown. */
+  agentChatOverviewOpen?: boolean
   groupBy: 'none' | 'workspace-status' | 'repo' | 'pr-status'
   sortBy: 'name' | 'smart' | 'recent' | 'repo' | 'manual'
   /** Project header ordering in `groupBy: 'repo'`, independent of `sortBy`: 'manual' uses persisted order + header drag, 'recent' by latest visible activity. */

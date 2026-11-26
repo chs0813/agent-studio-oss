@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import type { NativeChatMessage } from '../../../../shared/native-chat-types'
-import { assembleNativeChatSession } from './native-chat-session-assembler'
+import { assembleNativeChatSession, type NativeChatSources } from './native-chat-session-assembler'
 
 function msg(
   overrides: Partial<NativeChatMessage> & Pick<NativeChatMessage, 'id'>
@@ -575,5 +575,62 @@ describe('history without provider times', () => {
     expect(session.messages.map((message) => message.id)).toEqual(
       transcript.map((message) => message.id)
     )
+  })
+})
+
+describe('assembleNativeChatSession distinct rows within one provider turn', () => {
+  const row = (over: Partial<NativeChatMessage> & { id: string }): NativeChatMessage => ({
+    role: 'assistant',
+    source: 'transcript',
+    turnId: 'turn-1',
+    timestamp: 100,
+    blocks: [{ type: 'text', text: over.id }],
+    ...over
+  })
+  const assemble = (sources: NativeChatSources) =>
+    assembleNativeChatSession({ sources, sessionId: 's', agent: 'codex' }).messages.map(
+      (message) => message.id
+    )
+
+  it('keeps every commentary message and tool call a turn records', () => {
+    const tool = (id: string, timestamp: number) =>
+      row({
+        id,
+        role: 'tool',
+        timestamp,
+        blocks: [{ type: 'tool-call', name: 'shell', input: id, callId: id }]
+      })
+    expect(
+      assemble({
+        transcript: [
+          row({ id: 'msg_a', blocks: [{ type: 'text', text: 'first I read the plan' }] }),
+          tool('exec-1', 110),
+          tool('exec-2', 120),
+          row({ id: 'msg_b', timestamp: 200, blocks: [{ type: 'text', text: 'done' }] })
+        ]
+      })
+    ).toEqual(['msg_a', 'exec-1', 'exec-2', 'msg_b'])
+  })
+
+  it('a late recorded earlier message does not replace the reply still streaming', () => {
+    expect(
+      assemble({
+        transcript: [row({ id: 'msg_a', timestamp: 1_000 })],
+        hook: [row({ id: 'msg_b', source: 'hook', timestamp: 9_000 })]
+      })
+    ).toEqual(['msg_a', 'msg_b'])
+  })
+
+  it('each recorded segment replaces its own live copy, not the latest one', () => {
+    const live = (id: string, text: string, timestamp: number) =>
+      row({ id, source: 'hook', timestamp, blocks: [{ type: 'text', text }] })
+    const recorded = (id: string, text: string, timestamp: number) =>
+      row({ id, timestamp, blocks: [{ type: 'text', text }] })
+    expect(
+      assemble({
+        transcript: [recorded('r1', 'checking files', 1_000), recorded('r2', 'all done', 9_000)],
+        hook: [live('t:assistant:1', 'checking', 1_000), live('t:assistant:2', 'all done', 9_000)]
+      })
+    ).toEqual(['r1', 'r2'])
   })
 })

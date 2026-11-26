@@ -85,6 +85,11 @@ export function RoomListPane({
           'flex h-9 shrink-0 items-center gap-2 border-b border-sidebar-border',
           embedded ? 'pl-3 pr-10' : 'pl-3 pr-2'
         )}
+        style={
+          !embedded
+            ? { paddingLeft: 'calc(0.75rem + var(--collection-header-left-inset, 0px))' }
+            : undefined
+        }
       >
         <div className="flex min-w-0 flex-1 items-baseline gap-1.5">
           <h1 className="truncate text-sm font-semibold">

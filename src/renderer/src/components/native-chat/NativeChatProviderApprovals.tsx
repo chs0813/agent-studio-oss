@@ -3,17 +3,24 @@ import { toast } from 'sonner'
 import type { NativeSessionApproval } from '../../../../shared/native-session-controls'
 import { NativeChatApprovalCard } from './NativeChatApprovalCard'
 import { NativeChatQuestionAnswerCard } from './NativeChatQuestionAnswerCard'
+import { useNativeApprovalsOnScreen } from './native-approvals-on-screen'
 
 export function NativeChatProviderApprovals({
   approvals,
   respond,
-  acknowledge
+  acknowledge,
+  variant = 'inline'
 }: {
   approvals: NativeSessionApproval[]
+  variant?: 'inline' | 'embedded'
   acknowledge?: (id: string) => Promise<void>
   respond: (id: string, option: string) => Promise<void>
 }): React.JSX.Element {
   const received = useRef(new Set<string>())
+  useNativeApprovalsOnScreen(
+    approvals.map((approval) => approval.id),
+    variant === 'inline'
+  )
   useEffect(() => {
     for (const approval of approvals) {
       if (received.current.has(approval.id)) {
@@ -61,6 +68,7 @@ export function NativeChatProviderApprovals({
                 }))
               }}
               onChoose={choose(approval.id)}
+              variant={variant}
             />
           )}
         </fieldset>

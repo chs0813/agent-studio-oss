@@ -18,7 +18,6 @@ import {
 } from './right-sidebar-width'
 import { translate } from '@/i18n/i18n'
 import { RightSidebarPanelContent } from './right-sidebar-panel-content'
-import { agentChatSidebarCopy } from '@/i18n/agent-chat-sidebar-copy'
 import { useMeasuredWidth } from './right-sidebar-measured-width'
 import {
   isPairedWebClientWindow,
@@ -30,6 +29,7 @@ import { RightSidebarTopActivityBar } from './right-sidebar-top-activity-bar'
 import { useRightSidebarActivityItems } from './use-right-sidebar-activity-items'
 import { useRightSidebarTabRouting } from './use-right-sidebar-tab-routing'
 import { useWindowWidth } from './use-window-width'
+import { selectRightSidebarPanelWidth } from '@/store/slices/editor/actions/right-sidebar-state'
 
 const ACTIVITY_BAR_SIDE_WIDTH = 40
 
@@ -41,8 +41,12 @@ function RightSidebarInner(): React.JSX.Element {
   const rightSidebarShortcut = useShortcutLabel('sidebar.right.toggle')
   const rightSidebarOpen = useAppStore((s) => s.rightSidebarOpen)
   const activeProjectExtension = useAppStore((s) => s.activeProjectExtension)
-  const rightSidebarWidth = useAppStore((s) => s.rightSidebarWidth)
-  const setRightSidebarWidth = useAppStore((s) => s.setRightSidebarWidth)
+  const rightSidebarWidth = useAppStore(selectRightSidebarPanelWidth)
+  const setRightSidebarPanelWidth = useAppStore((s) => s.setRightSidebarPanelWidth)
+  // Why only in a chat: the expanded side panel gives a page the whole window but the chat's edge.
+  const expanded = useAppStore(
+    (s) => s.agentChatPanelExpanded && isAgentChatSurface(s.activeProjectExtension)
+  )
   const toggleRightSidebar = useAppStore((s) => s.toggleRightSidebar)
   const checksStatus = useAppStore((s) =>
     s.rightSidebarOpen && hasCurrentBusinessToolContext(s) ? getActiveChecksStatus(s) : null
@@ -82,10 +86,12 @@ function RightSidebarInner(): React.JSX.Element {
     computeMaxRightSidebarPanelWidth(windowWidth, activityBarSideWidth),
     layoutMaxWidth
   )
-  const renderedRightSidebarWidth = Math.min(
-    clampRightSidebarPanelWidth(rightSidebarWidth, windowWidth, activityBarSideWidth),
-    layoutMaxWidth
-  )
+  const renderedRightSidebarWidth = expanded
+    ? computeMaxRightSidebarPanelWidth(windowWidth, activityBarSideWidth)
+    : Math.min(
+        clampRightSidebarPanelWidth(rightSidebarWidth, windowWidth, activityBarSideWidth),
+        layoutMaxWidth
+      )
   const { containerRef, onResizeStart } = useSidebarResize<HTMLDivElement>({
     isOpen: rightSidebarOpen,
     width: renderedRightSidebarWidth,
@@ -93,7 +99,7 @@ function RightSidebarInner(): React.JSX.Element {
     maxWidth,
     deltaSign: -1,
     renderedExtraWidth: activityBarSideWidth,
-    setWidth: setRightSidebarWidth
+    setWidth: setRightSidebarPanelWidth
   })
   const topActivityStripRef = useMeasuredWidth(setTopActivityStripWidth)
 
@@ -177,14 +183,13 @@ function RightSidebarInner(): React.JSX.Element {
           borderLeft: rightSidebarOpen ? '1px solid var(--sidebar-border)' : 'none'
         }}
       >
-        {detailsMode ? (
+        {detailsMode === 'agent-chats' ? null : detailsMode ? (
+          // A chat's side panel draws its own header, with the page and view actions.
           <div className="flex h-[36px] shrink-0 items-center justify-between border-b border-border px-3 right-sidebar-header-side-inset right-sidebar-header-drag">
             <span className="text-xs font-semibold">
               {detailsMode === 'rooms'
                 ? translate('agentStudio.roomV2.details', 'Room details')
-                : detailsMode === 'agent-chats'
-                  ? agentChatSidebarCopy('heading')
-                  : translate('agentStudio.workflow.details', 'Run details')}
+                : translate('agentStudio.workflow.details', 'Run details')}
             </span>
             {closeButton}
           </div>

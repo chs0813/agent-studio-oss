@@ -153,7 +153,7 @@ export function BrowserPagePane({
 
   const zoom = useBrowserPageZoomFeedback(browserTab.id)
   const { resourceNotice, setResourceNotice } = useBrowserPageResourceNotices(browserTab.id)
-  const guestFocus = useWebviewGuestFocus(webviewRef)
+  const guestFocus = useWebviewGuestFocus(webviewRef, browserTab.id)
   const {
     focusAddressBarNow,
     focusGuestNow: focusWebviewNow,

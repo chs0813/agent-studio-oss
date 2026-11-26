@@ -63,6 +63,11 @@ export function LeftSubmenuPane({
           // the top-right of this header, which is exactly where a collection puts its controls.
           embedded ? 'pl-3 pr-10' : 'px-3'
         )}
+        style={
+          !embedded
+            ? { paddingLeft: 'calc(0.75rem + var(--collection-header-left-inset, 0px))' }
+            : undefined
+        }
       >
         <h2 className="min-w-0 flex-1 truncate text-sm font-medium">{submenu.title()}</h2>
       </header>

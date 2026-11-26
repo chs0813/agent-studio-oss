@@ -20,6 +20,7 @@ vi.mock('../right-sidebar/agent-chat-context-tab', () => ({
 vi.mock('@/store', () => ({ useAppStore: { getState: () => ({}), subscribe: () => () => {} } }))
 
 import {
+  isEntryRunning,
   markAgentCompletionSeen,
   observeAgentActivityForCompletions,
   resetAgentSessionCompletionsForTest,
@@ -83,6 +84,21 @@ describe('agent session completions', () => {
     expect(current().runningBySystem.get('codex')).toBe(1)
     expect(current().runningBySystem.get('claude')).toBe(1)
     expect([...current().runningAgentIds].sort()).toEqual(['agent-codex', 'agent-room'])
+  })
+
+  it('marks a running history conversation that has no Agent id', () => {
+    observeAgentActivityForCompletions({
+      revision: ++revision,
+      items: [],
+      unmanagedRunning: [{ system: 'codex', key: 'session:codex:t1', sessionId: 't1' }],
+      unavailable: false
+    })
+    const view = current()
+    expect(view.runningBySystem.get('codex')).toBe(1)
+    const row = { id: 'codex:history:t1', system: 'codex', sessions: [{ sessionId: 't1' }] }
+    expect(isEntryRunning(view, row)).toBe(true)
+    expect(isEntryRunning(view, { ...row, system: 'grok' })).toBe(false)
+    expect(isEntryRunning(view, { ...row, sessions: [{ sessionId: 't2' }] })).toBe(false)
   })
 
   it('marks a finished Agent once under its system and notifies for sessions', () => {

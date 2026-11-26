@@ -1,10 +1,7 @@
-import {
-  nativeChatQueueScopeKey,
-  isQuotaRefusedNativeChatItem,
-  isQuotaInterruptedNativeChatItem,
-  QUOTA_CONTINUATION_TEXT
-} from '../../shared/native-chat-message-queue'
+import { nativeChatQueueScopeKey } from '../../shared/native-chat-message-queue'
 import { isDeepStrictEqual } from 'node:util'
+import { AcpRequestError } from '../native-session/acp-json-rpc-connection'
+import { NativeSessionTurnFailedError } from '../native-session/native-session-turn-interruption'
 import type { NativeChatQueueItem } from '../../shared/native-chat-message-queue'
 import { nativeChatQueueItemId } from './native-chat-message-queue-identity'
 import { isNativeEaselRetry } from './native-chat-easel-retry'
@@ -80,12 +77,10 @@ export function findNativeQueueAttempt(
       !next ||
       successors.length !== 1 ||
       (!isNativeEaselRetry(item, next) &&
-        ((item.status !== 'failed' && !isQuotaInterruptedNativeChatItem(item)) ||
-          (!isQuotaRefusedNativeChatItem(item) &&
-            (item.failureKind === 'not_sent' ||
-              (item.failureKind !== 'execution' && !item.turnId))) ||
-          next.text !==
-            (isQuotaInterruptedNativeChatItem(item) ? QUOTA_CONTINUATION_TEXT : item.text) ||
+        (item.status !== 'failed' ||
+          item.failureKind === 'not_sent' ||
+          (item.failureKind !== 'execution' && !item.turnId) ||
+          next.text !== item.text ||
           !isDeepStrictEqual(next.easelRetry, item.easelRetry))) ||
       next.idempotencyKey !== key ||
       next.id !== nativeChatQueueItemId(nativeChatQueueScopeKey(item), key) ||
@@ -136,4 +131,23 @@ export function findManagedNativeQueueAttempt(
     itemId
   )
   return item ? { original, item } : null
+}
+
+/**
+ * How a send that threw settles. An agent that answered the turn with an error ended it: a known
+ * failure, not a send whose outcome needs review, so the queue keeps moving. A provider that
+ * refused before running anything (login expired, quota) left the message unsent.
+ */
+export function nativeQueueSendFailure(notSent: boolean | undefined, error: unknown) {
+  const answeredFailure =
+    !notSent && (error instanceof AcpRequestError || error instanceof NativeSessionTurnFailedError)
+  const refusedBeforeRun = error instanceof NativeSessionTurnFailedError && error.notStarted
+  const status = notSent || answeredFailure ? ('failed' as const) : ('unknown' as const)
+  const failureKind =
+    answeredFailure && !refusedBeforeRun
+      ? ('execution' as const)
+      : status === 'failed'
+        ? ('not_sent' as const)
+        : undefined
+  return { answeredFailure, status, failureKind }
 }

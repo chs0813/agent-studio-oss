@@ -33,6 +33,7 @@ export type NativeSessionBinding = {
   model?: string | null
   /** Provider-validated reasoning effort for this turn, when supported. */
   effort?: string | null
+  workspaceId?: string
   cwd?: string | null
   transcriptPath?: string | null
 }
@@ -100,12 +101,22 @@ export type NativeSessionSendOptions = {
 
 export type NativeSessionExecutionState = 'live' | 'unverifiable' | 'exited'
 
+/** Work an Agent still runs after its turn ended (a background command or sub-agent). */
+export type NativeSessionBackgroundWork = {
+  binding: NativeSessionBinding
+  /** Epoch ms Studio first saw this work outlive its turn. */
+  since: number
+}
+
 export type NativeSessionAdapter = Partial<NativeSessionControls> & {
-  /** Append to this exact active turn without interrupting it; false proves it was not appended. */
+  /**
+   * Append to this exact active turn without interrupting it; false proves it was not appended.
+   * The turn is named by its provider id or by the queue attempt that started it.
+   */
   appendInput?(
     binding: NativeSessionBinding,
     text: string,
-    input: { expectedTurnId: string; clientRequestId: string }
+    input: { expectedTurnId?: string; expectedAttemptId?: string; clientRequestId: string }
   ): Promise<boolean>
   /** Owning-host evidence for session execution, not a cached UI status or a missing connection. */
   inspectExecutionState?(
@@ -120,8 +131,15 @@ export type NativeSessionAdapter = Partial<NativeSessionControls> & {
   readonly hostPolicy?: NativeSessionHostPolicyFacts
   /** Load original installation metadata without starting a provider turn. */
   prepareMetadata?(): Promise<void>
+  /**
+   * Stop agent processes of sessions `isIdle` reports unused that no turn, background work or
+   * writer holds; the next use reopens the session. Resolves with how many processes stopped.
+   */
+  releaseIdle?(isIdle: (sessionId: string) => boolean): Promise<number>
   /** True when a bound session's durable record is gone, so resuming it can never succeed. */
   isSessionLost?(binding: NativeSessionBinding): Promise<boolean>
+  /** True when another app holds the session's writer, so Studio could only read it. */
+  isSessionHeldElsewhere?(binding: NativeSessionBinding): Promise<boolean>
   /** Finalize the provider's own index after Studio has durably saved its SDK-created ID. */
   ensureCreatedSession?(binding: NativeSessionBinding): Promise<void>
   /** Read existing provider observations without connecting or configuring the runtime. */

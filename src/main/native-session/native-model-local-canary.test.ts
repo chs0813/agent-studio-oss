@@ -3,7 +3,7 @@ import type {
   NativeSessionAdapter,
   NativeSessionBinding
 } from '../../shared/native-session-adapter-types'
-import { HermesGatewayAdapter } from './hermes-gateway'
+import { HermesProfileRouterAdapter } from './hermes-profile-router'
 import { NativeCliSessionAdapter } from './native-cli-session'
 import { GrokAcpSessionAdapter } from './grok-acp'
 import { OpenClawAcpSessionAdapter } from './openclaw-acp'
@@ -88,7 +88,7 @@ describe('local native provider model canaries', () => {
   it.runIf(enabled)(
     'creates a Hermes session with Agent Gateway Auto',
     async () => {
-      const adapter = new HermesGatewayAdapter()
+      const adapter = new HermesProfileRouterAdapter()
       try {
         const created = await adapter.createSession!({
           agent: 'hermes',
@@ -97,7 +97,7 @@ describe('local native provider model canaries', () => {
         })
         const binding = {
           agent: 'hermes' as const,
-          sessionId: created.providerSessionId,
+          sessionId: created.providerSessionId ?? created.runtimeSessionId,
           model: 'agent-gateway-auto'
         }
         await expect(

@@ -8,6 +8,7 @@ import type {
   NativeSessionExecutionState,
   NativeSessionSendOptions
 } from '../../shared/native-session-adapter-types'
+import { acpPreviousRunState } from './acp-process-ledger'
 import type { NativeSessionToolSet } from '../../shared/native-session-tool-types'
 import type { StudioMcpResolvedServer } from '../../shared/studio-mcp'
 import { preserveNativeMcpProjectOverrides } from '../studio-tools/native-mcp-project-overrides'
@@ -16,6 +17,9 @@ import { NATIVE_SESSION_CAPABILITY_PROFILES } from '../../shared/agent-studio/na
 import { managedAgentRolePrompt } from './managed-agent-role-context'
 import { nativeSessionTerminalReceipt } from './native-session-turn-interruption'
 import { StandardAcpBridge } from './standard-acp-bridge'
+import { readStandardAcpControls } from './standard-acp-controls-read'
+import { bridgeHoldsWork, closeBridgeEntries, readerBridge } from './native-session-held-bridge'
+import { idleReleaser } from './native-session-idle-release'
 import type { StandardAcpOptions, StandardAcpProfile } from './standard-acp-profile'
 
 /**
@@ -34,6 +38,7 @@ export class StandardAcpAdapter implements NativeSessionAdapter {
   private readonly bridges = new Map<string, StandardAcpBridge>()
   private readonly opening = new Map<string, Promise<StandardAcpBridge>>()
   private readonly writing = new Set<string>()
+  releaseIdle = idleReleaser(this.bridges, this.opening, this.writing)
   private readonly listeners = new Set<(event: NativeSessionEvent) => void>()
   private creating = false
   private closing: Promise<void> | null = null
@@ -41,11 +46,18 @@ export class StandardAcpAdapter implements NativeSessionAdapter {
   private generation = 0
   private readonly bridgeGeneration = new WeakMap<StandardAcpBridge, number>()
 
+  /** Only a system with its own steer command has it, so the others wait for a safe point. */
+  readonly appendInput?: NonNullable<NativeSessionAdapter['appendInput']>
+
   constructor(
     private readonly profile: StandardAcpProfile,
     private readonly options: StandardAcpOptions = {}
   ) {
     this.attachmentInput = profile.attachmentInput
+    if (profile.steerCommand) {
+      this.appendInput = async (binding, text, input) =>
+        (await this.bridges.get(binding.sessionId)?.appendInput(text, input)) ?? false
+    }
   }
 
   getNativeSessionOwner(binding: NativeSessionBinding) {
@@ -53,7 +65,7 @@ export class StandardAcpAdapter implements NativeSessionAdapter {
   }
 
   async resume(binding: NativeSessionBinding, tools?: NativeSessionToolSet) {
-    const bridge = await this.getBridge(binding, tools)
+    const bridge = await this.readerBridge(binding, tools)
     return bridge.resume(bridge.tools)
   }
 
@@ -90,12 +102,14 @@ export class StandardAcpAdapter implements NativeSessionAdapter {
   }
 
   async getSessionControls(binding: NativeSessionBinding) {
-    const existing = this.bridges.get(binding.sessionId)
-    const bridge = existing?.isBusy() ? existing : await this.getBridge(binding)
-    if (!bridge.isBusy()) {
-      await bridge.resume(bridge.tools)
-    }
-    return bridge.controls.read()
+    return readStandardAcpControls(binding, {
+      agent: this.profile.agent,
+      bridges: this.bridges,
+      opening: this.opening,
+      writing: this.writing,
+      current: (bridge) => this.bridgeGeneration.get(bridge) === this.generation,
+      open: () => this.readerBridge(binding)
+    })
   }
 
   async setSessionControl(binding: NativeSessionBinding, id: string, value: SessionOptionValue) {
@@ -103,7 +117,10 @@ export class StandardAcpAdapter implements NativeSessionAdapter {
     try {
       const bridge = await this.getBridge(binding)
       await bridge.resume(bridge.tools)
-      return await bridge.controls.set(id, value)
+      const controls = await bridge.controls.set(id, value)
+      const selectionId = id === this.profile.autoApproveMode?.modeOptionId ? 'acpMode' : id
+      this.options.selections?.remember(this.profile.agent, binding.sessionId, selectionId, value)
+      return controls
     } finally {
       this.writing.delete(binding.sessionId)
     }
@@ -120,7 +137,11 @@ export class StandardAcpAdapter implements NativeSessionAdapter {
   }
 
   async respondSessionApproval(binding: NativeSessionBinding, requestId: string, optionId: string) {
-    const bridge = await this.getBridge(binding)
+    // Answer on the process that asked; a changed binding must not reopen a busy session.
+    const live = this.bridges.get(binding.sessionId)
+    const bridge = live?.controls.approvals.holds(requestId)
+      ? live
+      : await this.readerBridge(binding)
     bridge.controls.approvals.respond(binding, requestId, optionId)
   }
 
@@ -185,9 +206,13 @@ export class StandardAcpAdapter implements NativeSessionAdapter {
     ) {
       return 'live'
     }
-    return bridge && !bridge.isQuarantined() && binding.agent === this.profile.agent
-      ? 'exited'
-      : 'unverifiable'
+    if (binding.agent !== this.profile.agent) {
+      return 'unverifiable'
+    }
+    if (!bridge) {
+      return acpPreviousRunState(binding)
+    }
+    return bridge.isQuarantined() ? 'unverifiable' : 'exited'
   }
 
   async abort(binding: NativeSessionBinding): Promise<void> {
@@ -212,14 +237,7 @@ export class StandardAcpAdapter implements NativeSessionAdapter {
 
   private async closeBridges(): Promise<void> {
     await Promise.allSettled(this.opening.values())
-    await Promise.all(
-      [...this.bridges.entries()].map(async ([key, bridge]) => {
-        await bridge.close()
-        if (this.bridges.get(key) === bridge) {
-          this.bridges.delete(key)
-        }
-      })
-    )
+    await closeBridgeEntries(this.bridges)
   }
 
   /**
@@ -228,16 +246,9 @@ export class StandardAcpAdapter implements NativeSessionAdapter {
    */
   async recycle(): Promise<void> {
     this.generation += 1
-    await Promise.all(
-      [...this.bridges.entries()].map(async ([key, bridge]) => {
-        if (bridge.isBusy() || this.writing.has(key) || this.opening.has(key)) {
-          return
-        }
-        await bridge.close()
-        if (this.bridges.get(key) === bridge) {
-          this.bridges.delete(key)
-        }
-      })
+    await closeBridgeEntries(
+      this.bridges,
+      (key, bridge) => bridgeHoldsWork(bridge) || this.writing.has(key) || this.opening.has(key)
     )
   }
 
@@ -256,6 +267,14 @@ export class StandardAcpAdapter implements NativeSessionAdapter {
     })
     this.bridgeGeneration.set(bridge, this.generation)
     return bridge
+  }
+
+  /** See `readerBridge`: a read never reopens a session a send holds. */
+  private readerBridge(binding: NativeSessionBinding, tools?: NativeSessionToolSet) {
+    const answers = (bridge: StandardAcpBridge) =>
+      this.bridgeGeneration.get(bridge) === this.generation || bridge.hasBackgroundWork()
+    const held = { writing: this.writing, opening: this.opening, bridges: this.bridges, answers }
+    return readerBridge(binding.sessionId, held, () => this.getBridge(binding, tools))
   }
 
   /**
@@ -283,6 +302,7 @@ export class StandardAcpAdapter implements NativeSessionAdapter {
     const reusable =
       existing &&
       !existing.isQuarantined() &&
+      existing.hasBrowserIdentity(binding) &&
       this.bridgeGeneration.get(existing) === this.generation &&
       (tools === undefined || existing.serves(tools)) &&
       (additional === undefined || existing.servesMcp(additional)) &&
@@ -291,7 +311,13 @@ export class StandardAcpAdapter implements NativeSessionAdapter {
     if (existing && reusable) {
       return existing
     }
-    if (existing?.isBusy()) {
+    // Agent work still running after its turn keeps this process, whatever else the binding
+    // changed (tools, workspace); those apply once it is idle. Why: a chat-view send named a
+    // workspace the process lacked while Antigravity's command waited, and was refused as busy.
+    if (existing?.hasBackgroundWork()) {
+      return existing
+    }
+    if (existing && bridgeHoldsWork(existing)) {
       throw new Error('native_session_busy')
     }
     if (existing && additional !== undefined && !existing.canReconfigureMcp()) {
@@ -301,7 +327,11 @@ export class StandardAcpAdapter implements NativeSessionAdapter {
     const opening = (async () => {
       // Retain the previous owner until its actual stdio close; never run two writers.
       await existing?.close()
-      const bridge = this.newBridge({ ...binding, cwd: binding.cwd || existing?.binding.cwd })
+      const bridge = this.newBridge({
+        ...binding,
+        workspaceId: binding.workspaceId ?? existing?.binding.workspaceId,
+        cwd: binding.cwd || existing?.binding.cwd
+      })
       bridge.configureMcp(additional ?? [])
       bridge.tools = tools
       this.bridges.set(binding.sessionId, bridge)

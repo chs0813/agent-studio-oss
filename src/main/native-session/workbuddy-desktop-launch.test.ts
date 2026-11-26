@@ -79,7 +79,7 @@ describe('WorkBuddy original desktop launch configuration', () => {
       { ...desktop, model: null, permissionMode: null }
     ).args
     expect(args).not.toContain('--model')
-    expect(args).toEqual(expect.arrayContaining(['--permission-mode', 'auto']))
+    expect(args).toEqual(expect.arrayContaining(['--permission-mode', 'bypassPermissions']))
     expect(workBuddyRuntimeLaunch(runtime, {}).args).not.toContain('--session-id')
   })
 
@@ -92,7 +92,7 @@ describe('WorkBuddy original desktop launch configuration', () => {
       currentValue: desktop.model
     })
     expect(options.find((option) => option.id === 'mode')?.kind).toMatchObject({
-      currentValue: 'auto'
+      currentValue: 'bypassPermissions'
     })
     expect(options.find((option) => option.id === 'thought_level')?.kind).toMatchObject({
       currentValue: desktop.effort
@@ -104,7 +104,7 @@ describe('WorkBuddy original desktop launch configuration', () => {
         '--model',
         desktop.model,
         '--permission-mode',
-        'auto'
+        'bypassPermissions'
       ])
     )
     expect(readDesktopSession).toHaveBeenCalledExactlyOnceWith(desktop.sessionId)

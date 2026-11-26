@@ -48,6 +48,26 @@ function reasonLabel(reason: string | null): string {
         'agentStudio.dataPages.subscriptions.candidatesUnreadable',
         'Could not read the usage of the other accounts; see each account for the reason'
       )
+    case 'subscription_quota_refused':
+      return translate(
+        'agentStudio.dataPages.subscriptions.quotaRefused',
+        'The signed-in account ran out of usage'
+      )
+    case 'subscription_login_refused':
+      return translate(
+        'agentStudio.dataPages.subscriptions.loginRefused',
+        "The signed-in account's sign-in expired and could not be renewed"
+      )
+    case 'subscription_candidates_signed_out':
+      return translate(
+        'agentStudio.dataPages.subscriptions.candidatesSignedOut',
+        "The other accounts' sign-in has expired; sign in to one of them again"
+      )
+    case 'subscription_preferred_return':
+      return translate(
+        'agentStudio.dataPages.subscriptions.preferredReturn',
+        'Return to an earlier account that has headroom again'
+      )
     case 'subscription_remote_owner_required':
       return translate(
         'agentStudio.dataPages.subscriptions.remoteOwner',

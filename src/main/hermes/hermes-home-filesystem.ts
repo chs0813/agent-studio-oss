@@ -4,6 +4,7 @@ import {
   existsSync,
   mkdirSync,
   readFileSync,
+  readdirSync,
   renameSync,
   unlinkSync,
   writeFileSync
@@ -112,4 +113,58 @@ export function writePluginFiles(pluginDir = getPluginDir()): void {
   mkdirSync(pluginDir, { recursive: true })
   writeFileSync(getManifestPath(pluginDir), getPluginManifest(), 'utf-8')
   writeFileSync(getInitPath(pluginDir), getPluginInitSource(), 'utf-8')
+}
+
+function pluginFilesMatchSource(pluginDir: string): boolean {
+  try {
+    return (
+      readFileSync(getManifestPath(pluginDir), 'utf-8') === getPluginManifest() &&
+      readFileSync(getInitPath(pluginDir), 'utf-8') === getPluginInitSource()
+    )
+  } catch {
+    return false
+  }
+}
+
+function refreshOneManagedPlugin(pluginDir: string): void {
+  if (!getPluginFilesState(pluginDir).managed || pluginFilesMatchSource(pluginDir)) {
+    return
+  }
+  writePluginFiles(pluginDir)
+}
+
+/**
+ * Rewrite the already-managed orca-status plugin before a Studio Hermes process starts.
+ * A profile launch reads plugins from that profile home, so refresh the home Hermes will use.
+ * Missing or user-edited plugins are left alone, and config.yaml is not touched.
+ */
+export function refreshManagedHermesPlugin(
+  profile: string | null,
+  env: NodeJS.ProcessEnv = process.env
+): void {
+  const root = getHermesHome(env)
+  refreshOneManagedPlugin(join(root, 'plugins', HERMES_PLUGIN_NAME))
+  if (!profile || profile === 'default' || profile.includes('/') || profile.includes('\\')) {
+    return
+  }
+  if (profile === '.' || profile === '..') {
+    return
+  }
+  refreshOneManagedPlugin(join(root, 'profiles', profile, 'plugins', HERMES_PLUGIN_NAME))
+  const profilesDir = join(root, 'profiles')
+  if (!existsSync(profilesDir)) {
+    return
+  }
+  let names: string[] = []
+  try {
+    names = readdirSync(profilesDir)
+  } catch {
+    return
+  }
+  for (const name of names) {
+    if (name === profile || name.startsWith('.')) {
+      continue
+    }
+    refreshOneManagedPlugin(join(profilesDir, name, 'plugins', HERMES_PLUGIN_NAME))
+  }
 }

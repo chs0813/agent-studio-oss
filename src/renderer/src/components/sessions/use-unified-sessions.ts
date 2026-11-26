@@ -31,6 +31,7 @@ import {
 } from './managed-agent-registry'
 import { readAiVaultSessions, selectEntriesAfterAiVaultRefresh } from './read-ai-vault-sessions'
 import { buildManagedProviderBindings } from './managed-agent-runtime-bindings'
+import { readManagedAgentConversations } from './managed-agent-conversations'
 
 type UseUnifiedSessionsOptions = Omit<SessionListOptions, 'query' | 'sortKey' | 'sortDir'>
 
@@ -84,6 +85,7 @@ export function useUnifiedSessions(options: UseUnifiedSessionsOptions) {
         setCapabilities(caps)
         setSystems(syss)
         const managedInstances = readManagedAgentInstances()
+        const conversations = await readManagedAgentConversations()
         const liveRuntimeBindings = buildManagedLiveRuntimeBindings(
           Object.values(useAppStore.getState().agentStatusByPaneKey),
           managedInstances,
@@ -102,6 +104,7 @@ export function useUnifiedSessions(options: UseUnifiedSessionsOptions) {
           force,
           managedInstances,
           liveRuntimeBindings,
+          conversations,
           executionHostForInstance: (instance) =>
             getResolvedExecutionHostIdForWorktree(useAppStore.getState(), instance.workspaceId)
         })
@@ -150,8 +153,11 @@ export function useUnifiedSessions(options: UseUnifiedSessionsOptions) {
           })
         )
         const runtimeEntries = [...sharedRuntimeEntriesBySystem.values()].flat()
-        const runtimeBindings = buildManagedProviderBindings(managedInstances, (instance) =>
-          getResolvedExecutionHostIdForWorktree(useAppStore.getState(), instance.workspaceId)
+        const runtimeBindings = buildManagedProviderBindings(
+          managedInstances,
+          (instance) =>
+            getResolvedExecutionHostIdForWorktree(useAppStore.getState(), instance.workspaceId),
+          conversations
         )
         for (const [key, binding] of liveRuntimeBindings) {
           runtimeBindings.set(key, binding)

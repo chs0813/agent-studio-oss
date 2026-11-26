@@ -227,7 +227,7 @@ export default function StudioDashboardPage(): React.JSX.Element {
           </Section>
           <Section
             hidden={view !== 'overview'}
-            title={translate('agentStudio.dashboard.quota', '额度与恢复')}
+            title={translate('agentStudio.dashboard.quota', '额度')}
           >
             <div className="space-y-4">
               {quota.map((provider) => (

@@ -383,3 +383,27 @@ describe('original native directory metadata', () => {
     expect(projected?.sessions).toEqual([native])
   })
 })
+
+describe('Codex row titles', () => {
+  it("names a Codex chat folder by the thread's name and a project folder by its folder", () => {
+    const chat = entry({
+      system: 'codex',
+      title: '读取检测标准目录文件',
+      cwd: '/Users/dev/Documents/Codex/2026-11-14/volumes-kingston',
+      resume: { ...entry().resume!, agent: 'codex' }
+    })
+    const project = entry({
+      id: 'row-2',
+      system: 'codex',
+      sessionId: 'session-2',
+      title: '核对交接',
+      cwd: '/Users/dev/work/agent-studio-next',
+      resume: { ...entry().resume!, agent: 'codex', sessionId: 'session-2' }
+    })
+    expect(
+      projectAgentInstances([chat, project])
+        .map((agent) => agent.title)
+        .sort()
+    ).toEqual(['Codex · agent-studio-next', 'Codex · 读取检测标准目录文件'])
+  })
+})

@@ -41,6 +41,7 @@ export const bindingSchema = z
     agentInstanceId: z.string().nullable().optional(),
     model: z.string().nullable().optional(),
     effort: z.string().nullable().optional(),
+    workspaceId: z.string().min(1).optional(),
     cwd: z.string().nullable().optional(),
     transcriptPath: z.string().nullable().optional()
   })
@@ -74,10 +75,8 @@ export const itemSchema = z
     attachments: NativeSessionAttachmentsSchema.readonly().optional(),
     status: statusSchema,
     preparation: z.literal('compacting').optional(),
-    quotaIdentity: z
-      .object({ provider: z.string().min(1), credentialRef: z.string().regex(/^[a-f0-9]{64}$/) })
-      .strict()
-      .optional(),
+    // Legacy quota-hold evidence on items written before 2026-11-17; read and ignored.
+    quotaIdentity: z.unknown().optional(),
     createdAt: z.string().min(1),
     updatedAt: z.string().min(1),
     lastProgressAt: z.iso.datetime({ offset: true }).optional(),
@@ -94,7 +93,32 @@ export const itemSchema = z
     unknownSince: z.string().datetime({ offset: true }).optional(),
     easelRetry: NativeChatEaselRetrySchema.optional(),
     errorCode: z.string().min(1).optional(),
-    cancellationSource: z.enum(['operator', 'workflow', 'unknown']).optional()
+    errorDetail: z.string().min(1).max(300).optional(),
+    cancellationSource: z.enum(['operator', 'workflow', 'unknown']).optional(),
+    operatorAdmitted: z.literal(true).optional(),
+    operatorSent: z.literal(true).optional(),
+    merge: z
+      .object({
+        intoItemId: z.string().min(1),
+        via: z.enum(['inject', 'resume']),
+        pending: z.literal(true).optional()
+      })
+      .strict()
+      .optional(),
+    steerWaitingFor: z.string().min(1).optional(),
+    steerResume: z
+      .object({
+        itemIds: z.array(z.string().min(1)),
+        finished: z.array(z.string()),
+        running: z.array(z.string())
+      })
+      .strict()
+      .optional(),
+    resumeContext: z
+      .object({ itemIds: z.array(z.string().min(1)), before: z.string(), after: z.string() })
+      .strict()
+      .optional(),
+    interruptNotice: z.string().min(1).optional()
   })
   .strict()
 

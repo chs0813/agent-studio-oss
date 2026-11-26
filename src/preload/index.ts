@@ -41,6 +41,7 @@ import { keybindingsApi } from './api/keybindings-bridge'
 import { codexAccountsApi } from './api/codex-accounts-bridge'
 import { claudeAccountsApi } from './api/claude-accounts-bridge'
 import { workbuddyAccountApi } from './api/workbuddy-account-bridge'
+import { feishuSupportApi } from './api/feishu-support-bridge'
 import { antigravityAcpApi } from './api/antigravity-acp-bridge'
 import { cliApi } from './api/cli-bridge'
 import { codexConfigSyncApi } from './api/codex-config-sync-bridge'
@@ -155,6 +156,7 @@ const api = {
   codexAccounts: codexAccountsApi,
   claudeAccounts: claudeAccountsApi,
   workbuddyAccount: workbuddyAccountApi,
+  feishuSupport: feishuSupportApi,
   antigravityAcp: antigravityAcpApi,
   cli: cliApi,
   codexConfigSync: codexConfigSyncApi,

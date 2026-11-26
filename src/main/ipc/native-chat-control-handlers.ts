@@ -25,6 +25,7 @@ const bindingSchema = z.object({
   sourceSessionId: z.string().min(1).optional(),
   managedAgentId: z.string().nullish(),
   agentInstanceId: z.string().nullish(),
+  workspaceId: z.string().optional(),
   cwd: z.string().nullish(),
   transcriptPath: z.string().nullish(),
   model: z.string().nullish(),

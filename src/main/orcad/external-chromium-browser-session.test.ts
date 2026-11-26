@@ -36,9 +36,30 @@ describe('orcad external-chromium agent-browser environment', () => {
   it('never bounds the daemon that owns the Chromium tree', () => {
     const env = externalChromiumAgentBrowserEnvironment({ inheritedEnv: {}, ...BASE })
 
-    expect(env.AGENT_BROWSER_IDLE_TIMEOUT_MS).toBeUndefined()
+    // Why: 0.33+ treats an unset timeout as one hour; only an explicit 0 keeps it unbounded.
+    expect(env.AGENT_BROWSER_IDLE_TIMEOUT_MS).toBe('0')
     expect(env.AGENT_BROWSER_EXECUTABLE_PATH).toBe(BASE.executablePath)
     expect(env.AGENT_BROWSER_SESSION).toBe(BASE.sessionName)
+  })
+
+  it('reports a ref whose element is gone as stale', async () => {
+    runProcessMock.mockResolvedValue({
+      code: 1,
+      signal: null,
+      stdout: JSON.stringify({
+        success: false,
+        error:
+          'Stale ref for role=button name=Approve cannot be recovered: several elements now match.'
+      }),
+      stderr: '',
+      timedOut: false
+    })
+    const session = new ExternalChromiumBrowserSession(
+      '/opt/orca/agent-browser',
+      { executablePath: BASE.executablePath, provider: 'chromium' },
+      '/state'
+    )
+    await expect(session.run(['click', '@e2'])).rejects.toMatchObject({ code: 'browser_stale_ref' })
   })
 
   it('passes an operator-set idle timeout through untouched', () => {

@@ -59,7 +59,6 @@ export type StudioDirectMessageStatus =
   | 'no_reply'
   | 'failed'
   | 'unknown'
-  | 'held_quota'
 
 export type StudioDirectMessage = {
   dmId: string

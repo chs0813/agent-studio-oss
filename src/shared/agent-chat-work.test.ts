@@ -82,4 +82,45 @@ describe('agent chat work', () => {
       b1: 'failed'
     })
   })
+
+  it('shows an ACP call that outlived its turn as a running background command', () => {
+    const now = 10 * 60_000
+    const row = (
+      id: string,
+      turnId: string,
+      blocks: NativeChatMessage['blocks'],
+      role: NativeChatMessage['role'] = 'tool'
+    ): NativeChatMessage => ({ id, role, blocks, timestamp: now - 1000, source: 'hook', turnId })
+    const call = (callId: string, state: 'running' | 'completed') => ({
+      type: 'tool-call' as const,
+      callId,
+      name: 'Run web check',
+      input: { command: 'node check.mjs' },
+      state
+    })
+    const work = deriveAgentChatWork(
+      [
+        row('t1:tool:bg', 't1', [call('bg', 'running')]),
+        row('t1:tool:done', 't1', [call('done', 'running')]),
+        row('t1:tool:done2', 't1', [call('done', 'completed')]),
+        row('t1:assistant', 't1', [{ type: 'text', text: 'waiting for task-4070' }], 'assistant'),
+        row('t2:tool:live', 't2', [call('live', 'running')])
+      ],
+      now
+    )
+    expect(work.map(({ id, kind, title, state }) => ({ id, kind, title, state }))).toEqual([
+      { id: 'bg', kind: 'command', title: 'node check.mjs', state: 'running' }
+    ])
+    // A call finished in a later continuation turn is no longer running.
+    expect(
+      deriveAgentChatWork(
+        [
+          row('t1:tool:bg', 't1', [call('bg', 'running')]),
+          row('t1:assistant', 't1', [{ type: 'text', text: 'waiting' }], 'assistant'),
+          row('t1:continued:1:tool:bg', 't1:continued:1', [call('bg', 'completed')])
+        ],
+        now
+      )
+    ).toEqual([])
+  })
 })

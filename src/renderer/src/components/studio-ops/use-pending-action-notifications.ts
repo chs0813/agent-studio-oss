@@ -8,6 +8,7 @@ import {
 } from './use-studio-pending-actions'
 import { openStudioPendingAction } from './open-studio-pending-action'
 import { StudioPendingActionToast } from './StudioPendingActionToast'
+import { isNativeApprovalOnScreen } from '../native-chat/native-approvals-on-screen'
 
 const TOAST_ID = 'studio-pending-actions'
 /** Decisions need reading time; hovering pauses the toast as well. */
@@ -63,6 +64,20 @@ export function usePendingActionNotifications(
         toast.info(translate('agentStudio.pendingActions.handled', '已被处理'))
       }
     }
+    // A provider approval already answerable in the open chat is not announced a second time.
+    const announce = async (ids: string[], duration: number): Promise<void> => {
+      await refreshStudioPendingActions()
+      const items = getStudioPendingActionsSnapshot().items
+      const fresh = ids.filter((id) => {
+        const target = items.find((item) => item.id === id)?.target
+        return !(
+          target?.kind === 'native_approval' && isNativeApprovalOnScreen(target.request.approval.id)
+        )
+      })
+      if (fresh.length) {
+        show(fresh, duration)
+      }
+    }
     const unsubscribe = window.api?.studioPendingActions?.onNotification?.((notice) => {
       if (notice.kind === 'open') {
         void reopen(notice.ids, notice.durationMs).catch((error: unknown) =>
@@ -70,7 +85,9 @@ export function usePendingActionNotifications(
         )
         return
       }
-      show(notice.ids, notice.durationMs)
+      void announce(notice.ids, notice.durationMs).catch((error: unknown) =>
+        toast.error(error instanceof Error ? error.message : String(error))
+      )
     })
     return () => {
       unsubscribe?.()

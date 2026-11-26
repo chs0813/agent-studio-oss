@@ -307,6 +307,8 @@ describe('RoomV2ProductService', () => {
     })
     const initial = service.listEvents({ roomId: created.room.id, limit: 100 })
     const cursor = initial.nextAfterSequence ?? 0
+    // Membership and creation markers are records the group does not need to read.
+    expect(service.listRooms({ readerId: 'studio:local-user' })[0]?.unreadCount).toBe(0)
     service.appendOperatorMessage({
       roomId: created.room.id,
       body: 'Incremental message',

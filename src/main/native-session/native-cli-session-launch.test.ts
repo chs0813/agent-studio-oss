@@ -82,6 +82,7 @@ describe('Studio Claude native launch', () => {
     if (!prepared) {
       throw new Error('Claude turn was not prepared')
     }
+    expect(prepared.env.ORCA_AGENT_SESSION_ID).toBe('session-1')
     expect(prepared.args[prepared.args.indexOf('--setting-sources') + 1]).toBe('user,project,local')
     expect(prepared.args).toContain(shape.initialTurn ? '--session-id' : '--resume')
     expect(prepared.args[prepared.args.indexOf('--input-format') + 1]).toBe(
@@ -105,4 +106,21 @@ describe('Studio Claude native launch', () => {
     expect(chosen[chosen.indexOf('--model') + 1]).toBe('sonnet')
     expect(await args('agent-gateway-auto')).not.toContain('--model')
   })
+})
+
+it('names Claude children for the chat and drops inherited terminal identity', () => {
+  vi.stubEnv('ORCA_PANE_KEY', 'foreign-pane')
+  vi.stubEnv('ORCA_AGENT_SESSION_ID', 'foreign-chat')
+  try {
+    const env = nativeCliEnvironment('claude', {
+      agent: 'claude',
+      sessionId: 'chat-session',
+      workspaceId: 'folder:chat-workspace'
+    })
+    expect(env.ORCA_AGENT_SESSION_ID).toBe('chat-session')
+    expect(env.ORCA_AGENT_WORKSPACE_ID).toBe('folder:chat-workspace')
+    expect(env.ORCA_PANE_KEY).toBeUndefined()
+  } finally {
+    vi.unstubAllEnvs()
+  }
 })

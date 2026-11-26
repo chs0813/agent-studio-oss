@@ -1,4 +1,4 @@
-import { quotaRetryRequest } from './room-v2-delivery-attempt'
+import { heldRetryRequest } from './room-v2-delivery-attempt'
 import { expect, it, vi } from 'vitest'
 import { fixture, NOW } from './room-v2-native-delivery.fixture'
 import { deliveryRecord, wakeRequest } from './room-v2-native-delivery-records'
@@ -108,7 +108,7 @@ it('resumes a batch persisted before its native wake was created, without changi
   const members = messages.map((event) => f.repository.listDeliveries(event.id)[0]!)
   const last = members.at(-1)!
   const event = messages.at(-1)!
-  const request = quotaRetryRequest(
+  const request = heldRetryRequest(
     event,
     f.repository.listDeliveries(event.id),
     last.attemptId,
@@ -129,19 +129,17 @@ it('resumes a batch persisted before its native wake was created, without changi
 })
 
 it('settles every batch member when the original host fails before provider submission', async () => {
-  const f = fixture()
+  // A guarded adapter that refuses before calling the send gate never reached the provider.
+  const f = fixture(undefined, true)
   await new Promise((resolve) => setTimeout(resolve, 0))
   const messages = queuedMessages(f)
-  f.adapter.getQuotaIdentity = vi.fn(async () => {
-    throw new Error('quota_identity_unavailable')
-  })
+  vi.mocked(f.adapter.send).mockRejectedValue(new Error('native_host_unavailable'))
   const members = messages.map((event) => f.repository.listDeliveries(event.id)[0]!)
   const receipt = await f.service.retryHeldBatch(members)
   expect(receipt.state).toBe('failed')
   for (const member of members) {
     expect(f.repository.getDeliveryById(member.id)?.status).toBe('failed')
   }
-  expect(f.adapter.send).not.toHaveBeenCalled()
 })
 
 it.each(['second', 'third'])(

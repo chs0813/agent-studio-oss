@@ -1,6 +1,3 @@
-import { useMemo } from 'react'
-import { useShallow } from 'zustand/react/shallow'
-import { useAppStore } from '../../../store'
 import {
   isBrowserPageMobileDriven,
   onBrowserDriverChange,
@@ -17,11 +14,9 @@ import {
   useBrowserAutomationVisibilityForAny
 } from './browser-automation-visibility'
 
-// Why: Chromium never paints inside a display:none subtree, so a browser <webview> stops
-// emitting screencast frames if ANY ancestor is parked that way — the pane-level hatch in
-// browser-page-paintability.ts cannot override one. Every container from the app shell down
-// to the guest therefore shares this predicate; if one of them keeps using `hidden`, a phone,
-// an agent, or a paired client watching that page silently receives no frames.
+// Why: a page no surface shows must keep painting while an agent, a phone or a paired client is
+// watching it. The page layer parks such a page instead of hiding it, and guest eviction vetoes
+// it; both ask this one predicate so a new signal reaches every decision at once.
 
 type BrowserTabPageIdSource = {
   id: string
@@ -41,13 +36,6 @@ export function collectBrowserPageIds(
   }
   return tabs.flatMap((tab) =>
     tab.pageIds && tab.pageIds.length > 0 ? tab.pageIds : [tab.activePageId ?? tab.id]
-  )
-}
-const NO_BROWSER_TABS_BY_WORKTREE: Record<string, BrowserTabPageIdSource[]> = {}
-
-export function useWorktreeBrowserPageIds(worktreeId: string): readonly string[] {
-  return useAppStore(
-    useShallow((state) => collectBrowserPageIds(state.browserTabsByWorktree[worktreeId]))
   )
 }
 
@@ -82,25 +70,4 @@ export function onBrowserGuestPaintRetentionChange(listener: () => void): () => 
       removeListener()
     }
   }
-}
-
-// Why: `enabled` gates a scan across every worktree's tabs, which only matters while the
-// caller is hidden. Automation visibility is load-bearing and not just symmetry with the
-// per-worktree gate: a cold screencast cannot start without it. Main asks the renderer to
-// mount a hidden guest via browser:activateView, which takes an automation bootstrap lease —
-// and the mobile driver flag only flips AFTER that guest registers and streaming begins. Gate
-// on the driver alone and the guest never mounts, so the driver never flips: a deadlock that
-// leaves the page unreachable from the phone entirely.
-export function useAnyBrowserGuestNeedsPaint(enabled: boolean): boolean {
-  const browserTabsByWorktree = useAppStore((state) =>
-    enabled ? state.browserTabsByWorktree : NO_BROWSER_TABS_BY_WORKTREE
-  )
-  const browserPageIds = useMemo(
-    () =>
-      enabled
-        ? Object.values(browserTabsByWorktree).flatMap((tabs) => collectBrowserPageIds(tabs))
-        : NO_BROWSER_PAGE_IDS,
-    [browserTabsByWorktree, enabled]
-  )
-  return useBrowserGuestPaintRetention(browserPageIds)
 }

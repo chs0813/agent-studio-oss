@@ -16,11 +16,7 @@ import {
   requireStoredAddressedEvent,
   recordUndeliveredRoomMessage
 } from './room-v2-native-delivery-records'
-import {
-  quotaRetryRequest,
-  quotaContinuationText,
-  roomHistoryRetryNotice
-} from './room-v2-delivery-attempt'
+import { heldRetryRequest, roomHistoryRetryNotice } from './room-v2-delivery-attempt'
 
 export function roomNativeDeliveryText(
   deps: Pick<RoomNativeDeliveryDependencies, 'repository' | 'describeAgent' | 'describePeers'>,
@@ -76,8 +72,7 @@ export function roomRecoveryDeliveryText(
   const deliveries = deps.repository.listDeliveries(event.id)
   const previousId = deliveries.find((item) => item.wakeId === request.wakeId)?.previousAttemptId
   return (
-    roomHistoryRetryNotice(deliveries, previousId) +
-    (quotaContinuationText(deliveries, previousId) ?? roomNativeDeliveryText(deps, event, request))
+    roomHistoryRetryNotice(deliveries, previousId) + roomNativeDeliveryText(deps, event, request)
   )
 }
 
@@ -95,7 +90,7 @@ export async function retryRoomHeldBatch(
   if (!event) {
     throw new Error('room_recovery_original_unavailable')
   }
-  const request = quotaRetryRequest(
+  const request = heldRetryRequest(
     { ...event, subjectAgentId: last.agentId },
     deps.repository.listDeliveries(event.id),
     last.attemptId,

@@ -1,5 +1,6 @@
 import { StudioApprovalPolicyWriteSchema } from '../../../shared/studio-approval-policy'
 import type { StudioDirectoryGovernance } from '../../../shared/managed-agent-directory-types'
+import { withoutRetiredRoleRules } from './studio-approval-policy-roles'
 
 export function prepareApprovalPolicyWrite(
   value: unknown,
@@ -13,8 +14,15 @@ export function prepareApprovalPolicyWrite(
     throw new Error('managed_agent_directory_revision_exhausted')
   }
   const roleIds = new Set(current.roles.map((role) => role.id))
-  if (Object.keys(policy.byRole ?? {}).some((id) => !roleIds.has(id))) {
+  // A rule left over from a removed post may come back with the whole policy: drop it.
+  // A rule for a post that never had one is a real mistake and is still refused.
+  const retired = new Set(Object.keys(current.approvalPolicy?.byRole ?? {}))
+  if (Object.keys(policy.byRole ?? {}).some((id) => !roleIds.has(id) && !retired.has(id))) {
     throw new Error('managed_agent_role_not_found')
   }
-  return { ...current, revision: current.revision + 1, approvalPolicy: policy }
+  return withoutRetiredRoleRules({
+    ...current,
+    revision: current.revision + 1,
+    approvalPolicy: policy
+  })
 }

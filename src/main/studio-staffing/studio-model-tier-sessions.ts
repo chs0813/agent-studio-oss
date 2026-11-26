@@ -32,6 +32,8 @@ export type ModelTierSessionDependencies = {
   roomBindings: (agentId: string) => NativeSessionBinding[]
   localAgent?: (agentId: string) => boolean
   renewSession?: (binding: NativeSessionBinding, model: string) => Promise<boolean>
+  /** The model the operator picked for this Agent itself; it outranks the tier. */
+  agentModel?: (agentId: string, system: string) => string | null
 }
 
 /** The Agent's private native session, when it has one yet. */
@@ -76,10 +78,16 @@ function modelOption(options: readonly SessionOptionDescriptor[]) {
 export class StudioModelTierSessions {
   constructor(private readonly deps: ModelTierSessionDependencies) {}
 
-  /** The concrete model this Agent's tier names, or null when it has no tier or no mapping. */
+  /** The model the operator picked for this Agent, else the one its tier names, else null. */
   modelFor(agentId: string): string | null {
     const agent = this.deps.agents().find((entry) => entry.id === agentId)
-    return agent ? studioAgentModelDefault(this.deps.directory(), agent).model : null
+    if (!agent) {
+      return null
+    }
+    return (
+      this.deps.agentModel?.(agent.id, agent.system) ??
+      studioAgentModelDefault(this.deps.directory(), agent).model
+    )
   }
 
   /** Applies only to confirmed followers; legacy/manual selections remain with the native owner. */

@@ -58,12 +58,8 @@ export function ManagedAgentUnplacedPanel({
   }
   const unplaced = unplacedAgents(snapshot, agents)
   return (
-    <aside
-      className="scrollbar-sleek grid w-80 shrink-0 content-start gap-3 overflow-y-auto border-l border-border p-4"
-      data-structure-unplaced-panel
-    >
+    <section className="grid content-start gap-3" data-structure-unplaced-panel>
       <div className="grid gap-1">
-        <h3 className="text-sm font-semibold">{copy('unplaced')}</h3>
         <p className="text-xs text-muted-foreground">{copy('unplacedHint')}</p>
       </div>
       {error ? (
@@ -108,6 +104,6 @@ export function ManagedAgentUnplacedPanel({
           </div>
         </div>
       ))}
-    </aside>
+    </section>
   )
 }

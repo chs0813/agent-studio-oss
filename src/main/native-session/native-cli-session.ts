@@ -19,6 +19,7 @@ import { preserveNativeMcpProjectOverrides } from '../studio-tools/native-mcp-pr
 import type { NativeSessionToolSet } from '../../shared/native-session-tool-types'
 import { resolveSessionFilePath } from '../native-chat/session-file-resolver'
 import { NativeCliSessionLifecycle } from './native-cli-session-lifecycle'
+import { appendClaudeTurn } from './claude-turn-append'
 import { verifyClaudeCliTurn } from './claude-cli-durable-turn'
 import { prepareNativeCliTurnInput } from './native-cli-turn-input'
 import { nativeSessionHome, type NativeSessionOwner } from './native-session-owner'
@@ -109,16 +110,12 @@ export class NativeCliSessionAdapter
     }
   }
 
-  get attachmentInput() {
-    return {
-      image: 'provider_content',
-      file: 'local_path_reference',
-      directory: 'local_path_reference'
-    } as const
-  }
-  get turnCorrelation(): 'provider' {
-    return 'provider'
-  }
+  readonly attachmentInput = {
+    image: 'provider_content',
+    file: 'local_path_reference',
+    directory: 'local_path_reference'
+  } as const
+  readonly turnCorrelation = 'provider' as const
 
   getNativeSessionOwner(binding: NativeSessionBinding): NativeSessionOwner | null {
     return binding.agent === this.agent
@@ -193,15 +190,19 @@ export class NativeCliSessionAdapter
     return this.sendTurn(binding, text, true, options)
   }
 
+  /** Only a Claude turn takes input mid-turn; appendClaudeTurn refuses other agents. */
+  appendInput: NativeSessionAdapter['appendInput'] = (binding, text, input) =>
+    appendClaudeTurn(this.active.get(binding.sessionId), binding, text, input)
+
   private async sendTurn(
     binding: NativeSessionBinding,
     text: string,
     waitForReceipt: boolean,
     options?: NativeSessionSendOptions
   ): Promise<{ turnId: string }> {
-    const contextRefresh = this.contextRefreshes.get(binding.sessionId)
-    if (contextRefresh) {
-      await contextRefresh
+    const before = this.executionEvidence.stopping.before(binding.sessionId, this.contextRefreshes)
+    if (before) {
+      await before
     }
     this.assertSessionIdle(binding)
     binding = this.controls.takePick(binding)

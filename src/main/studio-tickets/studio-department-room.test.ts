@@ -64,6 +64,24 @@ describe('setting up a department Room', () => {
     expect(d.tickets.dispatchWaiting).toHaveBeenCalled()
   })
 
+  it('names a lead seat held only by a disabled Agent as disabled, not vacant', () => {
+    const d = deps()
+    const snapshot = organization()
+    const disabled = {
+      ...snapshot,
+      agents: snapshot.agents.map((agent) =>
+        agent.agentId === 'lead' ? { ...agent, disabled: true } : agent
+      )
+    }
+    expect(() =>
+      setupDepartmentRoom(
+        { ...d, organization: () => disabled },
+        { unitId: 'dev', leadRoleId: 'dev-lead', projectId: 'web' }
+      )
+    ).toThrow('studio_department_lead_disabled')
+    expect(d.rooms.createRoom).not.toHaveBeenCalled()
+  })
+
   it('without a project, sets up the Room but gives the lead no member dispatch', () => {
     const d = deps()
     expect(

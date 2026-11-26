@@ -5,6 +5,7 @@ import { AgentQuestionIcon } from '@/components/AgentQuestionIcon'
 import { DASHBOARD_BUCKET_ORDER, type DashboardBucket } from '../../../../shared/dashboard-snapshot'
 import { useAgentBucketCounts } from '@/components/dashboard/useAgentBucketCounts'
 import { translate } from '@/i18n/i18n'
+import { SidebarNavItem } from './SidebarNavItem'
 
 const DASHBOARD_BUCKET_DOT_CLASS: Record<'working' | 'done' | 'idle', string> = {
   working: 'bg-yellow-500',
@@ -68,11 +69,15 @@ export default function AgentDashboardSidebarEntry({
   const openAsPopout = useAppStore((s) => s.settings?.experimentalAgentDashboardMode === 'popout')
   const drawerOpen = useAppStore((s) => s.agentDashboardDrawerOpen)
   const setAgentDashboardDrawerOpen = useAppStore((s) => s.setAgentDashboardDrawerOpen)
+  const hasActiveAgents = dashboardBucketCounts.attention + dashboardBucketCounts.working > 0
 
   return (
-    <button
-      type="button"
+    <SidebarNavItem
       data-contextual-tour-target="agents-sidebar"
+      icon={LayoutDashboard}
+      label={label ?? translate('dashboard.sidebar.dashboardLabel', 'Agent Dashboard')}
+      compactDot={hasActiveAgents}
+      badge={<DashboardBucketCounts counts={dashboardBucketCounts} showIdle={showIdle} />}
       onClick={() => {
         if (openAsPopout) {
           void window.api.dashboard.openPopout()
@@ -80,19 +85,6 @@ export default function AgentDashboardSidebarEntry({
           setAgentDashboardDrawerOpen(!drawerOpen)
         }
       }}
-      className={cn(
-        'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
-        'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-foreground/8'
-      )}
-    >
-      <LayoutDashboard
-        className="size-4 shrink-0 text-worktree-sidebar-foreground/30"
-        strokeWidth={1.75}
-      />
-      <span className="flex-1">
-        {label ?? translate('dashboard.sidebar.dashboardLabel', 'Agent Dashboard')}
-      </span>
-      <DashboardBucketCounts counts={dashboardBucketCounts} showIdle={showIdle} />
-    </button>
+    />
   )
 }

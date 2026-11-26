@@ -16,6 +16,8 @@ export type PersistedUIWriteBaseline = {
   rightSidebarWidth: number
   markdownTocPanelWidth: number
   combinedDiffFileTreeWidth: number
+  agentChatPanelWidth: number
+  agentChatOverviewOpen: boolean
   groupBy: PersistedUIState['groupBy']
   sortBy: PersistedUIState['sortBy']
   projectOrderBy: PersistedUIState['projectOrderBy']
@@ -45,6 +47,8 @@ const PERSISTED_UI_WRITE_BASELINE_FIELD_SET = {
   rightSidebarWidth: true,
   markdownTocPanelWidth: true,
   combinedDiffFileTreeWidth: true,
+  agentChatPanelWidth: true,
+  agentChatOverviewOpen: true,
   groupBy: true,
   sortBy: true,
   projectOrderBy: true,

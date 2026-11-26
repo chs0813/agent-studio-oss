@@ -35,6 +35,7 @@ it('does not release an unknown external turn just because history ends with an 
           queue: {
             error: null,
             isWorking: false,
+            workingStartedAt: null,
             snapshot: {
               hostKey: 'local',
               binding: { agent: 'claude', sessionId: 'same-session' },

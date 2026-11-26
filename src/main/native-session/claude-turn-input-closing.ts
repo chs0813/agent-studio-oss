@@ -1,5 +1,7 @@
 import { z } from 'zod'
 import { isInjectedTurnResult } from './native-cli-session-support'
+import { watchBackgroundWork } from './native-session-background-registry'
+import type { NativeSessionBinding } from '../../shared/native-session-adapter-types'
 
 const backgroundTasks = z.object({
   type: z.literal('system'),
@@ -8,7 +10,7 @@ const backgroundTasks = z.object({
 })
 const result = z.object({ type: z.literal('result'), origin: z.unknown().optional() })
 
-type TurnInput = { studioTurnDone: boolean; backgroundTasks: number }
+type TurnInput = { studioTurnDone: boolean; backgroundTasks: number; closed: boolean }
 
 /**
  * When Studio closes a Claude turn process's stdin. Closing it lets the CLI exit after the turn,
@@ -21,10 +23,31 @@ type TurnInput = { studioTurnDone: boolean; backgroundTasks: number }
 export class ClaudeTurnInputClosing {
   private readonly turns = new WeakMap<object, TurnInput>()
 
-  /** True when stdin should be closed after this frame. */
-  closesAfter(child: object, raw: unknown): boolean {
-    const turn = this.turns.get(child) ?? { studioTurnDone: false, backgroundTasks: 0 }
-    this.turns.set(child, turn)
+  /**
+   * True when stdin should be closed after this frame. With `session`, the process is also
+   * shown as still working while it outlives Studio's turn: stdin stays open only while a
+   * background task runs or the turn it started on finishing has not returned its result.
+   */
+  closesAfter(
+    child: object,
+    raw: unknown,
+    session?: { binding: NativeSessionBinding; ended: () => boolean }
+  ): boolean {
+    let turn = this.turns.get(child)
+    if (!turn) {
+      const created = { studioTurnDone: false, backgroundTasks: 0, closed: false }
+      this.turns.set(child, created)
+      if (session) {
+        watchBackgroundWork(
+          {
+            hasBackgroundWork: () => created.studioTurnDone && !created.closed,
+            isQuarantined: () => created.closed || session.ended()
+          },
+          () => session.binding
+        )
+      }
+      turn = created
+    }
     const tasks = backgroundTasks.safeParse(raw)
     if (tasks.success) {
       turn.backgroundTasks = tasks.data.tasks.length
@@ -37,6 +60,7 @@ export class ClaudeTurnInputClosing {
     if (!isInjectedTurnResult(parsed.data)) {
       turn.studioTurnDone = true
     }
-    return turn.studioTurnDone && turn.backgroundTasks === 0
+    turn.closed = turn.studioTurnDone && turn.backgroundTasks === 0
+    return turn.closed
   }
 }

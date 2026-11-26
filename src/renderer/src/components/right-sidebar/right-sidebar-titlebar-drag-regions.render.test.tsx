@@ -69,7 +69,9 @@ vi.mock('@/store', async () => {
     const selected = selector({
       rightSidebarOpen: mockAppState.rightSidebarOpen,
       rightSidebarWidth: 350,
-      setRightSidebarWidth: vi.fn(),
+      agentChatPanelWidth: 640,
+      agentChatOverviewOpen: true,
+      setRightSidebarPanelWidth: vi.fn(),
       rightSidebarTab: mockAppState.rightSidebarTab,
       rightSidebarExplorerView: 'files',
       rightSidebarRouteRequestId: mockAppState.rightSidebarRouteRequestId,

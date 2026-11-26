@@ -164,6 +164,9 @@ export type NativeChatMessage = {
   turnId?: string
   /** Provider-authored presentation phase; absent on legacy protocols. */
   phase?: 'commentary' | 'final_answer'
+  /** First row of work the agent started on its own after its turn settled (it woke on a
+   *  background task). The answer before it closed the earlier round and stays visible. */
+  agentRoundStart?: true
 }
 
 export const NATIVE_CHAT_TURN_LIFECYCLE_STATES = ['working', 'completed', 'interrupted'] as const

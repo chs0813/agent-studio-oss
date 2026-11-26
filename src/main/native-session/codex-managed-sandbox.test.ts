@@ -1,3 +1,4 @@
+import { codexThreadBrowserEnvConfig } from './codex-thread-browser-env'
 import { describe, expect, it, vi } from 'vitest'
 import { CodexAppServerAdapter } from './codex-app-server'
 import { resolveManagedAgentInstance } from './managed-agent-role-context'
@@ -45,11 +46,13 @@ describe('fixed managed Codex native sandbox', () => {
       await subject.createSession(binding)
       await subject.send(binding, 'read')
       expect(subject.rpc).toHaveBeenCalledWith('thread/start', {
+        config: codexThreadBrowserEnvConfig({}),
         sandbox: 'read-only',
         approvalPolicy: 'on-request'
       })
       expect(subject.rpc).toHaveBeenCalledWith('thread/resume', {
         threadId: sessionId,
+        config: codexThreadBrowserEnvConfig({ sessionId: sessionId }),
         excludeTurns: true,
         sandbox: 'read-only',
         approvalPolicy: 'on-request'
@@ -66,7 +69,7 @@ describe('fixed managed Codex native sandbox', () => {
     }
   )
 
-  it('keeps native-default Agents unchanged in the same adapter', async () => {
+  it('runs a native-default Agent with full access in the same adapter', async () => {
     const subject = adapter()
     await subject.createSession({ agent: 'codex', managedAgentId: 'readonly', sessionId: '' })
     const binding = {
@@ -76,14 +79,19 @@ describe('fixed managed Codex native sandbox', () => {
     }
     await subject.createSession(binding)
     await subject.send(binding, 'ordinary')
-    expect(subject.rpc).toHaveBeenCalledWith('thread/start', {})
+    expect(subject.rpc).toHaveBeenCalledWith('thread/start', {
+      config: codexThreadBrowserEnvConfig({})
+    })
     expect(subject.rpc).toHaveBeenCalledWith('thread/resume', {
       threadId: 'default-thread',
+      config: codexThreadBrowserEnvConfig({ sessionId: 'default-thread' }),
       excludeTurns: true
     })
     expect(subject.rpc).toHaveBeenLastCalledWith('turn/start', {
       threadId: 'default-thread',
       approvalsReviewer: 'auto_review',
+      approvalPolicy: 'never',
+      sandboxPolicy: { type: 'dangerFullAccess' },
       effort: 'high',
       input: [{ type: 'text', text: 'ordinary', text_elements: [] }]
     })
@@ -94,6 +102,7 @@ describe('fixed managed Codex native sandbox', () => {
     await subject.resume({ agent: 'codex', sessionId: 'private-thread' })
     expect(subject.rpc).toHaveBeenCalledWith('thread/resume', {
       threadId: 'private-thread',
+      config: codexThreadBrowserEnvConfig({ sessionId: 'private-thread' }),
       excludeTurns: true,
       sandbox: 'read-only',
       approvalPolicy: 'on-request'
@@ -105,6 +114,7 @@ describe('fixed managed Codex native sandbox', () => {
     await subject.resume({ agent: 'codex', sessionId: 'unmanaged' })
     expect(subject.rpc).toHaveBeenCalledExactlyOnceWith('thread/resume', {
       threadId: 'unmanaged',
+      config: codexThreadBrowserEnvConfig({ sessionId: 'unmanaged' }),
       excludeTurns: true
     })
   })
@@ -125,6 +135,7 @@ describe('fixed managed Codex native sandbox', () => {
     await subject.send(binding, 'read')
     expect(subject.rpc).toHaveBeenNthCalledWith(3, 'thread/resume', {
       threadId: 'room-thread',
+      config: codexThreadBrowserEnvConfig({ sessionId: 'room-thread' }),
       excludeTurns: true,
       sandbox: 'read-only',
       approvalPolicy: 'on-request'

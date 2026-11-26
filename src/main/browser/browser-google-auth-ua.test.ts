@@ -1,10 +1,17 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
+
+const { STOCK_UA } = vi.hoisted(() => ({
+  STOCK_UA:
+    'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/150.0.7871.250 AgentStudioTest/1.0.0 Electron/43.7.0 Safari/537.36'
+}))
+
+vi.mock('electron', () => ({ app: { userAgentFallback: STOCK_UA } }))
 
 import {
   googleAuthUserAgent,
+  googleAuthUserAgentMetadata,
   isGoogleAuthUrl,
-  setUserAgentHeader,
-  stripClientHints
+  setUserAgentHeader
 } from './browser-google-auth-ua'
 
 describe('isGoogleAuthUrl', () => {
@@ -25,27 +32,36 @@ describe('isGoogleAuthUrl', () => {
 })
 
 describe('googleAuthUserAgent', () => {
-  it('produces an internally consistent Firefox UA for the host platform', () => {
-    const ua = googleAuthUserAgent()
-    expect(ua).toMatch(/^Mozilla\/5\.0 \(.+; rv:\d+\.0\) Gecko\/20100101 Firefox\/\d+\.0$/)
-    expect(ua).not.toContain('Chrome')
-    expect(ua).not.toContain('Electron')
+  it("presents Electron's own stock UA, tokens included", () => {
+    expect(googleAuthUserAgent()).toBe(STOCK_UA)
   })
 })
 
-describe('stripClientHints', () => {
-  it('removes every sec-ch-ua* header regardless of case, keeps others', () => {
-    const headers: Record<string, string> = {
-      'sec-ch-ua': 'a',
-      'Sec-CH-UA-Platform': 'b',
-      'sec-ch-ua-full-version-list': 'c',
-      'User-Agent': 'ua',
-      Accept: 'text/html'
-    }
-    stripClientHints(headers)
-    expect(Object.keys(headers).some((k) => k.toLowerCase().startsWith('sec-ch-ua'))).toBe(false)
-    expect(headers['User-Agent']).toBe('ua')
-    expect(headers.Accept).toBe('text/html')
+describe('googleAuthUserAgentMetadata', () => {
+  it("reproduces Chromium's GREASE brand list for the UA's major version", () => {
+    // Chromium 150 publishes exactly this (observed on Electron 43.7.0).
+    const metadata = googleAuthUserAgentMetadata()
+    expect(metadata.brands).toEqual([
+      { brand: 'Not;A=Brand', version: '8' },
+      { brand: 'Chromium', version: '150' }
+    ])
+    expect(metadata.fullVersionList).toEqual([
+      { brand: 'Not;A=Brand', version: '8.0.0.0' },
+      { brand: 'Chromium', version: '150.0.7871.250' }
+    ])
+    expect(metadata.fullVersion).toBe('150.0.7871.250')
+    expect(metadata.mobile).toBe(false)
+    expect(metadata.model).toBe('')
+  })
+
+  it('moves the GREASE brand with the seed', () => {
+    const metadata = googleAuthUserAgentMetadata(
+      'Mozilla/5.0 (X) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/151.0.1.2 Safari/537.36'
+    )
+    expect(metadata.brands).toEqual([
+      { brand: 'Chromium', version: '151' },
+      { brand: 'Not=A?Brand', version: '99' }
+    ])
   })
 })
 

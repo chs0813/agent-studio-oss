@@ -162,9 +162,9 @@ describe('organization writes are durable metadata, not authority', () => {
     expect(f.directory.snapshot()).toEqual(before)
   })
 
-  it('preserves the existing five managed systems and does not invent OpenCode support', () => {
+  it('preserves managed agent identities when saving the organization', () => {
     const f = fixture()
-    for (const system of ['claude', 'codex', 'grok', 'hermes', 'openclaw'] as const) {
+    for (const system of ['claude', 'codex', 'grok', 'hermes', 'openclaw', 'opencode'] as const) {
       f.agents.upsert({
         id: system,
         displayName: system,
@@ -184,7 +184,7 @@ describe('organization writes are durable metadata, not authority', () => {
       relations: [report('codex', 'hermes')]
     })
     expect(f.agents.getInstances()).toEqual(before)
-    expect(isManagedAgentSystem('opencode')).toBe(false)
+    expect(isManagedAgentSystem('gemini')).toBe(false)
   })
 
   it('fails closed on corrupt saved relationship cycles without rewriting the stored document', () => {

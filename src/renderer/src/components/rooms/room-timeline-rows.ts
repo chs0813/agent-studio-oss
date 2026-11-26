@@ -1,5 +1,6 @@
 import type { RoomV2Event } from '../../../../shared/room-v2-types'
 import { isRoomPassReply } from '../../../../shared/room-v2-mention-text'
+import { DECISION_MEMO_APPROVED_PREFIX } from '../../../../shared/studio-decision-memo'
 
 /**
  * The timeline is read the way a chat is read, so it is grouped before it is rendered.
@@ -108,6 +109,9 @@ export function buildRoomTimelineRows(events: readonly RoomV2Event[]): RoomTimel
     ) {
       continue
     }
+    if (!isRoomTimelineEventShown(event)) {
+      continue
+    }
     shown.set(event.id, event)
     // (pass) is a receipt, not a message: the receipt line under the message shows it.
     if (event.type === 'message' && event.actor.kind === 'agent' && isRoomPassReply(event.body)) {
@@ -147,4 +151,34 @@ export function buildRoomTimelineRows(events: readonly RoomV2Event[]): RoomTimel
   }
 
   return rows
+}
+
+const SHOWN_ROOM_MARKERS = new Set([
+  'room.created',
+  'room.archived',
+  'room.stopped',
+  'room.moderator.set',
+  'room.moderator.cleared',
+  'room.member.conversation_renewed'
+])
+
+/**
+ * What the group sees. An approval decision is addressed to its requester only and reaches them
+ * by delivery; approval cards live in the approval inbox; room edits and the owners' execution
+ * notes are records, not conversation. None of these wake members either way.
+ */
+export function isRoomTimelineEventShown(event: RoomV2Event): boolean {
+  if (event.type === 'message') {
+    return event.sourceRef?.kind !== 'approval'
+  }
+  if (event.type === 'member_added' || event.type === 'member_removed') {
+    return true
+  }
+  const body = event.body ?? ''
+  return (
+    !!event.sourceRef?.kind.startsWith('discussion_') ||
+    SHOWN_ROOM_MARKERS.has(body) ||
+    body.startsWith('room.discussion.ended:') ||
+    body.startsWith(DECISION_MEMO_APPROVED_PREFIX)
+  )
 }

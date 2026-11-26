@@ -1,4 +1,5 @@
 import type { NativeQuotaIdentity } from '../../shared/native-session-adapter-types'
+import type { NativeProviderRefusal } from '../native-session/native-quota-refusals'
 import {
   resolveStudioRuntimeParameters,
   type StudioRuntimeParameters
@@ -13,6 +14,8 @@ import { readSubscriptionUsedPercent } from './subscription-rotation'
 
 /** How long an account that refused a turn is skipped when its own reset time is unknown. */
 const EXHAUSTED_FALLBACK_MS = 5 * 60 * 60 * 1000
+/** How long an account whose sign-in the provider refused is skipped; a re-login clears it sooner. */
+const LOGIN_REFUSED_HOLD_MS = 60 * 60 * 1000
 const SYSTEM_DEFAULT = '\u0000system-default'
 /** Keeps the other accounts' logins renewed and their readings known before they are needed. */
 const INACTIVE_KEEPALIVE_MS = 15 * 60 * 1000
@@ -27,8 +30,8 @@ type Dependencies = {
   currentIdentity: () => Promise<NativeQuotaIdentity | null>
   /** Whether Claude turns are running; the signed-in account is switched only when idle. */
   busy?: () => boolean
-  /** Accounts holding messages after a provider quota refusal. */
-  heldIdentities: () => NativeQuotaIdentity[]
+  /** Accounts the provider recently refused a turn for, for quota or an expired sign-in. */
+  refusedIdentities: () => NativeProviderRefusal[]
   parameters: () => StudioRuntimeParameters | undefined
   events: () => Pick<StudioRuntimeEventStore, 'append'> | null
   now?: () => number
@@ -36,6 +39,7 @@ type Dependencies = {
 
 type Reason =
   | 'subscription_quota_refused'
+  | 'subscription_login_refused'
   | 'subscription_threshold'
   | 'subscription_preferred_return'
 
@@ -76,8 +80,13 @@ export class StudioSubscriptionAutoRotation {
     }
     const now = this.deps.now?.() ?? Date.now()
     const current = await this.deps.currentIdentity()
-    const refused =
-      !!current && this.deps.heldIdentities().some((held) => sameNativeQuotaIdentity(held, current))
+    const refusal = current
+      ? this.deps
+          .refusedIdentities()
+          .filter((held) => sameNativeQuotaIdentity(held.identity, current))
+      : []
+    const refused = refusal.length > 0
+    const loginRefused = refusal.some((held) => held.kind === 'login')
     const used = (pool: ReturnType<typeof this.pool>) =>
       pool.accounts.map((account) => ({
         account,
@@ -91,7 +100,9 @@ export class StudioSubscriptionAutoRotation {
     let pool = this.pool()
     let ranked = used(pool)
     const active = ranked.find((entry) => entry.account.accountId === pool.selectedAccountId)
-    if (refused && active) {
+    if (loginRefused && active) {
+      this.exhaustedUntil.set(active.key, now + LOGIN_REFUSED_HOLD_MS)
+    } else if (refused && active) {
       const resets = [
         active.account.usage?.session?.resetsAt,
         active.account.usage?.weekly?.resetsAt
@@ -118,13 +129,20 @@ export class StudioSubscriptionAutoRotation {
     await refreshInactive()
     pool = this.pool()
     ranked = used(pool)
+    // Why: an account whose stored sign-in cannot renew logs every session out the moment it is
+    // signed in ("OAuth session expired and could not be refreshed"); it is never a candidate.
     const available = (entry: (typeof ranked)[number]) =>
       entry.account.accountId !== pool.selectedAccountId &&
+      entry.account.usage?.loginUnusable !== true &&
       (this.exhaustedUntil.get(entry.key) ?? 0) <= now
     let target: (typeof ranked)[number] | undefined
     let reason: Reason
     if (refused || overThreshold) {
-      reason = refused ? 'subscription_quota_refused' : 'subscription_threshold'
+      reason = loginRefused
+        ? 'subscription_login_refused'
+        : refused
+          ? 'subscription_quota_refused'
+          : 'subscription_threshold'
       // Priority order, known headroom first; an account without a fresh reading is a last resort.
       target =
         ranked.find(
@@ -144,9 +162,18 @@ export class StudioSubscriptionAutoRotation {
       if (reason !== 'subscription_preferred_return') {
         // Why: "none has headroom" and "could not read them" need opposite fixes from the operator.
         const unread = ranked.some((entry) => available(entry) && entry.used === null)
+        const signedOut = ranked.some(
+          (entry) =>
+            entry.account.accountId !== pool.selectedAccountId &&
+            entry.account.usage?.loginUnusable === true
+        )
         this.notice(
           'wait',
-          unread ? 'subscription_candidates_unreadable' : 'subscription_threshold_no_candidate',
+          unread
+            ? 'subscription_candidates_unreadable'
+            : signedOut
+              ? 'subscription_candidates_signed_out'
+              : 'subscription_threshold_no_candidate',
           now
         )
       }

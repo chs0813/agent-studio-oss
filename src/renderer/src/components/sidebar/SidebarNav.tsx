@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { useAppStore } from '@/store'
 import { cn } from '@/lib/utils'
 import { useShortcutKeyComboDetails } from '@/hooks/useShortcutLabel'
-import { ShortcutKeyCombo } from '@/components/ShortcutKeyCombo'
 import { useMobileSidebarOnboardingBadge } from './mobile-sidebar-onboarding-badge'
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu'
 import { Button } from '@/components/ui/button'
@@ -14,6 +13,8 @@ import { SidebarTaskNavButton } from './SidebarTaskNavButton'
 import { ProjectsNavEntry } from './ProjectsNavEntry'
 import { ProjectExtensionNav } from './ProjectExtensionNav'
 import { HideSidebarMenu } from './sidebar-nav-controls'
+import { SidebarNavItem } from './SidebarNavItem'
+import { useNavigationRailPresentation } from './NavigationRailContext'
 import { translate } from '@/i18n/i18n'
 import { lazyWithRetry } from '@/lib/lazy-with-retry'
 import type { GlobalSettings } from '../../../../shared/global-settings-types'
@@ -56,6 +57,7 @@ const SidebarNav = React.memo(function SidebarNav() {
   // Why: this memo boundary needs its own language subscription, while
   // translate() preserves Orca's pseudo-localization behavior.
   useTranslation()
+  const { compact } = useNavigationRailPresentation()
   const worktreePaletteShortcutCombos = useShortcutKeyComboDetails('worktree.palette')
   const openAutomationsPage = useAppStore((s) => s.openAutomationsPage)
   const openMobilePage = useAppStore((s) => s.openMobilePage)
@@ -85,40 +87,24 @@ const SidebarNav = React.memo(function SidebarNav() {
 
   return (
     <div
-      className="flex flex-col gap-0.5 px-2 pt-2 pb-1"
+      className={cn('flex flex-col gap-0.5 pt-2 pb-1', compact ? 'px-1.5' : 'px-2')}
       data-contextual-tour-target="sidebar-navigation"
     >
-      <button
-        type="button"
-        onClick={() => openModal('worktree-palette')}
+      <SidebarNavItem
+        variant="subtle"
+        icon={Search}
+        label={translate('auto.components.sidebar.SidebarNav.80611a8b10', 'Search')}
         aria-label={translate(
           'auto.components.sidebar.SidebarNav.0c3395fd32',
           'Search worktrees and browser tabs'
         )}
-        className="group flex w-full items-center gap-2 rounded-md bg-worktree-sidebar-foreground/5 px-2 py-1.5 text-left text-[13px] font-medium tracking-tight text-worktree-sidebar-foreground/60 transition-colors hover:bg-worktree-sidebar-foreground/8"
-      >
-        <Search
-          className="size-4 shrink-0 text-worktree-sidebar-foreground/30"
-          strokeWidth={1.75}
-        />
-        <span className="flex-1">
-          {translate('auto.components.sidebar.SidebarNav.80611a8b10', 'Search')}
-        </span>
-        <span className="pointer-events-none hidden shrink-0 items-center gap-1 group-hover:flex group-focus-within:flex">
-          {worktreePaletteShortcutCombos.map((combo) => (
-            <ShortcutKeyCombo
-              key={combo.keys.join('-')}
-              keys={combo.keys}
-              doubleTap={combo.doubleTap}
-              className="inline-flex gap-0.5"
-              keyCapClassName="min-w-4 border-worktree-sidebar-border/80 bg-worktree-sidebar-foreground/8 px-1 py-px text-[9px] text-worktree-sidebar-foreground/55 shadow-none"
-              separatorClassName="text-[9px] text-worktree-sidebar-foreground/45"
-            />
-          ))}
-        </span>
-      </button>
+        shortcuts={worktreePaletteShortcutCombos}
+        revealShortcutsOnHover
+        onClick={() => openModal('worktree-palette')}
+      />
       <SetupGuideSidebarEntry />
       <ProjectExtensionNav
+        workHasDot={mobileOnboardingBadge.visible}
         dashboard={
           <>
             {showAgentDashboardButton ? (
@@ -136,55 +122,23 @@ const SidebarNav = React.memo(function SidebarNav() {
             {showAutomationsButton ? (
               <ContextMenu>
                 <ContextMenuTrigger asChild>
-                  <button
-                    type="button"
+                  <SidebarNavItem
+                    icon={CalendarClock}
+                    label={translate('agentStudio.navigation.triggers', '触发器')}
+                    active={automationsActive}
                     onClick={openAutomationsPage}
-                    aria-current={automationsActive ? 'page' : undefined}
-                    className={cn(
-                      'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
-                      automationsActive
-                        ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
-                        : 'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-foreground/8'
-                    )}
-                  >
-                    <CalendarClock
-                      className={cn(
-                        'size-4 shrink-0',
-                        !automationsActive && 'text-worktree-sidebar-foreground/30'
-                      )}
-                      strokeWidth={automationsActive ? 2.25 : 1.75}
-                    />
-                    <span className="flex-1">
-                      {translate('agentStudio.navigation.triggers', '触发器')}
-                    </span>
-                  </button>
+                  />
                 </ContextMenuTrigger>
                 <HideSidebarMenu onHide={hideAutomationsButton} />
               </ContextMenu>
             ) : null}
-            <button
-              type="button"
+            <SidebarNavItem
+              icon={GitFork}
               data-workflow-nav-entry=""
+              label={translate('agentStudio.navigation.methods', '方法库')}
+              active={workflowActive}
               onClick={() => openWorkflowPage()}
-              aria-current={workflowActive ? 'page' : undefined}
-              className={cn(
-                'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
-                workflowActive
-                  ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
-                  : 'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-foreground/8'
-              )}
-            >
-              <GitFork
-                className={cn(
-                  'size-4 shrink-0',
-                  !workflowActive && 'text-worktree-sidebar-foreground/30'
-                )}
-                strokeWidth={workflowActive ? 2.25 : 1.75}
-              />
-              <span className="flex-1">
-                {translate('agentStudio.navigation.methods', '方法库')}
-              </span>
-            </button>
+            />
           </>
         }
         venue={
@@ -193,28 +147,12 @@ const SidebarNav = React.memo(function SidebarNav() {
             {showArtifactsButton ? (
               <ContextMenu>
                 <ContextMenuTrigger asChild>
-                  <button
-                    type="button"
+                  <SidebarNavItem
+                    icon={Files}
+                    label={translate('auto.components.sidebar.SidebarNav.artifacts', 'Artifacts')}
+                    active={artifactsActive}
                     onClick={openArtifactsPage}
-                    aria-current={artifactsActive ? 'page' : undefined}
-                    className={cn(
-                      'flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] font-medium tracking-tight transition-colors',
-                      artifactsActive
-                        ? 'bg-worktree-sidebar-accent text-worktree-sidebar-accent-foreground'
-                        : 'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-foreground/8'
-                    )}
-                  >
-                    <Files
-                      className={cn(
-                        'size-4 shrink-0',
-                        !artifactsActive && 'text-worktree-sidebar-foreground/30'
-                      )}
-                      strokeWidth={artifactsActive ? 2.25 : 1.75}
-                    />
-                    <span className="flex-1">
-                      {translate('auto.components.sidebar.SidebarNav.artifacts', 'Artifacts')}
-                    </span>
-                  </button>
+                  />
                 </ContextMenuTrigger>
                 <HideSidebarMenu onHide={hideArtifactsButton} />
               </ContextMenu>
@@ -230,31 +168,27 @@ const SidebarNav = React.memo(function SidebarNav() {
                         : 'text-worktree-sidebar-foreground/60 hover:bg-worktree-sidebar-foreground/8'
                     )}
                   >
-                    <button
-                      type="button"
+                    <SidebarNavItem
+                      icon={Smartphone}
+                      label={translate(
+                        'auto.components.sidebar.SidebarNav.1b5c41caee',
+                        'Orca Mobile'
+                      )}
+                      active={mobileActive}
+                      compactDot={mobileOnboardingBadge.visible}
+                      badge={
+                        mobileOnboardingBadge.visible ? (
+                          <span className="shrink-0 rounded-full bg-primary px-1.5 py-px text-[10px] font-semibold text-primary-foreground">
+                            {translate('auto.components.sidebar.SidebarNav.c86d83b5c3', 'New')}
+                          </span>
+                        ) : undefined
+                      }
+                      className="min-w-0 flex-1 hover:bg-transparent"
                       onClick={() => {
                         mobileOnboardingBadge.dismiss()
                         openMobilePage()
                       }}
-                      aria-current={mobileActive ? 'page' : undefined}
-                      className="flex min-w-0 flex-1 items-center gap-2 rounded-md px-2 py-1.5 text-left"
-                    >
-                      <Smartphone
-                        className={cn(
-                          'size-4 shrink-0',
-                          !mobileActive && 'text-worktree-sidebar-foreground/30'
-                        )}
-                        strokeWidth={mobileActive ? 2.25 : 1.75}
-                      />
-                      <span className="min-w-0 flex-1 truncate">
-                        {translate('auto.components.sidebar.SidebarNav.1b5c41caee', 'Orca Mobile')}
-                      </span>
-                      {mobileOnboardingBadge.visible ? (
-                        <span className="shrink-0 rounded-full bg-primary px-1.5 py-px text-[10px] font-semibold text-primary-foreground">
-                          {translate('auto.components.sidebar.SidebarNav.c86d83b5c3', 'New')}
-                        </span>
-                      ) : null}
-                    </button>
+                    />
                     {mobileOnboardingBadge.hasPairedDevice ? (
                       <Tooltip>
                         <TooltipTrigger asChild>

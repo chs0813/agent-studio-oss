@@ -9,7 +9,8 @@ const REVIEW_CAPABLE_SYSTEMS: ReadonlySet<string> = new Set([
   'codex',
   'grok',
   'hermes',
-  'antigravity'
+  'antigravity',
+  'opencode'
 ])
 
 export type ReviewerChoice =

@@ -105,7 +105,12 @@ export abstract class BrowserManagerGrab extends BrowserManagerViewport {
     rect: BrowserGrabRect,
     guest: Electron.WebContents
   ): Promise<BrowserGrabScreenshot | null> {
-    return captureGrabSelectionScreenshot(rect, guest)
+    const releaseGuest = this.holdGuestActive(guest.id)
+    try {
+      return await captureGrabSelectionScreenshot(rect, guest)
+    } finally {
+      releaseGuest()
+    }
   }
 
   /** Extract the hovered element's payload without disrupting the active grab overlay/awaitClick listener. */

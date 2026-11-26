@@ -9,7 +9,8 @@ export const ROOM_NATIVE_PROVIDERS = [
   'hermes',
   'openclaw',
   'workbuddy',
-  'antigravity'
+  'antigravity',
+  'opencode'
 ] as const
 export type RoomNativeProvider = (typeof ROOM_NATIVE_PROVIDERS)[number]
 export function isRoomNativeProvider(value: string): value is RoomNativeProvider {

@@ -8,6 +8,7 @@ import {
   isCodexActiveWriterError,
   isCodexArchivedThreadError
 } from '../native-session/codex-app-server-errors'
+import { NativeSessionTurnFailedError } from '../native-session/native-session-turn-interruption'
 
 export type NativeChatQueueEnqueueInput = NativeChatQueueScope & {
   idempotencyKey: string
@@ -17,6 +18,8 @@ export type NativeChatQueueEnqueueInput = NativeChatQueueScope & {
   preserveText?: boolean
   origin?: NativeChatQueueItem['origin']
   notificationOnly?: true
+  /** Main-owned: the person typed this in the chat itself. */
+  operatorSent?: true
 }
 
 export function nativeChatQueueSubmissionText(input: NativeChatQueueEnqueueInput): string {
@@ -59,8 +62,29 @@ export function isSameNativeChatQueueSubmission(
 // Provider throttling (HTTP 429 / RESOURCE_EXHAUSTED) gets its own code so leads stop
 // misreading it as a network timeout; Claude quota holds keep their own quota_exhausted path.
 const PROVIDER_RATE_LIMIT = /\b429\b|rate[ _-]?limit|resource[ _]exhausted|too many requests/i
+// Expired or missing provider login, from any agent system's CLI or API wording.
+const PROVIDER_AUTH_FAILED =
+  /failed to authenticate|oauth (session|token) (has )?expired|authentication[ _]failed|invalid api key|not logged in|please (run \/)?log ?in|\b401\b|unauthori[sz]ed/i
 // Model-side capacity (xAI "at capacity" / overloaded). A bare HTTP 500 must not match.
 const PROVIDER_CAPACITY_EXHAUSTED = /at capacity|over ?capacity|\boverloaded\b/i
+
+/**
+ * The code a failed send is stored under, plus the thrown text as one short line when the code
+ * is the generic one. Why: that code hides the adapter's reason (e.g. a Grok model error
+ * mid-turn); the item keeps it so the chat and a private-message sender can say what happened.
+ */
+export function nativeChatQueueErrorFields(error: unknown): {
+  errorCode: string
+  errorDetail?: string
+} {
+  const errorCode = nativeChatQueueErrorCode(error)
+  const text = (error instanceof Error ? error.message : String(error ?? ''))
+    .replace(/\s+/g, ' ')
+    .trim()
+  return errorCode === 'native_chat_queue_dispatch_failed' && text
+    ? { errorCode, errorDetail: text.slice(0, 300) }
+    : { errorCode }
+}
 
 export function nativeChatQueueErrorCode(error: unknown): string {
   if (isCodexActiveWriterError(error)) {
@@ -68,6 +92,12 @@ export function nativeChatQueueErrorCode(error: unknown): string {
   }
   if (isCodexArchivedThreadError(error)) {
     return 'codex_session_archived'
+  }
+  if (error instanceof NativeSessionTurnFailedError && error.code) {
+    return error.code
+  }
+  if (error instanceof Error && PROVIDER_AUTH_FAILED.test(error.message)) {
+    return 'provider_auth_failed'
   }
   if (error instanceof Error && PROVIDER_RATE_LIMIT.test(error.message)) {
     return 'provider_rate_limited'

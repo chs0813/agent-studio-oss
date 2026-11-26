@@ -1,4 +1,5 @@
 import { classifyErrorCode } from './agent-browser-bridge-process'
+import { withoutDaemonLifecycle } from './agent-browser-result-compat'
 
 export function translateResult(
   stdout: string
@@ -16,7 +17,7 @@ export function translateResult(
     }
   }
   if (parsed.success) {
-    return { ok: true, result: parsed.data }
+    return { ok: true, result: withoutDaemonLifecycle(parsed.data) }
   }
   const message = parsed.error ?? 'Unknown browser error'
   return {

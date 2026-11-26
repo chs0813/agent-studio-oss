@@ -22,6 +22,7 @@ import type { NativeSessionBinding } from '../../shared/native-session-adapter-t
 import type { NativeSessionOwner } from '../native-session/native-session-owner'
 import { recordRoomContextDiagnostic } from './room-v2-native-diagnostics'
 import { resolveWorkBuddyOwner } from './room-v2-workbuddy-owner'
+import { resolveOpenCodeOwner } from './room-v2-opencode-owner'
 import { resolveAntigravityOwner } from './room-v2-antigravity-owner'
 import type { BoundRoomNativeContext } from './room-v2-native-context'
 import { hasNativeOwnerReference, nativeOwnerReference } from './room-v2-native-provider-owners'
@@ -145,5 +146,7 @@ function resolveProviderOwner(
       return resolveWorkBuddyOwner(home, session)
     case 'antigravity':
       return resolveAntigravityOwner(home, session)
+    case 'opencode':
+      return resolveOpenCodeOwner(home, session)
   }
 }

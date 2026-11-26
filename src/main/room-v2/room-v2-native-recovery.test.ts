@@ -227,14 +227,12 @@ describe('exact Room native recovery', () => {
       expect(vi.mocked(f.adapter.send).mock.calls[1]?.[1]).not.toContain('Reply with OK')
     }
   )
-  it('holds a rate limit the transcript proves never ran, for quota recovery instead of closing it failed', async () => {
+  it('closes a rate-limited turn found in the transcript as failed, without resending', async () => {
     const f = recoveryFixture()
     await f.service.deliver(f.event)
     f.service.close()
     reconcileRoomNativeWakes(f.repository, f.kernel, NOW)
     const attention = f.repository.listAttentionItems('room-a')[0]!
-    const identity = { provider: 'hermes', credentialRef: 'a'.repeat(64) }
-    f.adapter.getQuotaIdentity = vi.fn().mockResolvedValue(identity)
     f.adapter.verifyDurableTurn = vi.fn().mockResolvedValue({
       reply: '',
       terminalFailure: true,
@@ -242,51 +240,11 @@ describe('exact Room native recovery', () => {
       notExecuted: true
     })
     await f.recovery.recover('room-a', attention.id)
-    const delivery = f.repository.listDeliveries(f.event.id)[0]!
-    expect(delivery).toMatchObject({
-      status: 'held',
-      reason: 'quota_exhausted',
-      executionState: 'not_started',
-      quotaIdentity: identity
-    })
-    expect(f.repository.getConversationBinding('room-a', 'agent-a')?.status).toBe('active')
-    const items = f.repository.listAttentionItems('room-a')
-    expect(items.find((item) => item.id === attention.id)?.status).toBe('resolved')
-    expect(items.find((item) => item.category === 'held')).toMatchObject({
-      status: 'open',
-      source: { kind: 'delivery', id: delivery.id }
-    })
-    expect(f.kernel.getWakeReceipt(wakeRequest(f.event).wakeId)).toMatchObject({
-      state: 'held',
-      reason: 'quota_exhausted'
-    })
+    expect(f.repository.listDeliveries(f.event.id)[0]?.status).toBe('failed')
+    expect(
+      f.repository.listAttentionItems('room-a').filter((item) => item.category === 'held')
+    ).toEqual([])
     expect(f.adapter.send).toHaveBeenCalledTimes(1)
-  })
-
-  it('holds an interrupted rate limit for continuation in the original session', async () => {
-    const f = recoveryFixture()
-    await f.service.deliver(f.event)
-    f.service.close()
-    reconcileRoomNativeWakes(f.repository, f.kernel, NOW)
-    const attention = f.repository.listAttentionItems('room-a')[0]!
-    f.adapter.getQuotaIdentity = vi
-      .fn()
-      .mockResolvedValue({ provider: 'hermes', credentialRef: 'a'.repeat(64) })
-    f.adapter.verifyDurableTurn = vi.fn().mockResolvedValue({
-      reply: '',
-      terminalFailure: true,
-      errorCode: 'claude_rate_limit'
-    })
-    await f.recovery.recover('room-a', attention.id)
-    expect(f.repository.listDeliveries(f.event.id)[0]).toMatchObject({
-      status: 'held',
-      reason: 'quota_exhausted',
-      executionState: 'started',
-      nativeSessionRef: 'stored-a'
-    })
-    expect(f.repository.listAttentionItems('room-a').some((item) => item.category === 'held')).toBe(
-      true
-    )
   })
 
   it('archives an unsupported turn and copies only members without resending or completing it', async () => {

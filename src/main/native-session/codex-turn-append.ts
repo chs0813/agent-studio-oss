@@ -6,13 +6,13 @@ import { compileCodexInput } from './native-session-attachment-codec'
 export async function appendCodexTurn(
   binding: NativeSessionBinding,
   text: string,
-  input: { expectedTurnId: string; clientRequestId: string },
+  input: { expectedTurnId?: string; clientRequestId: string },
   owner: {
     activeTurnId(): string | undefined
     request(method: string, params: Record<string, unknown>): Promise<unknown>
   }
 ) {
-  if (owner.activeTurnId() !== input.expectedTurnId) {
+  if (!input.expectedTurnId || owner.activeTurnId() !== input.expectedTurnId) {
     return false
   }
   const response = await owner.request('turn/steer', {

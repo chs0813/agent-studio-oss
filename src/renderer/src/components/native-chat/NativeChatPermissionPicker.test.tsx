@@ -1,7 +1,11 @@
 // @vitest-environment happy-dom
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { NativeChatPermissionPicker } from './NativeChatPermissionPicker'
+import {
+  NativeChatPermissionPicker,
+  nativeChatPermissionOptions,
+  withoutNativeChatPermissionOptions
+} from './NativeChatPermissionPicker'
 import type { SessionOptionDescriptor } from '../../../../shared/native-chat-session-options'
 
 vi.mock('@/i18n/i18n', () => ({ translate: (_key: string, fallback: string) => fallback }))
@@ -20,7 +24,8 @@ const cases = [
   ],
   ['Codex', 'approvalPolicy', ['untrusted', 'on-request', 'never', 'granular']],
   ['Hermes', 'permissionMode', ['manual', 'smart', 'off']],
-  ['OpenClaw', 'elevated_level', ['off', 'on', 'ask', 'full']]
+  ['OpenClaw', 'elevated_level', ['off', 'on', 'ask', 'full']],
+  ['Antigravity', 'acpMode', ['default', 'accept-edits', 'turbo']]
 ] as const
 
 describe('Studio permission selection', () => {
@@ -97,5 +102,23 @@ describe('Studio permission selection', () => {
     expect(row.getAttribute('aria-disabled')).toBe('true')
     fireEvent.click(row)
     expect(setOption).not.toHaveBeenCalled()
+  })
+
+  it('uses an ACP mode list as the permission control only without a dedicated one', () => {
+    const option = (id: string): SessionOptionDescriptor => ({
+      id,
+      label: id,
+      category: 'mode',
+      transport: 'agent-session',
+      valueSource: 'reported',
+      settable: true,
+      kind: { type: 'select', currentValue: 'a', choices: [{ value: 'a', label: 'a' }] }
+    })
+    const agy = [option('model'), option('acpMode')]
+    expect(nativeChatPermissionOptions(agy).map((o) => o.id)).toEqual(['acpMode'])
+    expect(withoutNativeChatPermissionOptions(agy).map((o) => o.id)).toEqual(['model'])
+    const grok = [option('acpMode'), option('permissionMode')]
+    expect(nativeChatPermissionOptions(grok).map((o) => o.id)).toEqual(['permissionMode'])
+    expect(withoutNativeChatPermissionOptions(grok).map((o) => o.id)).toEqual(['acpMode'])
   })
 })

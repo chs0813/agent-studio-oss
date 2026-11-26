@@ -1,6 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, render } from '@testing-library/react'
-import { Suspense } from 'react'
+import { act, cleanup, render } from '@testing-library/react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { BrowserTab as BrowserTabState } from '../../../../../shared/browser-workspace-types'
@@ -69,7 +68,23 @@ import {
   clearClientHostedBrowserRowSelection,
   selectClientHostedBrowserRow
 } from '@/lib/pane-manager/client-hosted-browser-row-state'
-import BrowserPaneOverlayLayer, { RetainedBrowserPaneOverlayLayer } from './BrowserPaneOverlayLayer'
+import BrowserPaneOverlayLayer from './BrowserPaneOverlayLayer'
+import {
+  resetBrowserPageHostsForTests,
+  setBrowserPageHostClaim,
+  setBrowserWorkbenchVisible,
+  setBrowserWorktreeSurfaceVisible
+} from '../page-layer/browser-page-hosts'
+
+// The worktree surface publishes its visibility; the page layer only reads it.
+function showWorktree(worktreeId: string, visible: boolean): void {
+  act(() => setBrowserWorktreeSurfaceVisible(worktreeId, visible))
+}
+
+function Layer({ visible }: { visible: boolean }): React.JSX.Element {
+  setBrowserWorktreeSurfaceVisible('wt-1', visible)
+  return <BrowserPaneOverlayLayer worktreeId="wt-1" />
+}
 
 const HOST_ROW = {
   browserPageId: 'page-hosted',
@@ -89,6 +104,7 @@ describe('BrowserPaneOverlayLayer', () => {
     mocks.remotelyViewedPageIds.clear()
     mocks.focusGroup.mockClear()
     mocks.state = createState()
+    resetBrowserPageHostsForTests()
   })
 
   afterEach(() => {
@@ -99,82 +115,17 @@ describe('BrowserPaneOverlayLayer', () => {
     applyClientHostedBrowserRows({ worktreeId: 'wt-1', rows: [] })
   })
 
-  it('defers browser slots for a restricted hidden mount, then retains them after activation', () => {
-    const view = render(
-      <RetainedBrowserPaneOverlayLayer
-        worktreeId="wt-1"
-        isWorktreeActive={false}
-        mountEligible={false}
-      />
-    )
-
-    expect(view.container.querySelectorAll('[data-browser-overlay-tab-id]')).toHaveLength(0)
-
-    view.rerender(
-      <RetainedBrowserPaneOverlayLayer worktreeId="wt-1" isWorktreeActive mountEligible />
-    )
+  it('mounts no pane until the worktree is shown, and drops them again when it hides', () => {
+    showWorktree('wt-1', false)
+    const view = render(<BrowserPaneOverlayLayer worktreeId="wt-1" />)
+    expect(view.container.querySelectorAll('[data-browser-pane-id]')).toHaveLength(0)
     expect(view.container.querySelectorAll('[data-browser-overlay-tab-id]')).toHaveLength(2)
 
-    view.rerender(
-      <RetainedBrowserPaneOverlayLayer
-        worktreeId="wt-1"
-        isWorktreeActive={false}
-        mountEligible={false}
-      />
-    )
-    expect(view.container.querySelectorAll('[data-browser-overlay-tab-id]')).toHaveLength(2)
-  })
+    showWorktree('wt-1', true)
+    expect(view.container.querySelectorAll('[data-browser-pane-id]')).toHaveLength(1)
 
-  it('discards the retained latch when the worktree surface unmounts', () => {
-    const view = render(
-      <RetainedBrowserPaneOverlayLayer worktreeId="wt-1" isWorktreeActive mountEligible />
-    )
-    expect(view.container.querySelectorAll('[data-browser-overlay-tab-id]')).toHaveLength(2)
-
-    // Worktree removal (or Terminal teardown) unmounts the layer with its surface.
-    view.unmount()
-
-    // A remount starts a fresh layer: the latch must reset, deferring until eligible again.
-    const revisit = render(
-      <RetainedBrowserPaneOverlayLayer
-        worktreeId="wt-1"
-        isWorktreeActive={false}
-        mountEligible={false}
-      />
-    )
-    expect(revisit.container.querySelectorAll('[data-browser-overlay-tab-id]')).toHaveLength(0)
-
-    revisit.rerender(
-      <RetainedBrowserPaneOverlayLayer worktreeId="wt-1" isWorktreeActive mountEligible />
-    )
-    expect(revisit.container.querySelectorAll('[data-browser-overlay-tab-id]')).toHaveLength(2)
-  })
-
-  it('does not retain browser slots from an eligible render that never commits', () => {
-    const pending = new Promise<never>(() => {})
-    const BlockCommit = ({ blocked }: { blocked: boolean }): null => {
-      if (blocked) {
-        throw pending
-      }
-      return null
-    }
-    const renderBoundary = (mountEligible: boolean, blocked: boolean) => (
-      <Suspense fallback={<span data-suspended />}>
-        <RetainedBrowserPaneOverlayLayer
-          worktreeId="wt-1"
-          isWorktreeActive={mountEligible}
-          mountEligible={mountEligible}
-        />
-        <BlockCommit blocked={blocked} />
-      </Suspense>
-    )
-    const view = render(renderBoundary(false, false))
-
-    view.rerender(renderBoundary(true, true))
-    expect(view.container.querySelector('[data-suspended]')).not.toBeNull()
-
-    view.rerender(renderBoundary(false, false))
-    expect(view.container.querySelectorAll('[data-browser-overlay-tab-id]')).toHaveLength(0)
+    showWorktree('wt-1', false)
+    expect(view.container.querySelectorAll('[data-browser-pane-id]')).toHaveLength(0)
   })
 
   it('defers inactive browser panes while retaining their viewport slots', () => {
@@ -208,23 +159,25 @@ describe('BrowserPaneOverlayLayer', () => {
     mocks.state!.groupsByWorktree['wt-1'] = [
       { ...group, activeTabId: tabs[0].id, tabOrder: tabs.map((tab) => tab.id) }
     ]
-    const view = render(<BrowserPaneOverlayLayer worktreeId="wt-1" isWorktreeActive />)
+    showWorktree('wt-1', true)
+    const view = render(<BrowserPaneOverlayLayer worktreeId="wt-1" />)
     const slot = view.container.querySelector('[data-browser-overlay-tab-id="browser-0"]')!
     const viewport = slot.firstElementChild
     const pane = slot.querySelector('[data-browser-pane-id]')
     expect(view.container.querySelectorAll('[data-browser-pane-id]')).toHaveLength(1)
     expect(view.container.querySelectorAll('[data-browser-overlay-tab-id]')).toHaveLength(200)
 
-    view.rerender(<BrowserPaneOverlayLayer worktreeId="wt-1" isWorktreeActive={false} />)
+    showWorktree('wt-1', false)
     expect(view.container.querySelectorAll('[data-browser-pane-id]')).toHaveLength(0)
     expect(pane!.isConnected).toBe(false)
     expect((slot as HTMLElement).style.display).toBe('none')
-    view.rerender(<BrowserPaneOverlayLayer worktreeId="wt-1" isWorktreeActive />)
+    showWorktree('wt-1', true)
     expect(view.container.querySelectorAll('[data-browser-pane-id]')).toHaveLength(1)
     expect(slot.querySelector('[data-browser-pane-id]')).not.toBe(pane)
-    view.rerender(<BrowserPaneOverlayLayer worktreeId="wt-1" isWorktreeActive={false} />)
+    showWorktree('wt-1', false)
     mocks.state!.groupsByWorktree['wt-1'] = [{ ...group, activeTabId: tabs[199].id }]
-    view.rerender(<BrowserPaneOverlayLayer worktreeId="wt-1" isWorktreeActive />)
+    showWorktree('wt-1', true)
+    view.rerender(<BrowserPaneOverlayLayer worktreeId="wt-1" />)
     expect(view.container.querySelectorAll('[data-browser-pane-id]')).toHaveLength(1)
     expect(view.container.querySelector('[data-browser-pane-id="browser-199"]')).not.toBeNull()
     expect(slot.firstElementChild).toBe(viewport)
@@ -252,20 +205,17 @@ describe('BrowserPaneOverlayLayer', () => {
         tabOrder: [tab.id]
       }))
     }
-    const surfaces = (activeId: string | null) =>
-      worktreeIds.map((worktreeId) => (
-        <RetainedBrowserPaneOverlayLayer
-          key={worktreeId}
-          worktreeId={worktreeId}
-          isWorktreeActive={worktreeId === activeId}
-          mountEligible={worktreeId === activeId}
-        />
-      ))
-    const view = render(surfaces(null))
+    const view = render(
+      <>
+        {worktreeIds.map((worktreeId) => (
+          <BrowserPaneOverlayLayer key={worktreeId} worktreeId={worktreeId} />
+        ))}
+      </>
+    )
     for (const worktreeId of worktreeIds) {
-      view.rerender(surfaces(worktreeId))
+      showWorktree(worktreeId, true)
       expect(view.container.querySelectorAll('[data-browser-pane-id]')).toHaveLength(20)
-      view.rerender(surfaces(null))
+      showWorktree(worktreeId, false)
       expect(view.container.querySelectorAll('[data-browser-pane-id]')).toHaveLength(0)
     }
     expect(view.container.querySelectorAll('[data-browser-overlay-tab-id]')).toHaveLength(1000)
@@ -403,6 +353,51 @@ describe('BrowserPaneOverlayLayer', () => {
     expect(slotDisplay('browser-b')).toBe('flex')
   })
 
+  it('parks a watched page off every host at a desktop size instead of hiding it', () => {
+    mocks.remotelyViewedPageIds.add('page-b')
+    const slot = slotElement('browser-b')
+
+    expect(slot.dataset.browserSlotPlacement).toBe('parked')
+    expect(slot.style.width).toBe('1280px')
+    expect(slot.style.height).toBe('800px')
+    expect(slot.style.opacity).toBe('0')
+    expect(slot.style.pointerEvents).toBe('none')
+  })
+
+  it('stops hosting pages in tab groups while the workbench is hidden', () => {
+    expect(slotElement('browser-a').dataset.browserSlotPlacement).toBe('hosted')
+    cleanup()
+
+    act(() => setBrowserWorkbenchVisible(false))
+    expect(slotElement('browser-a').dataset.browserSlotPlacement).toBe('hidden')
+  })
+
+  it('moves a page onto the host that claims it without remounting the pane', () => {
+    const slot = slotElement('browser-b')
+    expect(slot.dataset.browserSlotPlacement).toBe('hidden')
+
+    act(() => setBrowserPageHostClaim('side', { kind: 'chat-panel', browserTabId: 'browser-b' }))
+    expect(slot.dataset.browserSlotPlacement).toBe('hosted')
+    expect(slot.dataset.browserSlotHost).toBe('chat-panel')
+    expect(slot.style.position).toBe('fixed')
+    const pane = slot.querySelector('[data-browser-pane-id="browser-b"]')
+    expect(pane?.getAttribute('data-browser-pane-active')).toBe('true')
+    expect(pane?.getAttribute('data-browser-find-shortcut-scope')).toBe('focused')
+
+    act(() => setBrowserPageHostClaim('side', null))
+    // Retained while the worktree is active, so leaving the host does not reload the page.
+    expect(slot.querySelector('[data-browser-pane-id="browser-b"]')).toBe(pane)
+    expect(slot.dataset.browserSlotPlacement).toBe('hidden')
+  })
+
+  it('lets the chat side panel win when it and the floating panel claim one page', () => {
+    act(() => {
+      setBrowserPageHostClaim('float', { kind: 'floating', browserTabId: 'browser-a' })
+      setBrowserPageHostClaim('side', { kind: 'chat-panel', browserTabId: 'browser-a' })
+    })
+    expect(slotElement('browser-a').dataset.browserSlotHost).toBe('chat-panel')
+  })
+
   // Why DOM order and not just presence: the host-row pane carries no guest and paints over
   // whichever webview the group was showing. Both siblings are absolutely positioned onto the same
   // anchor, so the only thing putting it on top is being last — a reorder is invisible to every
@@ -416,7 +411,8 @@ describe('BrowserPaneOverlayLayer', () => {
       groupActiveTabIdAtSelection: 'tab-a'
     })
 
-    const view = render(<BrowserPaneOverlayLayer worktreeId="wt-1" isWorktreeActive />)
+    showWorktree('wt-1', true)
+    const view = render(<BrowserPaneOverlayLayer worktreeId="wt-1" />)
 
     const ordered = [
       ...view.container.querySelectorAll(
@@ -432,13 +428,24 @@ describe('BrowserPaneOverlayLayer', () => {
 })
 
 function renderOverlay({ isWorktreeActive }: { isWorktreeActive: boolean }): string {
-  return renderToStaticMarkup(
-    <BrowserPaneOverlayLayer worktreeId="wt-1" isWorktreeActive={isWorktreeActive} />
+  return renderToStaticMarkup(<Layer visible={isWorktreeActive} />)
+}
+
+function slotElement(browserTabId: string): HTMLElement {
+  showWorktree('wt-1', true)
+  const view = render(<BrowserPaneOverlayLayer worktreeId="wt-1" />)
+  const slot = view.container.querySelector<HTMLElement>(
+    `[data-browser-overlay-tab-id="${browserTabId}"]`
   )
+  if (!slot) {
+    throw new Error(`no overlay slot rendered for ${browserTabId}`)
+  }
+  return slot
 }
 
 function slotDisplay(browserTabId: string): string {
-  const view = render(<BrowserPaneOverlayLayer worktreeId="wt-1" isWorktreeActive={true} />)
+  showWorktree('wt-1', true)
+  const view = render(<BrowserPaneOverlayLayer worktreeId="wt-1" />)
   const slot = view.container.querySelector<HTMLElement>(
     `[data-browser-overlay-tab-id="${browserTabId}"]`
   )

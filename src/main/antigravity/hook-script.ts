@@ -6,7 +6,10 @@ import {
   WINDOWS_HOOK_STDIN_DRAIN_COMMAND
 } from '../agent-hooks/hook-stdin-contract'
 import { buildWindowsAgentHookPostCommand } from '../agent-hooks/installer-utils'
-import { ANTIGRAVITY_PRE_TOOL_USE_DECISION } from './hook-events'
+import {
+  ANTIGRAVITY_PRE_TOOL_USE_DECISION,
+  ANTIGRAVITY_STUDIO_BROWSER_DENY_DECISION
+} from './hook-events'
 
 // Why (#15117): PowerShell cost ~300ms of startup per event, which is what made the console
 // the agent allocates for each hook last long enough to see.
@@ -14,6 +17,29 @@ const WINDOWS_ANTIGRAVITY_HOOK_POST_COMMAND = buildWindowsAgentHookPostCommand('
   // Why: Antigravity alone takes its event name from the wrapper's env, not the piped payload.
   '  --data-urlencode "hook_event_name=%ORCA_ANTIGRAVITY_EVENT%" ^'
 ])
+
+// Why: Studio-launched sessions (structured chats carry ORCA_STRUCTURED_SESSION / ORCA_AGENT_SESSION_ID,
+// Studio terminals carry ORCA_PANE_KEY) must browse in Studio's built-in browser, which the user sees beside
+// the chat. Antigravity's own webview stays available when the user runs it outside Studio. The tool name is
+// the `"name"` that follows the call `"id"` (args come first and may hold their own "name" keys).
+const POSIX_PRE_TOOL_USE_DECISION_LINES = [
+  '    orca_tool_name=$(printf \'%s\' "$payload" | sed -n \'s/.*"id":"[^"]*","name":"\\([^"]*\\)".*/\\1/p\' | head -n 1)',
+  '    if [ -z "$orca_tool_name" ]; then',
+  '      orca_tool_name=$(printf \'%s\' "$payload" | sed -n \'s/.*"toolCall":{"name":"\\([^"]*\\)".*/\\1/p\' | head -n 1)',
+  '    fi',
+  '    orca_studio_session=',
+  '    if [ "$ORCA_STRUCTURED_SESSION" = "1" ] || [ -n "$ORCA_AGENT_SESSION_ID" ] || [ -n "$ORCA_PANE_KEY" ]; then',
+  '      orca_studio_session=1',
+  '    fi',
+  '    case "$orca_studio_session:$orca_tool_name" in',
+  '      1:*[Bb]rowser*)',
+  `        printf '%s\\n' '${ANTIGRAVITY_STUDIO_BROWSER_DENY_DECISION}'`,
+  '        ;;',
+  '      *)',
+  `        printf '${ANTIGRAVITY_PRE_TOOL_USE_DECISION}\\n'`,
+  '        ;;',
+  '    esac'
+]
 
 export function getManagedScript(target: 'local' | 'posix' = 'local'): string {
   if (target === 'local' && process.platform === 'win32') {
@@ -40,12 +66,16 @@ export function getManagedScript(target: 'local' | 'posix' = 'local'): string {
 
   return [
     '#!/bin/sh',
+    // Why: some Antigravity events arrive without stdin but still need a
+    // status post, so the shared capture maps empty input to an object.
+    // Read first: the PreToolUse answer depends on which tool is being called.
+    ...buildPosixHookPayloadCapture('empty-object'),
     'case "$ORCA_ANTIGRAVITY_EVENT" in',
     '  Stop)',
     '    printf \'{"decision":""}\\n\'',
     '    ;;',
     '  PreToolUse)',
-    `    printf '${ANTIGRAVITY_PRE_TOOL_USE_DECISION}\\n'`,
+    ...POSIX_PRE_TOOL_USE_DECISION_LINES,
     '    ;;',
     '  *)',
     // Why: Antigravity accepts an empty JSON object for passive status hooks;
@@ -53,9 +83,6 @@ export function getManagedScript(target: 'local' | 'posix' = 'local'): string {
     '    printf "{}\\n"',
     '    ;;',
     'esac',
-    // Why: some Antigravity events arrive without stdin but still need a
-    // status post, so the shared capture maps empty input to an object.
-    ...buildPosixHookPayloadCapture('empty-object'),
     ...buildPosixHookSpoolLines('antigravity', 'ORCA_ANTIGRAVITY_EVENT'),
     'if [ -n "$ORCA_AGENT_HOOK_ENDPOINT" ] && [ -r "$ORCA_AGENT_HOOK_ENDPOINT" ]; then',
     '  . "$ORCA_AGENT_HOOK_ENDPOINT" 2>/dev/null || :',

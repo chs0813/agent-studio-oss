@@ -88,13 +88,7 @@ it('routes a non-native human-required item to the manager once without a user p
   const f = fixture()
   await vi.waitFor(() => expect(f.forward).toHaveBeenCalledOnce())
   expect(f.forward.mock.calls[0]?.[0]).toBe('bob')
-  expect(
-    readPendingRoomActions(
-      f.repository,
-      (id) => id,
-      () => true
-    )
-  ).toEqual([])
+  expect(readPendingRoomActions(f.repository, (id) => id)).toEqual([])
   expect(f.approvals.list()).toHaveLength(1)
   f.approvals.reconcilePolicy()
   await new Promise((resolve) => setImmediate(resolve))
@@ -127,13 +121,7 @@ it('keeps privacy recovery with the operator instead of exposing it to a manager
   await vi.waitFor(() => expect(f.approvals.list()).toHaveLength(1))
   const entry = f.approvals.list()[0]!
   expect(f.approvals.canDecide(entry.roomId, entry.attentionId, 'bob')).toBe(false)
-  expect(
-    readPendingRoomActions(
-      f.repository,
-      (id) => id,
-      () => true
-    )
-  ).toHaveLength(1)
+  expect(readPendingRoomActions(f.repository, (id) => id)).toHaveLength(1)
   expect(f.forward).not.toHaveBeenCalled()
   expect(f.repository.getAttentionItem('attention-room', 'original-attention')?.status).toBe('open')
 })
@@ -142,11 +130,5 @@ it('uses the responsible member recorded by the original owner when a system ite
   const f = fixture(false, true)
   await vi.waitFor(() => expect(f.forward).toHaveBeenCalledOnce())
   expect(f.forward.mock.calls[0]?.[0]).toBe('bob')
-  expect(
-    readPendingRoomActions(
-      f.repository,
-      (id) => id,
-      () => true
-    )
-  ).toEqual([])
+  expect(readPendingRoomActions(f.repository, (id) => id)).toEqual([])
 })

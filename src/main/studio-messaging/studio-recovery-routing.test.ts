@@ -69,13 +69,7 @@ it('routes an employee unknown to its manager once and removes the duplicate use
   const f = await fixture()
   await vi.waitFor(() => expect(f.forward).toHaveBeenCalledOnce())
   expect(f.forward.mock.calls[0]?.[0]).toBe('bob')
-  expect(
-    readPendingRoomActions(
-      f.repository,
-      (id) => id,
-      () => true
-    )
-  ).toEqual([])
+  expect(readPendingRoomActions(f.repository, (id) => id)).toEqual([])
   expect(f.approvals.list()).toHaveLength(1)
   expect(f.approvals.list()[0]?.body).toContain('放弃无法核实')
   expect(f.approvals.canDecide('room-a', f.approvals.list()[0]!.attentionId, 'bob')).toBe(true)
@@ -175,13 +169,7 @@ it('supersedes a newly observed live turn without aborting it or asking the user
     })
   )
   expect(f.approvals.list()).toEqual([])
-  expect(
-    readPendingRoomActions(
-      f.repository,
-      (id) => id,
-      () => true
-    )
-  ).toEqual([])
+  expect(readPendingRoomActions(f.repository, (id) => id)).toEqual([])
   expect(f.repository.getConversationBinding('room-a', 'agent-a')?.status).toBe('stale')
   expect(f.adapter.abort).not.toHaveBeenCalled()
 })
@@ -212,13 +200,7 @@ it('preserves an operator recovery policy despite later activity', async () => {
   f.reviews.start()
   await vi.waitFor(() => expect(f.approvals.list()).toHaveLength(1))
   expect(f.repository.getDeliveryById(original.id)?.recoveryResolution).toBeUndefined()
-  expect(
-    readPendingRoomActions(
-      f.repository,
-      (id) => id,
-      () => true
-    )
-  ).toHaveLength(1)
+  expect(readPendingRoomActions(f.repository, (id) => id)).toHaveLength(1)
   expect(f.adapter.send).toHaveBeenCalledOnce()
 })
 it('does not reinterpret an old read-only execution-review approval as permission to abandon', async () => {

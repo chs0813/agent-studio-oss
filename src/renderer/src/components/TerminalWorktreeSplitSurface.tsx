@@ -1,17 +1,9 @@
 import React from 'react'
 import type { TabGroupLayoutNode } from '../../../shared/tab-types'
 import type { ActivityTerminalPortalTarget } from './activity/activity-terminal-portal'
-import {
-  useBrowserGuestPaintRetention,
-  useWorktreeBrowserPageIds
-} from './browser-pane/host-guest/browser-guest-paint-retention'
-import {
-  shouldKeepHiddenWorktreeSurfacePaintable,
-  shouldMountRetainedBrowserOverlay
-} from './browser-pane/host-guest/browser-worktree-surface-paintability'
+import { useReportBrowserWorktreeSurfaceVisible } from './browser-pane/page-layer/browser-page-hosts'
 import TabGroupSplitLayout from './tab-group/TabGroupSplitLayout'
 import TerminalPaneOverlayLayer from './terminal-pane/TerminalPaneOverlayLayer'
-import { RetainedBrowserPaneOverlayLayer } from './browser-pane/assemble-chrome/BrowserPaneOverlayLayer'
 import EmulatorPaneOverlayLayer from './emulator-pane/EmulatorPaneOverlayLayer'
 import AiVaultSessionDropLayer from './tab-group/AiVaultSessionDropLayer'
 
@@ -40,19 +32,16 @@ export const WorktreeSplitSurface = React.memo(function WorktreeSplitSurface({
   backgroundMountTabIds: ReadonlySet<string> | null
   activationDeferredMountTabIds: ReadonlySet<string> | null
 }): React.JSX.Element {
-  const browserPageIds = useWorktreeBrowserPageIds(worktreeId)
-  const needsBrowserGuestPaint = useBrowserGuestPaintRetention(browserPageIds)
-  const shouldKeepPaintable = shouldKeepHiddenWorktreeSurfacePaintable({
-    shouldMeasureHiddenWorktree,
-    needsBrowserGuestPaint
-  })
+  // Why: browser pages live in the app-level page layer; this surface only tells it whether
+  // its tab group bodies are on screen to host them.
+  useReportBrowserWorktreeSurfaceVisible(worktreeId, isVisible)
 
   return (
     <div
       className={
         isVisible
           ? 'absolute inset-0 flex'
-          : shouldKeepPaintable
+          : shouldMeasureHiddenWorktree
             ? 'absolute inset-0 flex opacity-0 pointer-events-none'
             : 'absolute inset-0 hidden'
       }
@@ -75,15 +64,6 @@ export const WorktreeSplitSurface = React.memo(function WorktreeSplitSurface({
         activityTerminalPortals={activityTerminalPortals}
         backgroundMountTabIds={backgroundMountTabIds}
         activationDeferredMountTabIds={activationDeferredMountTabIds}
-      />
-      <RetainedBrowserPaneOverlayLayer
-        worktreeId={worktreeId}
-        isWorktreeActive={isVisible}
-        mountEligible={shouldMountRetainedBrowserOverlay({
-          isWorktreeVisible: isVisible,
-          hasDeferredBackgroundMounts: backgroundMountTabIds !== null,
-          needsBrowserGuestPaint
-        })}
       />
       {isVisible || backgroundMountTabIds === null ? (
         <EmulatorPaneOverlayLayer worktreeId={worktreeId} isWorktreeActive={isVisible} />

@@ -3,7 +3,6 @@ import type SyncDatabase from '../sqlite/sync-database'
 import type { NativeChatQueueItem } from '../../shared/native-chat-message-queue'
 
 const itemRowSchema = z.object({ item_json: z.string() })
-const scopeKeySchema = z.object({ scope_key: z.string() })
 
 /**
  * Parsed rows for one scope. Status ticks update the changed item; they do not reparse its history.
@@ -69,22 +68,6 @@ export function selectOpenQueueItems(
     )
     .all(...openStatuses)
     .map((row) => parse(itemRowSchema.parse(row).item_json))
-}
-
-export function selectQuotaRecoveryScopeKeys(db: SyncDatabase): string[] {
-  return db
-    .prepare(
-      `SELECT DISTINCT scope_key FROM native_chat_queue_items
-       WHERE status = 'queued' OR (status = 'failed'
-         AND json_extract(item_json, '$.errorCode') = 'quota_exhausted'
-         AND json_extract(item_json, '$.failureKind') = 'not_sent')
-         OR (status = 'unknown' AND json_extract(item_json, '$.errorCode') = 'quota_exhausted'
-           AND json_extract(item_json, '$.quotaIdentity') IS NOT NULL
-           AND json_extract(item_json, '$.turnId') IS NOT NULL)
-       ORDER BY scope_key`
-    )
-    .all()
-    .map((row) => scopeKeySchema.parse(row).scope_key)
 }
 
 export function selectScopeQueueItems(

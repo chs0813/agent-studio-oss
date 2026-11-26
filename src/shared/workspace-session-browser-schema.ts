@@ -42,6 +42,7 @@ const browserViewportPresetIdSchema = z.enum([
 // dropped on restore.
 export const browserWorkspaceSchema: z.ZodType<BrowserWorkspace> = z.object({
   id: z.string(),
+  agentSessionId: z.string().optional(),
   worktreeId: z.string(),
   label: z.string().optional(),
   sessionProfileId: z.string().nullable().optional(),
@@ -80,6 +81,7 @@ const browserPageConversionOriginSchema = z
 
 export const browserPageSchema = z.object({
   id: z.string(),
+  agentSessionId: z.string().optional(),
   workspaceId: z.string(),
   worktreeId: z.string(),
   url: z.string(),

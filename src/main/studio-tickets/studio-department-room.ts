@@ -70,7 +70,19 @@ export function setupDepartmentRoom(deps: Dependencies, input: unknown): Departm
     projectId: request.projectId
   })
   if (!lead.ok) {
-    throw new Error(`studio_department_lead_${lead.reason}`)
+    // A post whose only holders are disabled reads as vacant; say which it is.
+    const held = deps
+      .organization()
+      .agents.some(
+        (agent) =>
+          agent.disabled &&
+          agent.assignments.some((entry) => entry.roleIds.includes(request.leadRoleId))
+      )
+    throw new Error(
+      lead.reason === 'role_vacant' && held
+        ? 'studio_department_lead_disabled'
+        : `studio_department_lead_${lead.reason}`
+    )
   }
   const fn = request.function === undefined ? (unit.function ?? null) : request.function
   const thinkTank = fn === 'think_tank'

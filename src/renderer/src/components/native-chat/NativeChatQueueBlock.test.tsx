@@ -1,5 +1,5 @@
 // @vitest-environment happy-dom
-import { cleanup, render, screen, fireEvent, waitFor } from '@testing-library/react'
+import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { NativeChatQueueSnapshot } from '../../../../shared/native-chat-message-queue'
 import { NativeChatQueueBlock } from './NativeChatQueueBlock'
@@ -86,33 +86,4 @@ it('labels a long unknown state without inferring exit or offering an automatic 
 it('does not show a queue warning when no message is waiting', () => {
   const { container } = render(<NativeChatQueueBlock snapshot={{ ...snapshot(), items: [] }} />)
   expect(container.firstChild).toBeNull()
-})
-
-it('requires a visible preview before sending the exact reviewed item IDs for recovery', async () => {
-  const original = Object.getOwnPropertyDescriptor(window, 'api')
-  const previewQuotaRecovery = vi
-    .fn()
-    .mockResolvedValue({ items: [{ id: 'q', sessionId: 's', text: 'keep this' }] })
-  const recoverQuota = vi.fn().mockResolvedValue({ ok: false, error: 'native_quota_not_recovered' })
-  Object.defineProperty(window, 'api', {
-    configurable: true,
-    value: { nativeChat: { previewQuotaRecovery, recoverQuota } }
-  })
-  try {
-    render(<NativeChatQueueBlock snapshot={{ ...snapshot(), blockedReason: 'quota_exhausted' }} />)
-    fireEvent.click(screen.getByRole('button', { name: '查看待恢复消息' }))
-    await screen.findByText('s · keep this')
-    expect(recoverQuota).not.toHaveBeenCalled()
-    fireEvent.click(screen.getByRole('button', { name: '检查额度并继续' }))
-    await waitFor(() =>
-      expect(recoverQuota).toHaveBeenCalledWith('claude', 's', ['q'], snapshot().binding)
-    )
-    expect(await screen.findByRole('alert')).toBeTruthy()
-  } finally {
-    if (original) {
-      Object.defineProperty(window, 'api', original)
-    } else {
-      Reflect.deleteProperty(window, 'api')
-    }
-  }
 })

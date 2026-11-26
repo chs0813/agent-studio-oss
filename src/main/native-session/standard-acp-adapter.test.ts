@@ -1,3 +1,4 @@
+import { spawnNativeSessionProcess, type NativeSessionSpawn } from './native-session-process'
 import { AcpJsonRpcConnection } from './acp-json-rpc-connection'
 import { mkdtempSync, readFileSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
@@ -135,6 +136,19 @@ describe('StandardAcpAdapter', () => {
       )
     ).toHaveLength(1)
   })
+  it.each(['hermes', 'agy'] as const)(
+    'opens %s history using the chat workspace and identity',
+    async (agent) => {
+      const spawnProcess = vi.fn<NativeSessionSpawn>(spawnNativeSessionProcess)
+      const { adapter } = fixture({ agent }, { spawnProcess })
+      await adapter.resume({ agent, cwd, sessionId: 'chat-session', workspaceId: 'chat-workspace' })
+      expect(spawnProcess.mock.calls[0]?.[2].env).toMatchObject({
+        ORCA_AGENT_SESSION_ID: 'chat-session',
+        ORCA_AGENT_WORKSPACE_ID: 'chat-workspace'
+      })
+    }
+  )
+
   it('adds and clears per-Agent MCP only through safe original ACP session setup', async () => {
     let selected: StudioMcpResolvedServer[] = [
       {
@@ -159,7 +173,20 @@ describe('StandardAcpAdapter', () => {
       }
     ])
     await adapter.send(binding, 'first')
-    expect(requests().filter((frame) => frame.method === 'session/load')).toHaveLength(0)
+    expect(requests().filter((frame) => frame.method === 'session/new')).toHaveLength(1)
+    expect(requests().findLast((frame) => frame.method === 'session/load')?.params).toMatchObject({
+      sessionId: created.runtimeSessionId,
+      mcpServers: [
+        {
+          name: 'notes',
+          command: 'fixture-mcp',
+          args: ['--read'],
+          env: [{ name: 'FIXTURE', value: 'value' }]
+        }
+      ]
+    })
+    await adapter.send(binding, 'same process')
+    expect(requests().filter((frame) => frame.method === 'session/load')).toHaveLength(1)
     selected = []
     await adapter.send(binding, 'second')
     expect(
@@ -275,6 +302,19 @@ describe('StandardAcpAdapter', () => {
     await adapter.send(binding, 'same policy')
     expect(requests().filter((entry) => entry.method === 'session/load')).toHaveLength(2)
     expect(requests().filter((entry) => entry.method === 'session/prompt')).toHaveLength(2)
+  })
+
+  it('answers controls reads from two views with different bindings without reopening the session', async () => {
+    const { adapter, requests } = fixture({ agent: 'antigravity' })
+    const chat = { agent: 'antigravity', sessionId: 'two-views', cwd, workspaceId: 'workspace-a' }
+    const member = { agent: 'antigravity', sessionId: 'two-views', cwd: homedir() }
+    await adapter.send(chat, 'first')
+    for (let round = 0; round < 3; round += 1) {
+      await adapter.getSessionControls(member)
+      await adapter.getSessionControls({ ...chat, workspaceId: 'workspace-b' })
+      await adapter.getSessionControls(chat)
+    }
+    expect(requests().filter((frame) => frame.method === 'initialize')).toHaveLength(1)
   })
 
   it('recycle restarts an idle server so the next turn starts a new process', async () => {

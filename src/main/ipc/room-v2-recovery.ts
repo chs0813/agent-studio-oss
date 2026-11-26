@@ -2,8 +2,7 @@ import { ROOM_LOCAL_OPERATOR_ID } from '../../shared/room-v2-types'
 import { ipcMain } from 'electron'
 import {
   RoomV2RecoveryRequestSchema,
-  RoomV2ResendCheckRequestSchema,
-  RoomV2QuotaResumeRequestSchema
+  RoomV2ResendCheckRequestSchema
 } from '../../shared/room-v2-api-types'
 import type { RoomV2Runtime } from '../room-v2/room-v2-runtime'
 import { requireTrustedBrowserRenderer } from './browser-renderer-trust'
@@ -13,8 +12,6 @@ export function registerRoomV2RecoveryHandlers(
     Pick<
       RoomV2Runtime,
       | 'reviewNativeRecovery'
-      | 'previewQuotaRecovery'
-      | 'resumeQuotaDelivery'
       | 'recoverNativeReply'
       | 'abandonNativeDelivery'
       | 'checkMemberDeliverable'
@@ -36,28 +33,6 @@ export function registerRoomV2RecoveryHandlers(
     }
     const request = RoomV2RecoveryRequestSchema.parse(input)
     return runtime.reviewNativeRecovery(request.roomId, request.attentionId)
-  })
-  ipcMain.handle('roomV2:previewQuotaRecovery', (event, input: unknown) => {
-    requireTrustedBrowserRenderer(event)
-    requireReady()
-    if (!runtime.previewQuotaRecovery) {
-      throw new Error('room_quota_recovery_unavailable')
-    }
-    const request = RoomV2RecoveryRequestSchema.parse(input)
-    return runtime.previewQuotaRecovery(request.roomId, request.attentionId)
-  })
-  ipcMain.handle('roomV2:resumeQuotaDelivery', (event, input: unknown) => {
-    requireTrustedBrowserRenderer(event)
-    requireReady()
-    if (!runtime.resumeQuotaDelivery) {
-      throw new Error('room_quota_recovery_unavailable')
-    }
-    const request = RoomV2QuotaResumeRequestSchema.parse(input)
-    return runtime.resumeQuotaDelivery(
-      request.roomId,
-      request.attentionId,
-      request.expectedPrivateItemIds
-    )
   })
   ipcMain.handle('roomV2:recoverReply', (event, input: unknown) => {
     // Why first: an untrusted frame is refused before any work, not after it.

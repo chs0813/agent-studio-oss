@@ -80,6 +80,10 @@ export type ActivePrompt = {
   providerTurnId?: string
   assistantText: string
   aborted: boolean
+  /** Agent work after a Studio prompt settled; no Studio request owns it. */
+  continuation?: true
+  /** The continuation's first row, marked as the start of an agent round. */
+  roundStartId?: string
 }
 
 export function providerTurnIdFromSessionUpdate(

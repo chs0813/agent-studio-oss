@@ -267,6 +267,7 @@ export class RoomV2Repository {
 
   findConversationRoom = (provider: string, agentId: string, sessionId: string) =>
     this.domain.findConversationRoom(provider, agentId, sessionId)
+  listConversationOwners = () => this.domain.listConversationOwners()
 
   expireHeldDeliveries = (now: Date, issued: (wakeId: string) => boolean) =>
     expireHeldRoomDeliveries(this.db, this.domain, this.events, now, issued)

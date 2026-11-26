@@ -245,6 +245,24 @@ it('requires the current worktree path, Agent owner and execution host at commit
   )
 })
 
+it('accepts the shared directory of a still-added project at commit', () => {
+  const f = fixture()
+  vi.spyOn(f.store, 'getRepos').mockReturnValue([
+    { id: 'repo', path: f.root, displayName: 'Repo', badgeColor: 'blue', addedAt: 0 }
+  ])
+  const commit = {
+    expectedRevision: f.request.expectedRevision,
+    expectedHostId: 'local',
+    source: f.source,
+    target: { workspaceId: `repo::${f.root}`, workspacePath: f.root }
+  }
+  expect(() => assertStudioAgentMigrationRegistration(f.store, commit)).not.toThrow()
+  vi.spyOn(f.store, 'getRepos').mockReturnValue([])
+  expect(() => assertStudioAgentMigrationRegistration(f.store, commit)).toThrow(
+    /studio_agent_workspace_(host|target)_changed/
+  )
+})
+
 it.each(['live', 'unverifiable', 'held', 'unknown'])('does not treat %s as idle', async (state) => {
   const f = fixture()
   f.deps.assertCanChangeDefault.mockImplementation(() => {

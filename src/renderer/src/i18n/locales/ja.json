@@ -5980,6 +5980,7 @@
             "toggleLabel": "新規カードスタイルを切り替え"
           },
           "nativeChat": {
+            "approvalDetail": "リクエスト全体を表示",
             "title": "Chat UI",
             "description": "対応 Agent のターミナルセッション用デスクトップチャット画面をプレビューします。",
             "copy": "対応 Agent のターミナルペインから切り替えられる Chat UI ビューを追加します。トランスクリプトの忠実度、ストリーミング、ターミナルとの同等性を調整しているため、試験運用中です。",
@@ -14742,6 +14743,12 @@
     }
   },
   "browser": {
+    "userControl": {
+      "agentActive": "エージェントがこのページを操作中",
+      "takeOver": "操作を引き継ぐ",
+      "userHolds": "あなたが操作中 · エージェントは一時停止中",
+      "handBack": "操作を返す"
+    },
     "loadFailure": {
       "connectionNotSecure": "接続は安全ではありません",
       "cantReachHost": "{{value0}} に接続できません",
@@ -14850,7 +14857,7 @@
       "modelUnsupported": "この Grok セッションではモデルを変更できません。新しいセッションを開始してください。",
       "permissionReconnect": "ツール権限が変更されました。ツール一覧を更新するには、新しい Codex セッションが必要です。このメッセージは送信されていません。",
       "modelUnverified": "この Grok セッションのモデルを確認できないため、メッセージは送信していません。元のセッションを確認してください。",
-      "steer": "ガイド",
+      "steer": "停止して送信",
       "steerHint": "今すぐ送信：現在の返答を止めて、このメッセージを次に送信します",
       "more": "その他の操作",
       "imageOnly": "画像 {{count}} 枚",
@@ -14863,15 +14870,20 @@
         "checking": "送信されたか確認しています…",
         "failed": "未送信",
         "maybeSent": "送信された可能性があります",
+        "interrupted": "受信済み · 実行が中断",
         "reason": {
           "blockedByFailure": "上の失敗したメッセージを待っています",
+          "wakeReserve": "利用枠の予備分として保留中です。使用量が下がるかリセットされると自動送信します",
           "externalWorking": "現在の返信が終わるのを待っています",
           "externalUnknown": "再起動前の最後の返信を確認できませんでした",
-          "executionFailed": "実行に失敗しました",
+          "executionFailed": "タスクは未完了",
+          "quotaStopped": "上限に達したため未完了です。リセット後に「続ける」を押してください",
           "compacting": "長い会話を先に圧縮しています（通常1〜2分）",
           "notSent": "Agent に届きませんでした",
           "folderBusy": "同じフォルダーに書き込んでいる別の Agent を待っています"
         },
+        "followUp": "続ける",
+        "followUpDraft": "前回の実行はエラーまたは利用上限で途中終了し、タスクはまだ完了していません。完了済みの部分と変更を確認し、最初からやり直さずに中断したところから続けて完了させてください。",
         "resend": "再送",
         "edit": "編集",
         "delete": "削除",
@@ -15640,7 +15652,8 @@
       "trySearch": "別の検索語をお試しください。",
       "startSession": "Agent のセッションを始めると、ここに表示されます。",
       "readOnly": "読み取り専用の履歴です。管理された Agent を作成・開くには、Agent のセッションに戻ってください。",
-      "roomSessionOpenedPrivate": "このセッションはグループ「{{room}}」のものです。代わりにプライベートチャットを開きました。"
+      "roomSessionOpenedPrivate": "このセッションはグループ「{{room}}」のものです。代わりにプライベートチャットを開きました。",
+      "retiredSessionOpenedCurrent": "このセッションは新しいセッションに切り替わりました。代わりに「{{name}}」の現在のセッションを開きました。"
     },
     "webRuntime": {
       "nativeCreateError": "ネイティブチャットの作成にはデスクトップアダプターが必要です。",
@@ -16123,8 +16136,8 @@
       "agentDisabled": "無効",
       "agentDisabledSend": "この Agent は無効です。新規タスクを送る前に一覧で有効にしてください。",
       "agentLifecycleHelp": "無効にすると新規タスクを受け付けなくなります。受け付けた作業とチャット履歴は残ります。",
-      "nativeSettings": "モデルと権限",
-      "nativeSettingsHelp": "Studio でこの Agent のネイティブチャットを開き、モデルと権限を設定してください。",
+      "openChat": "チャットを開く",
+      "advanced": "詳細設定",
       "newNode": "新規ノード",
       "group": "グループ",
       "department": "部門",
@@ -16294,7 +16307,10 @@
       "functionBusiness": "事業開発（商機を提案）",
       "functionEfficiency": "効率化（各ポストに合うシステムとモデルを配置）",
       "functionOperations": "運用（システム障害を受けて対処）",
-      "leadVacant": "責任者のポストにまだ誰も座っていません。先に Agent を配置してください。",
+      "leadVacant": "この部門にはまだマネージャーがいません。先にメンバーの 1 人をマネージャーにしてください。",
+      "leadDisabled": "マネージャーは無効化されています。Agent の詳細で有効にするか、別のメンバーをマネージャーにしてください。",
+      "leadDisabledNamed": "マネージャー「{{name}}」は無効化されています。Agent の詳細で有効にするか、別のメンバーをマネージャーにしてください。",
+      "projectMissing": "プロジェクトのフォルダーが Studio から外れています。フォルダーを追加し直してから保存してください。",
       "leadAmbiguous": "責任者のポストに複数の席があり、責任者が決まっていません。先に責任者を選んでください。",
       "roomTaken": "この部門にはすでに専用の Room があります。",
       "departmentTaken": "この Room はすでに別の部門に属しています。"
@@ -16465,6 +16481,7 @@
       "terminal": "ターミナル",
       "privateChat": "個別チャット",
       "quota": "{{location}} · 利用枠により停止",
+      "background": "{{location}} · バックグラウンド実行中",
       "folderQueue": "{{location}} · フォルダー待ち",
       "working": "{{location}} で実行中",
       "queued": "{{location}} · キュー待ち",

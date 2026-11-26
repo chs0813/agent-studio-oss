@@ -1,4 +1,7 @@
+import { watchBackgroundWork } from './native-session-background-registry'
+import { sealStructuredSessionChild } from './structured-session-child-env'
 import { homedir } from 'node:os'
+import { AcpSlashSteer } from './acp-slash-steer'
 import { z } from 'zod'
 import type {
   NativeSessionBinding,
@@ -6,12 +9,14 @@ import type {
 } from '../../shared/native-session-adapter-types'
 import { AcpJsonRpcConnection, type AcpJsonRpcFrame } from './acp-json-rpc-connection'
 import { AcpSessionControls } from './acp-session-controls'
+import { AcpAutoApproveMode } from './acp-auto-approve-mode'
 import { AcpSessionEventState } from './acp-session-event-state'
 import {
   closeNativeSessionProcess,
   spawnNativeSessionProcess,
   type NativeSessionChildProcess
 } from './native-session-process'
+import { trackAcpProcess } from './acp-process-ledger'
 import type { RoomMcpHttpServerSpec } from './room-mcp-http-endpoint'
 import type { StandardAcpOptions, StandardAcpProfile } from './standard-acp-profile'
 import type { AcpAdditionalMcpServer } from './native-mcp-session-config'
@@ -25,6 +30,7 @@ const acpToolUpdateSchema = z.looseObject({ sessionUpdate: z.string(), toolCallI
 export class StandardAcpTransport {
   readonly controls: AcpSessionControls
   protected readonly boundBinding: NativeSessionBinding
+  private readonly launchSessionId: string
   protected readonly events: AcpSessionEventState
   protected readonly connection: AcpJsonRpcConnection
   protected runtimeSessionId: string | null = null
@@ -33,11 +39,13 @@ export class StandardAcpTransport {
   protected mcpServers: (RoomMcpHttpServerSpec | AcpAdditionalMcpServer)[] = []
   protected mcpInitialize: unknown
   private readonly shadowCalls = new Set<string>()
+  protected readonly slashSteer = new AcpSlashSteer()
   protected initialized = false
   protected resumed = false
   protected busy = false
   protected quarantined = false
   private closing: Promise<void> | null = null
+  private readonly autoApprove: AcpAutoApproveMode | null
 
   constructor(
     binding: NativeSessionBinding,
@@ -49,8 +57,18 @@ export class StandardAcpTransport {
       throw new Error(`${profile.agent}_session_binding_invalid`)
     }
     // Reading a session's history names no directory; the CLI only needs one to start in.
+    this.launchSessionId = binding.sessionId
     this.boundBinding = { ...binding, cwd: binding.cwd?.trim() ? binding.cwd : homedir() }
-    this.events = new AcpSessionEventState(this.boundBinding, emit)
+    const runState = profile.runState
+    this.events = new AcpSessionEventState(
+      this.boundBinding,
+      emit,
+      runState ? () => runState(this.runtimeSessionId ?? this.boundBinding.sessionId) : undefined
+    )
+    watchBackgroundWork(this, () => ({
+      ...this.boundBinding,
+      sessionId: this.runtimeSessionId ?? this.boundBinding.sessionId
+    }))
     this.connection = new AcpJsonRpcConnection({
       provider: profile.label,
       timeoutMs: options.requestTimeoutMs,
@@ -68,19 +86,40 @@ export class StandardAcpTransport {
           frame.method === 'session/update' &&
           !this.quarantined &&
           frame.params?.sessionId === (this.runtimeSessionId ?? this.boundBinding.sessionId) &&
-          !this.isShadowUpdate(frame.params.update)
+          !this.isShadowUpdate(frame.params.update) &&
+          !this.slashSteer.absorbs(frame.params)
         ) {
           this.controls.update(frame.params)
           this.events.onSessionUpdate(frame.params)
         }
       }
     })
+    const mode = profile.autoApproveMode
+    const autoApprove = mode
+      ? new AcpAutoApproveMode(mode, (modeId) => {
+          const sessionId = this.runtimeSessionId ?? this.boundBinding.sessionId
+          return mode.modeOptionId
+            ? this.connection.request('session/set_config_option', {
+                sessionId,
+                configId: mode.modeOptionId,
+                value: modeId
+              })
+            : this.connection.request('session/set_mode', { sessionId, modeId })
+        })
+      : null
+    this.autoApprove = autoApprove
     this.controls = new AcpSessionControls(this.boundBinding, {
       request: (method, params) => this.connection.request(method, params),
       sessionId: () => this.runtimeSessionId ?? this.boundBinding.sessionId,
       ready: () => this.runtimeSessionId !== null,
       busy: () => this.busy,
       exposeModes: true,
+      ...(autoApprove
+        ? {
+            normalizeOptions: (options) => autoApprove.normalize(options),
+            setOverride: (id, value) => autoApprove.select(id, value)
+          }
+        : {}),
       changed: (awaitingApproval) =>
         emit({ binding: this.binding, controlsChanged: true, awaitingApproval })
     })
@@ -103,6 +142,13 @@ export class StandardAcpTransport {
     return false
   }
 
+  hasBrowserIdentity(binding: NativeSessionBinding): boolean {
+    return (
+      this.launchSessionId === binding.sessionId &&
+      (!binding.workspaceId || binding.workspaceId === this.boundBinding.workspaceId)
+    )
+  }
+
   get binding(): NativeSessionBinding {
     return { ...this.boundBinding }
   }
@@ -120,12 +166,13 @@ export class StandardAcpTransport {
       launch.args,
       {
         cwd: this.boundBinding.cwd ?? undefined,
-        env: launch.env ?? process.env,
+        env: sealStructuredSessionChild(launch.env ?? process.env, this.boundBinding),
         detached: process.platform !== 'win32',
         stdio: ['pipe', 'pipe', 'pipe']
       }
     )
     this.child = child
+    trackAcpProcess(this.boundBinding, child)
     child.stdout.on('data', (chunk: Buffer) => this.connection.receive(chunk.toString()))
     let stderrTail = ''
     child.stderr.on('data', (chunk: Buffer) => {
@@ -181,7 +228,9 @@ export class StandardAcpTransport {
   private async serverRequest(frame: AcpJsonRpcFrame): Promise<void> {
     try {
       if (frame.method === 'session/request_permission') {
-        const optionId = await this.controls.requestApproval(frame.params)
+        const optionId =
+          this.autoApprove?.allowOption(frame.params) ??
+          (await this.controls.requestApproval(frame.params))
         this.respond({
           id: frame.id,
           result: {
@@ -223,6 +272,11 @@ export class StandardAcpTransport {
 
   isBusy(): boolean {
     return this.busy
+  }
+
+  /** The agent still works after its turn (a background command); closing would cancel it. */
+  hasBackgroundWork(): boolean {
+    return !this.busy && !this.quarantined && this.events.hasBackgroundWork()
   }
 
   isQuarantined(): boolean {

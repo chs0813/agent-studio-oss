@@ -85,6 +85,11 @@ export type ProviderRateLimits = {
   /** Human-readable error message, null when status is 'ok'. */
   error: string | null
   status: ProviderRateLimitStatus
+  /**
+   * The stored login cannot sign in now: it is missing, or expired and could not be renewed.
+   * Signing this account in would log out every session, unlike a reading that merely failed.
+   */
+  loginUnusable?: true
   usageMetadata?: UsageRateLimitMetadata
 }
 

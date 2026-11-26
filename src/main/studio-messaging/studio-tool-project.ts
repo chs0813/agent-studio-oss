@@ -19,6 +19,7 @@ const ticketTools = new Set<string>([
 ])
 const roleTools = new Set<string>([
   STUDIO_TOOL_NAMES.appoint,
+  STUDIO_TOOL_NAMES.setMemberWorkspace,
   STUDIO_TOOL_NAMES.setPostTier,
   STUDIO_TOOL_NAMES.updatePost
 ])

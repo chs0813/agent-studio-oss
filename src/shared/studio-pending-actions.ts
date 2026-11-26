@@ -3,13 +3,7 @@ import type { NativeSessionPendingApproval } from './native-session-controls'
 import type { NativeSessionBinding } from './native-session-adapter-types'
 import type { StudioApprovalKind } from './studio-approval-policy'
 
-export type StudioPendingActionSource =
-  | 'rooms'
-  | 'native'
-  | 'tickets'
-  | 'hooks'
-  | 'quota'
-  | 'operations'
+export type StudioPendingActionSource = 'rooms' | 'native' | 'tickets' | 'hooks' | 'operations'
 
 export type StudioPendingActionTarget =
   | { kind: 'native_approval'; request: NativeSessionPendingApproval }
@@ -45,7 +39,6 @@ export type StudioPendingActionTarget =
       /** Escalated to the operator: the inbox offers accept and return in place. */
       reviewable?: boolean
     }
-  | { kind: 'quota'; binding: NativeSessionBinding }
   | { kind: 'automation'; automationId: string; runId?: string; hostId: ExecutionHostId }
   | {
       kind: 'workflow_run'

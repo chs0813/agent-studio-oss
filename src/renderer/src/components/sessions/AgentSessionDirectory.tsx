@@ -17,7 +17,7 @@ import { AgentSessionHistoryDialog } from './AgentSessionHistoryDialog'
 import { publishAgentDirectorySelection } from './agent-directory-selection'
 import { AgentSessionRenameDialog } from './AgentSessionRenameDialog'
 import { useAgentSessionTabState } from './agent-session-tab-state'
-import { useAgentSessionCompletions } from './agent-session-completions'
+import { isEntryRunning, useAgentSessionCompletions } from './agent-session-completions'
 import { AgentSessionManagedAgentDialog } from './AgentSessionManagedAgentDialog'
 import { openManagedAgent } from './managed-agent-open'
 import { hydrateManagedAgentInstances, type ManagedAgentInstance } from './managed-agent-registry'
@@ -26,7 +26,7 @@ import { ManagedAgentNameNotice } from './ManagedAgentNameNotice'
 import { createIndependentManagedAgentWorktree } from './managed-agent-worktree'
 import { openAgentSession, openNativeAgentHistory } from './agent-session-open-flow'
 import { useAgentSessionArchive } from './agent-session-archive-state'
-import { projectAgentInstances, type AgentInstanceEntry } from './agent-instance-projection'
+import type { AgentInstanceEntry } from './agent-instance-projection'
 import {
   loadAgentSessionPaneWidth,
   MAX_AGENT_SESSION_PANE_WIDTH,
@@ -34,7 +34,7 @@ import {
   persistAgentSessionPaneWidth,
   type AgentSessionSpacing as AgentSessionSpacingType
 } from './agent-session-directory-helpers'
-import { mergeManagedAgentInstances } from './agent-instance-managed-merge'
+import { useManagedAgentRows } from './use-managed-agent-rows'
 import { splitAgentInstancesByArchive } from './agent-instance-visibility'
 import {
   ArchivedViewBanner,
@@ -108,13 +108,7 @@ export function AgentSessionSessionPane({
     () => applyOptions(query, sortKey, sortDir),
     [applyOptions, query, sortKey, sortDir]
   )
-  const agents = useMemo(() => {
-    const projected = projectAgentInstances(Object.values(grouped).flat())
-    return mergeManagedAgentInstances(
-      projected,
-      managedInstances.filter((entry) => entry.system === selectedSystem)
-    )
-  }, [grouped, managedInstances, selectedSystem])
+  const agents = useManagedAgentRows(grouped, managedInstances, selectedSystem)
   const { active: visibleAgents, archived: archivedAgents } = useMemo(
     () => splitAgentInstancesByArchive({ agents, archivedKeys: archivedSessionIds, sortByName }),
     [agents, archivedSessionIds, sortByName]
@@ -240,6 +234,11 @@ export function AgentSessionSessionPane({
           'flex h-9 shrink-0 items-center gap-1 border-b',
           embedded ? 'pl-3 pr-10' : 'pl-3 pr-1.5'
         )}
+        style={
+          !embedded
+            ? { paddingLeft: 'calc(0.75rem + var(--collection-header-left-inset, 0px))' }
+            : undefined
+        }
       >
         {/* The system is named by the highlighted submenu entry; the band keeps the tools. */}
         <span className="flex-1" />
@@ -354,10 +353,7 @@ export function AgentSessionSessionPane({
                       onOpen={handleOpenAgent}
                       selected={agent.id === selectedAgentId}
                       activity={showArchived ? null : (activityByAgentId[agent.id] ?? null)}
-                      working={
-                        !showArchived &&
-                        completions.runningAgentIds.has(agent.managed?.id ?? agent.id)
-                      }
+                      working={!showArchived && isEntryRunning(completions, agent)}
                       completed={
                         !showArchived &&
                         completions.unseenAgentIds.has(agent.managed?.id ?? agent.id)

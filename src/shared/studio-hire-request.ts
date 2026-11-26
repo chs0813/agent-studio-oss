@@ -3,7 +3,14 @@ import { ModelTierSchema } from './studio-model-tiers'
 
 const text = (max: number) => z.string().trim().min(1).max(max)
 
-export const HireSystemSchema = z.enum(['claude', 'codex', 'grok', 'hermes', 'antigravity'])
+export const HireSystemSchema = z.enum([
+  'claude',
+  'codex',
+  'grok',
+  'hermes',
+  'antigravity',
+  'opencode'
+])
 
 /**
  * What the new post may do beyond its department's existing scope. `department` alone means it

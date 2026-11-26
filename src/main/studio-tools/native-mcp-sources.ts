@@ -77,7 +77,7 @@ export class NativeMcpSources {
     if (!refs.length) {
       return []
     }
-    if (!['claude', 'codex', 'grok', 'hermes', 'antigravity'].includes(target)) {
+    if (!['claude', 'codex', 'grok', 'hermes', 'antigravity', 'opencode'].includes(target)) {
       throw new Error('studio_mcp_target_unsupported')
     }
     const sources = await this.read(new Set(refs.map((ref) => ref.sourceId)))
@@ -96,7 +96,10 @@ export class NativeMcpSources {
       if (!entry.resolved) {
         throw new Error(entry.issue ?? 'studio_mcp_source_invalid')
       }
-      if (target === 'codex' && entry.resolved.server.transport === 'sse') {
+      if (
+        (target === 'codex' || target === 'opencode') &&
+        entry.resolved.server.transport === 'sse'
+      ) {
         throw new Error('studio_mcp_transport_unsupported')
       }
       return entry.resolved

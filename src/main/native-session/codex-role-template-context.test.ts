@@ -174,6 +174,8 @@ describe('Codex role template actual turn wire boundary', () => {
         model: binding.model,
         effort: binding.effort,
         approvalsReviewer: 'auto_review',
+        approvalPolicy: 'never',
+        sandboxPolicy: { type: 'dangerFullAccess' },
         input: [
           {
             type: 'text',

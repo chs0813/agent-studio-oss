@@ -11,7 +11,7 @@ import {
 import {
   STATUS_BAR_RESERVE_HEIGHT,
   WORKSPACE_TOP_CHROME_HEIGHT,
-  resolveCompanionSheetLeftInset
+  useCompanionSheetLeftInset
 } from '../sidebar/workspace-chrome-metrics'
 import { AgentDashboardSettingsMenu } from './AgentDashboardSettingsMenu'
 import { useLiveDashboardSnapshot } from './useLiveDashboardSnapshot'
@@ -154,7 +154,7 @@ export function AgentDashboardDrawer({
     return () => document.removeEventListener('keydown', handleKeyDown, true)
   }, [close, open])
 
-  const { left: drawerLeft, leftCss: drawerLeftCss } = resolveCompanionSheetLeftInset({
+  const { left: drawerLeft, leftCss: drawerLeftCss } = useCompanionSheetLeftInset({
     sidebarOpen,
     sidebarWidth
   })

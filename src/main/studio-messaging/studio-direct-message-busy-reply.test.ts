@@ -9,7 +9,7 @@ import { agentActionProvider } from '../room-v2/room-v2-agent-actions.fixture'
 import { StudioDirectMessageHost } from './studio-direct-message-host'
 
 it.each(['/another-worktree', undefined])(
-  'notifies passively while the same Agent works in another session (reply cwd=%s)',
+  'waits while the same Agent works in another session, then wakes it (reply cwd=%s)',
   async (cwd) => {
     const provider = agentActionProvider('codex', 'a')
     provider.state.completeAutomatically = false
@@ -73,19 +73,13 @@ it.each(['/another-worktree', undefined])(
       expect(provider.adapter.send).toHaveBeenCalledOnce()
       expect(queue.findManagedRequest('a', 'studio-dm:dm-busy:reply')).toMatchObject({
         id: first.id,
-        status: 'completed'
+        status: 'queued'
       })
       expect(adapter.createSession).not.toHaveBeenCalled()
 
       provider.state.completeAutomatically = true
       provider.complete()
-      expect(provider.adapter.send).toHaveBeenCalledOnce()
-      queue.enqueueManagedRequest({
-        hostKey: 'local',
-        binding: reply,
-        text: '继续原任务',
-        idempotencyKey: 'next-request'
-      })
+      // No message from the person is needed: the reply starts its own turn once A is free.
       await vi.waitFor(() => expect(provider.adapter.send).toHaveBeenCalledTimes(2))
       expect(provider.adapter.send.mock.calls[1]?.[0]).toEqual(reply)
       expect(provider.adapter.send.mock.calls[1]?.[1]).toContain('one exact reply')

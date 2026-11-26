@@ -24,7 +24,6 @@ afterEach(async () => {
 
 export function fixture(
   now = () => new Date(NOW),
-  getQuotaHold?: RoomNativeDeliveryDependencies['getQuotaHold'],
   supportsSendGuard = false,
   settleExitedBusyWake?: RoomNativeDeliveryDependencies['settleExitedBusyWake']
 ) {
@@ -93,7 +92,7 @@ export function fixture(
   const adapter: NativeSessionAdapter = {
     ...(supportsSendGuard ? { supportsSendGuard: true as const } : {}),
     turnCorrelation: 'provider',
-    capabilities: NATIVE_SESSION_CAPABILITY_PROFILES.hermesGateway,
+    capabilities: NATIVE_SESSION_CAPABILITY_PROFILES.grokAcp,
     createSession: vi
       .fn()
       .mockResolvedValue({ runtimeSessionId: 'runtime-a', providerSessionId: 'stored-a' }),
@@ -137,7 +136,6 @@ export function fixture(
     coordinator,
     conversations,
     now,
-    getQuotaHold,
     settleExitedBusyWake: settleExitedBusyWake ?? recovery.settleExitedBusyWake
   })
   cleanup.push(() => service.close())

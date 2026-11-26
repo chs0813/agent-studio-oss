@@ -3,8 +3,6 @@ import type { StudioDashboardActivity } from '../../../../shared/studio-ops-dash
 import { Button } from '@/components/ui/button'
 import { translate } from '@/i18n/i18n'
 import { toast } from 'sonner'
-import { RoomQuotaRecovery } from '../rooms/RoomQuotaRecovery'
-import { NativeQuotaRecovery } from '../native-chat/NativeQuotaRecovery'
 import { formatRoomRecency } from '../rooms/room-relative-time'
 import { openStudioActionTarget } from './open-studio-pending-action'
 
@@ -74,14 +72,6 @@ export function DashboardActivities({
             {formatRoomRecency(activity.since, now)} ·{' '}
             {new Date(activity.since).toLocaleTimeString()}
           </p>
-          {activity.reasonCode === 'quota_exhausted' && activity.where.kind === 'session' ? (
-            <NativeQuotaRecovery binding={activity.where.binding} resetAt={activity.quotaResetAt} />
-          ) : null}
-          {activity.reasonCode === 'quota_exhausted' &&
-          activity.where.kind === 'room' &&
-          activity.attentionId ? (
-            <RoomQuotaRecovery roomId={activity.where.roomId} attentionId={activity.attentionId} />
-          ) : null}
         </li>
       ))}
     </ul>
@@ -90,7 +80,7 @@ export function DashboardActivities({
 
 export function dashboardActivityReason(activity: StudioDashboardActivity): string {
   if (activity.reasonCode === 'quota_exhausted') {
-    return translate('agentStudio.dashboard.quotaPaused', '额度暂停')
+    return translate('agentStudio.dashboard.quotaExhausted', '额度已用完')
   }
   if (activity.reasonCode === 'folder_busy') {
     return translate('agentStudio.dashboard.folderBusy', '目录占用，正在排队')

@@ -24,8 +24,10 @@ export function nativeChatQueueInterruptedReceipt(
     return undefined
   }
   const event = early?.get(error.turnId)
-  const quotaRefusal = event?.quotaExhausted && event.quotaExecutionNotStarted
-  return (adapter.exactSessionTurn || quotaRefusal) && event?.lifecycle?.state === 'interrupted'
+  // Why: a quota-ended turn must keep its quota_exhausted mark (held until reset or account
+  // switch) even when pre-execution cannot be proven; a generic dispatch failure dropped it.
+  return (adapter.exactSessionTurn || event?.quotaExhausted) &&
+    event?.lifecycle?.state === 'interrupted'
     ? event
     : undefined
 }

@@ -18,6 +18,7 @@ import { useAppStore } from '../store'
 import { hasCustomTitleBar, isMac } from './app-window-chrome'
 import type { AppChromeLayout } from './use-app-chrome-layout'
 import { StudioPendingActionsWatcher } from '../components/studio-ops/StudioPendingActionsWatcher'
+import { useNavigationRailCompact } from '../components/sidebar/navigation-rail-width'
 
 /**
  * The titlebar's left cluster: window chrome padding, app name, sidebar toggle, and the
@@ -32,6 +33,9 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
   const leftSidebarShortcutLabel = useShortcutLabel('sidebar.left.toggle')
   const historyBackShortcutLabel = useShortcutLabel('worktree.history.back')
   const historyForwardShortcutLabel = useShortcutLabel('worktree.history.forward')
+  const navigationRailCompact = useNavigationRailCompact()
+  const hideAppNameForCompactRail =
+    navigationRailCompact && layout.showNavigationRail && layout.collection !== 'worktree'
 
   return (
     // Why: measure the ENTIRE row so TabGroupPanel's collapse spacer reserves enough width; measuring only the inner cluster left back/forward over the first tab.
@@ -67,7 +71,10 @@ export function TitlebarLeftControls({ layout }: { layout: AppChromeLayout }): R
         ) : (
           <div className="pl-2" />
         )}
-        {layout.showSidebar && !hasCustomTitleBar && layout.showTitlebarAppName && (
+        {layout.showSidebar &&
+          !hasCustomTitleBar &&
+          layout.showTitlebarAppName &&
+          !hideAppNameForCompactRail && (
           <ContextMenu>
             <ContextMenuTrigger asChild>
               <div

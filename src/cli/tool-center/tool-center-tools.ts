@@ -1,5 +1,11 @@
 import { readdirSync, readFileSync, realpathSync, statSync } from 'node:fs'
 import { join, relative, sep } from 'node:path'
+import {
+  bundledSkillReferenceFiles,
+  findBundledStudioSkill,
+  formatBundledSkillDescribe,
+  readBundledSkillFile
+} from './bundled-studio-skills'
 import { findToolEntries, type ToolCenterCatalog } from './tool-center-catalog'
 import type { ToolEntry } from './tool-center-catalog-types'
 import { recordToolUsage, runServerTool } from './tool-center-runtime'
@@ -19,8 +25,8 @@ const clip = (value: string, limit: number): string =>
 /** The only text an agent sees until it asks: kept to a few lines on purpose. */
 export const TOOL_CENTER_INSTRUCTIONS = [
   'Studio tool center: shared skills and MCP tools installed once for every agent system.',
-  'Before saying a capability is missing, call find_tools with a short query (English or 中文).',
-  'describe_tool shows a skill or tool; read_skill_file opens skill files; call_tool runs callable MCP tools.'
+  'Before saying a capability is missing, call find_tools (e.g. "内置浏览器" / skill:orca-cli for built-in browser; skill:computer-use for desktop/Chrome).',
+  'describe_tool shows a skill or tool; read_skill_file opens skill files (e.g. references/browser.md); call_tool runs callable MCP tools.'
 ].join('\n')
 
 export const TOOL_CENTER_TOOL_DEFINITIONS = [
@@ -103,14 +109,33 @@ function listSkillFiles(dir: string, limit = 60): string[] {
   return files
 }
 
+function readDiskSkillMarkdown(dir?: string): string | null {
+  if (!dir) {
+    return null
+  }
+  try {
+    return readFileSync(join(dir, 'SKILL.md'), 'utf8')
+  } catch {
+    return null
+  }
+}
+
 function describe(catalog: ToolCenterCatalog, entry: ToolEntry): string {
-  if (entry.kind === 'skill' && entry.dir) {
-    const markdown = readFileSync(join(entry.dir, 'SKILL.md'), 'utf8')
-    const files = listSkillFiles(entry.dir).filter((file) => file !== 'SKILL.md')
-    return [
-      clip(markdown, catalog.policy.maxSkillChars),
-      files.length > 0 ? `\nFiles (read_skill_file):\n${files.join('\n')}` : ''
-    ].join('')
+  if (entry.kind === 'skill') {
+    const bundled = entry.bundled ? findBundledStudioSkill(entry.name) : undefined
+    const diskMarkdown = readDiskSkillMarkdown(entry.dir)
+    const diskFiles = entry.dir
+      ? listSkillFiles(entry.dir).filter((file) => file !== 'SKILL.md')
+      : []
+    const files = bundled
+      ? [...new Set([...diskFiles, ...bundledSkillReferenceFiles(bundled)])].sort()
+      : diskFiles
+    const body = bundled
+      ? formatBundledSkillDescribe(bundled, diskMarkdown, catalog.policy.maxSkillChars, clip)
+      : clip(diskMarkdown ?? '', catalog.policy.maxSkillChars)
+    return [body, files.length > 0 ? `\nFiles (read_skill_file):\n${files.join('\n')}` : ''].join(
+      ''
+    )
   }
   return JSON.stringify(
     {
@@ -124,16 +149,41 @@ function describe(catalog: ToolCenterCatalog, entry: ToolEntry): string {
   )
 }
 
-function readSkillFile(catalog: ToolCenterCatalog, entry: ToolEntry, path: string): string {
-  if (entry.kind !== 'skill' || !entry.dir || !path) {
-    throw new Error('read_skill_file needs a skill id and a relative path')
-  }
-  const root = realpathSync(entry.dir)
-  const target = realpathSync(join(root, path))
-  if (target !== root && !target.startsWith(`${root}${sep}`)) {
+function normalizeSkillRelativePath(path: string): string {
+  const normalized = path.replace(/\\/g, '/').replace(/^\.\//, '')
+  if (!normalized || normalized.startsWith('/') || normalized.split('/').includes('..')) {
     throw new Error('path is outside the skill directory')
   }
-  return clip(readFileSync(target, 'utf8'), catalog.policy.maxSkillChars)
+  return normalized
+}
+
+function readSkillFile(catalog: ToolCenterCatalog, entry: ToolEntry, path: string): string {
+  const bundled = entry.bundled ? findBundledStudioSkill(entry.name) : undefined
+  if (entry.kind !== 'skill' || (!entry.dir && !bundled) || !path) {
+    throw new Error('read_skill_file needs a skill id and a relative path')
+  }
+  const normalized = normalizeSkillRelativePath(path)
+  if (entry.dir) {
+    const root = realpathSync(entry.dir)
+    try {
+      const target = realpathSync(join(root, path))
+      if (target !== root && !target.startsWith(`${root}${sep}`)) {
+        throw new Error('path is outside the skill directory')
+      }
+      return clip(readFileSync(target, 'utf8'), catalog.policy.maxSkillChars)
+    } catch (error) {
+      const bundledContent = bundled ? readBundledSkillFile(bundled, normalized) : null
+      if (bundledContent !== null) {
+        return clip(bundledContent, catalog.policy.maxSkillChars)
+      }
+      throw error
+    }
+  }
+  const bundledContent = bundled ? readBundledSkillFile(bundled, normalized) : null
+  if (bundledContent === null) {
+    throw new Error(`skill file not found: ${normalized}`)
+  }
+  return clip(bundledContent, catalog.policy.maxSkillChars)
 }
 
 function clipResult(result: unknown, limit: number): ToolCallResult {

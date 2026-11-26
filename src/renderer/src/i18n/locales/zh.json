@@ -10,6 +10,8 @@
   "agentStudio": {
     "navigation": {
       "resize": "调整导航宽度",
+      "collapseRail": "收起为窄边导航",
+      "expandRail": "展开导航栏",
       "cockpit": "驾驶舱",
       "organization": "组织",
       "communication": "沟通",
@@ -54,19 +56,11 @@
       "reset": "恢复默认",
       "manual": "手动继续",
       "automatic": "自动继续",
-      "quotaMode": "额度恢复",
-      "quotaDescription": "仅在探测确认额度恢复后继续未执行的消息。结果不明的回合仍需核验，不会自动重发。",
-      "inherit": "使用全局设置",
-      "quotaSupport": "当前已接入 Claude 额度探测；其他系统尚未支持，不会因 Claude 的额度状态暂停或重发。",
-      "quotaFrequency": "自动恢复检查间隔（秒）",
-      "quotaRecoveredNotice": "{{provider}} 额度已恢复，{{count}} 项已恢复排队。"
+      "inherit": "使用全局设置"
     },
     "roomV2": {
       "resendFailed": "重新发送",
       "settledFailure": "上次投递失败，已处理：{{reason}}",
-      "quotaPausedFor": "已暂停 {{minutes}} 分钟",
-      "quotaPrivateQueue": "同账号的以下私聊消息也会恢复排队执行：",
-      "quotaNotResumed": "尚未恢复投递。请重新检查待处理状态与额度；执行结果不明的消息需先核验回执。",
       "agent": "智能体",
       "agentPermissions": "智能体协作权限",
       "agentPermissionsDescription": "明确允许单个智能体在此 Room 中发起一次有界协作；权限不会由模型自行创建。",
@@ -578,7 +572,8 @@
       "trySearch": "请尝试其他搜索词。",
       "startSession": "启动智能体会话后即可在此查看。",
       "readOnly": "只读历史 — 返回智能体会话以创建或打开托管智能体。",
-      "roomSessionOpenedPrivate": "该会话属于群「{{room}}」，已改为打开私聊。"
+      "roomSessionOpenedPrivate": "该会话属于群「{{room}}」，已改为打开私聊。",
+      "retiredSessionOpenedCurrent": "该会话已换成新会话，已改为打开「{{name}}」的当前会话。"
     },
     "webRuntime": {
       "nativeCreateError": "原生聊天创建需要桌面适配器。",
@@ -604,7 +599,6 @@
         "preview": "查看待恢复消息",
         "resume": "检查额度并继续",
         "notRecovered": "尚未确认额度恢复，消息继续保留在队列中。",
-        "quota_exhausted": "此账号额度已耗尽，消息保留在队列中，等待确认恢复。",
         "folder_busy": "另一会话正在使用此工作目录，消息将继续排队。",
         "external_working": "原会话仍在执行，消息将继续排队。",
         "external_unknown": "原会话执行结果尚未确认，请先核对原始记录。",
@@ -630,15 +624,22 @@
         "checking": "正在核实是否已发送…",
         "failed": "未发送",
         "maybeSent": "可能已发送",
+        "interrupted": "已收到 · 执行中断",
         "reason": {
           "blockedByFailure": "等待上方失败的消息处理",
+          "wakeReserve": "自动回合暂停（用量超 85% 或 15 分钟唤醒上限），稍后自动发送；点「立即停止并发送」可立即发送",
           "externalWorking": "等待当前回复结束",
           "externalUnknown": "重启前的最后一轮无法确认",
-          "executionFailed": "执行失败",
+          "executionFailed": "任务未完成",
+          "quotaStopped": "额度用完，这一轮没有做完；额度恢复后点「继续」，不用重发",
           "compacting": "先压缩较长的会话，通常需要一两分钟",
           "notSent": "未送达智能体",
-          "folderBusy": "等待同一文件夹中的另一个智能体写完"
+          "folderBusy": "等待同一文件夹中的另一个智能体写完",
+          "quotaExhausted": "额度已用完，额度恢复后可重发",
+          "providerAuthFailed": "账号登录已失效，重新登录或切换账号后可重发"
         },
+        "followUp": "继续",
+        "followUpDraft": "上一轮执行中途中断（出错或额度用完），任务还没有完成。请先检查已经完成和改动的部分，不要从头重做，从中断处继续把任务做完。",
         "resend": "重新发送",
         "edit": "编辑",
         "delete": "删除",
@@ -646,8 +647,8 @@
         "confirmRepeat": "失败的执行可能已经产生修改，重新发送会再执行一次。",
         "confirmResend": "仍要重新发送"
       },
-      "steer": "引导",
-      "steerHint": "立即发送：停止当前回复，并马上发送这条消息",
+      "steer": "立即停止并发送",
+      "steerHint": "停止当前回复并马上发送这条消息；会提醒智能体先检查刚才在做的事",
       "more": "更多操作",
       "imageOnly": "{{count}} 张图片",
       "executionReview": "核验宿主执行状态",
@@ -1287,8 +1288,8 @@
       "agentDisabled": "已停用",
       "agentDisabledSend": "此智能体已停用。请先在通讯录中重新启用，再发送新任务。",
       "agentLifecycleHelp": "停用后停止接收新任务，已接受的任务和会话历史会保留。",
-      "nativeSettings": "模型与权限",
-      "nativeSettingsHelp": "在 Studio 打开此智能体的原生会话，通过已有模型与权限控件进行设置。",
+      "openChat": "打开会话",
+      "advanced": "高级设置",
       "newNode": "新建节点",
       "group": "集团",
       "department": "部门",
@@ -1458,7 +1459,10 @@
       "functionBusiness": "商业开发（寻找商机并提案）",
       "functionEfficiency": "效能（为岗位配合适的系统和模型）",
       "functionOperations": "运维（接收系统故障并处理）",
-      "leadVacant": "负责人岗位还没有人任职，先给它安排一个智能体。",
+      "leadVacant": "这个部门还没有经理，先把一位成员的级别设为「经理」。",
+      "leadDisabled": "经理已停用。先在智能体详情里启用它，或把另一位成员设为经理。",
+      "leadDisabledNamed": "经理「{{name}}」已停用。先在智能体详情里启用它，或把另一位成员设为经理。",
+      "projectMissing": "项目所在的文件夹已不在 Studio 里，请重新添加该文件夹后再保存。",
       "leadAmbiguous": "负责人岗位有多个席位但没有指定负责人，先指定负责人。",
       "roomTaken": "这个部门已经有自己的群聊。",
       "departmentTaken": "这个群聊已经属于另一个部门。"
@@ -1644,7 +1648,6 @@
       "pendingToastSeconds": "待处理提示停留（秒）",
       "pendingToastSecondsDescription": "前台提示自动收起，不抢焦点。",
       "systemNotifications": "待处理事项发送系统通知",
-      "quota": "额度恢复后需要你确认继续",
       "sessionUnavailable": "权限请求暂时无法读取，请前往原会话",
       "terminalWaiting": "原终端正在等待你的输入",
       "terminal": "终端",
@@ -1662,7 +1665,8 @@
       "idle": "空闲",
       "terminal": "终端",
       "privateChat": "私聊",
-      "quota": "{{location}} · 额度暂停",
+      "quota": "{{location}} · 额度已用完",
+      "background": "{{location}} · 后台任务执行中",
       "folderQueue": "{{location}} · 目录排队",
       "working": "正在 {{location}} 执行",
       "queued": "{{location}} · 排队中",
@@ -1692,8 +1696,7 @@
       "pending": "需要我处理",
       "persistFailed": "执行结果保存失败",
       "queued": "排队中",
-      "quota": "额度与恢复",
-      "quotaPaused": "额度暂停",
+      "quota": "额度",
       "retry": "重试",
       "running": "正在执行",
       "showClosed": "显示已关闭",
@@ -1702,7 +1705,8 @@
       "stalled": "停滞",
       "tickets": "部门工单",
       "title": "仪表台",
-      "unknown": "执行进展或结果尚未确认"
+      "unknown": "执行进展或结果尚未确认",
+      "quotaExhausted": "额度已用完"
     },
     "directMessage": {
       "request": "私信",
@@ -1716,7 +1720,6 @@
       "noReply": "无需回复",
       "failed": "执行未完成",
       "unknown": "结果待确认",
-      "heldQuota": "等待额度恢复",
       "empty": "没有进行中或未回复的私信",
       "approval": "等待批准增加往返",
       "open": "打开原会话",
@@ -1921,7 +1924,11 @@
         "rotationAutomatic": "自动：切到下一个还有额度的账号",
         "rotationManual": "手动：只提示建议，由我切换",
         "rotationOff": "关闭：不碰其他账号（由别的工具切换）",
-        "rotationOrder": "按账号添加顺序依次使用，第一个为首选。"
+        "rotationOrder": "按账号添加顺序依次使用，第一个为首选。",
+        "quotaRefused": "当前账号额度已用尽",
+        "loginRefused": "当前账号登录已失效且无法续期",
+        "candidatesSignedOut": "其他账号登录已失效，请重新登录其中一个",
+        "preferredReturn": "回到额度已恢复的靠前账号"
       },
       "tools": {
         "register": "登记原生 MCP 服务",
@@ -2272,6 +2279,7 @@
       "closeFailed": "没能结束这张卡，请刷新后重试。"
     },
     "nativeChat": {
+      "approvalDetail": "查看完整请求",
       "renewNeedsAgent": "这个对话没有绑定智能体，Studio 无法在这里开启新会话。请从智能体目录打开它再试。",
       "renewUnsupportedAgent": "这个智能体暂不支持在此开启新会话。",
       "slashCommandNotReady": "对话还没准备好，命令没有执行。请等它连接完成后再试。",
@@ -3248,11 +3256,11 @@
       },
       "windowLabelFormatter": {
         "now": "现在",
-        "minutes": "{{value0}} 分",
-        "daysHours": "{{value0}} 天 {{value1}} 小时",
-        "days": "{{value0}} 天",
-        "hoursMinutes": "{{value0}} 小时 {{value1}} 分",
-        "hours": "{{value0}} 小时",
+        "minutes": "{{value0}}分",
+        "daysHours": "{{value0}}天{{value1}}时",
+        "days": "{{value0}}天",
+        "hoursMinutes": "{{value0}}时{{value1}}分",
+        "hours": "{{value0}}小时",
         "resetsNow": "即将重置",
         "resetsIn": "{{value0}} 后重置",
         "week": "周",
@@ -18958,6 +18966,12 @@
         "milliseconds": "{{value0}} 毫秒",
         "countOne": "1 次工具调用",
         "countN": "{{value0}} 次工具调用",
+        "runBrowserOne": "用了浏览器",
+        "runBrowser": "用了浏览器 {{count}} 次",
+        "runLiveBrowserOne": "正在用浏览器",
+        "runLiveBrowser": "正在用浏览器 {{count}} 次",
+        "showBrowser": "显示",
+        "showBrowserPage": "显示浏览器页面",
         "moreCalls": "另外 {{value0}} 次",
         "runningPreview": "正在运行 {{preview}}",
         "runningCommand": "正在运行命令",
@@ -19547,6 +19561,12 @@
     }
   },
   "browser": {
+    "userControl": {
+      "agentActive": "Agent 正在操作此页面",
+      "takeOver": "接管",
+      "userHolds": "你已接管 · Agent 已暂停",
+      "handBack": "交还控制权"
+    },
     "loadFailure": {
       "connectionNotSecure": "连接不安全",
       "cantReachHost": "无法访问 {{value0}}",

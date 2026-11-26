@@ -219,7 +219,8 @@ export class RoomV2NativeConversations {
     }
   }
 
-  quotaRecoveryBinding(roomId: string, agentId: string) {
+  /** The member's current saved session, for inspecting a wake it still owns. */
+  savedSessionBinding(roomId: string, agentId: string) {
     const { context, adapter, claim } = this.preflight(roomId, agentId)
     const saved = this.claims.binding(roomId, agentId)
     if (!claim || !saved) {

@@ -1,3 +1,4 @@
+import { watchBackgroundWork } from './native-session-background-registry'
 import { AcpRequestError } from './acp-json-rpc-connection'
 import type { NativeSessionToolSet } from '../../shared/native-session-tool-types'
 import { randomUUID } from 'node:crypto'
@@ -9,6 +10,7 @@ import type {
 } from '../../shared/native-session-adapter-types'
 import { compileAcpPromptBlocks } from './native-session-attachment-codec'
 import { WorkBuddyAcpTransport } from './workbuddy-acp-transport'
+import { checkWorkBuddySessionBinding } from './workbuddy-session-binding'
 import type { SessionOptionDescriptor } from '../../shared/native-chat-session-options'
 import { acpPromptRefusalReason } from './acp-prompt-refusal'
 
@@ -22,6 +24,47 @@ export class WorkBuddyAcpBridge extends WorkBuddyAcpTransport {
   private creating = false
   private recoveryTools: NativeSessionToolSet | undefined
   private recoveryOptions: readonly SessionOptionDescriptor[] | null = null
+
+  constructor(...args: ConstructorParameters<typeof WorkBuddyAcpTransport>) {
+    super(...args)
+    watchBackgroundWork(this, () => ({
+      ...this.boundBinding,
+      sessionId: this.runtimeSessionId ?? this.boundBinding.sessionId
+    }))
+  }
+
+  hasBrowserIdentity(binding: NativeSessionBinding): boolean {
+    return (
+      this.launchSessionId === binding.sessionId &&
+      (!binding.workspaceId || binding.workspaceId === this.boundBinding.workspaceId)
+    )
+  }
+
+  /**
+   * Whether a send or control change for this binding runs on this process. A command still
+   * running after its turn keeps it whatever the binding changed; see StandardAcpAdapter.
+   */
+  serves(binding: NativeSessionBinding): boolean {
+    return this.hasBackgroundWork() || (!this.quarantined && this.hasBrowserIdentity(binding))
+  }
+
+  /** The agent still works after its turn (a background command); closing would cancel it. */
+  hasBackgroundWork(): boolean {
+    return !this.busy && !this.quarantined && this.events.hasBackgroundWork()
+  }
+
+  /**
+   * Whether this live bridge may answer a read: as getBridge would reuse it, or because reopening
+   * would cancel its background command. A desktop binding without a cwd goes through getBridge,
+   * which resolves the cwd first.
+   */
+  answersRead(binding: NativeSessionBinding): boolean {
+    if (!binding.cwd) {
+      return false
+    }
+    checkWorkBuddySessionBinding(binding, this)
+    return this.hasBrowserIdentity(binding) || this.hasBackgroundWork()
+  }
 
   restoreToolsOnResume(tools: NativeSessionToolSet): void {
     this.recoveryTools = tools

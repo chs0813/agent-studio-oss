@@ -1,3 +1,5 @@
+import { openClawStudioChildEnv } from './openclaw-studio-browser'
+import { sealStructuredSessionChild } from './structured-session-child-env'
 import { openClawThoughtOptions } from './openclaw-thought-options'
 import { AcpSessionControls } from './acp-session-controls'
 import { clearOpenClawGatewayThinking } from './openclaw-gateway-session-model'
@@ -138,11 +140,7 @@ export class OpenClawAcpTransport {
       ],
       {
         cwd: this.binding.cwd ?? this.options.cwd ?? process.cwd(),
-        env: {
-          ...process.env,
-          OPENCLAW_HIDE_BANNER: '1',
-          OPENCLAW_SUPPRESS_NOTES: '1'
-        },
+        env: sealStructuredSessionChild(openClawStudioChildEnv(process.env), this.binding),
         stdio: ['pipe', 'pipe', 'pipe']
       }
     )

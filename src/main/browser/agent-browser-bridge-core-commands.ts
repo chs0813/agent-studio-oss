@@ -23,6 +23,8 @@ export abstract class AgentBrowserBridgeCoreCommands extends AgentBrowserBridgeQ
       const result = (await this.execAgentBrowser(sessionName, [
         'snapshot'
       ])) as BrowserSnapshotResult
+      // Why: the agent now holds this tree, so its next action diffs against a fresh baseline.
+      this.forgetDeltaBaseline(sessionName)
       return {
         ...result,
         browserPageId: target.browserPageId
@@ -35,7 +37,7 @@ export abstract class AgentBrowserBridgeCoreCommands extends AgentBrowserBridgeQ
     worktreeId?: string,
     browserPageId?: string
   ): Promise<BrowserClickResult> {
-    return this.enqueueTargetedCommand(worktreeId, browserPageId, async (sessionName) => {
+    return this.enqueuePageAction(worktreeId, browserPageId, async (sessionName) => {
       return (await this.execAgentBrowser(sessionName, ['click', element])) as BrowserClickResult
     })
   }
@@ -45,13 +47,18 @@ export abstract class AgentBrowserBridgeCoreCommands extends AgentBrowserBridgeQ
     worktreeId?: string,
     browserPageId?: string
   ): Promise<BrowserClickResult> {
-    return this.enqueueTargetedCommand(worktreeId, browserPageId, async (sessionName) => {
+    return this.enqueuePageAction(worktreeId, browserPageId, async (sessionName) => {
       return (await this.execAgentBrowser(sessionName, ['dblclick', element])) as BrowserClickResult
     })
   }
 
-  async goto(url: string, worktreeId?: string, browserPageId?: string): Promise<BrowserGotoResult> {
-    return this.enqueueTargetedCommand(
+  async goto(
+    url: string,
+    worktreeId?: string,
+    browserPageId?: string,
+    options: { reportEffects?: boolean } = {}
+  ): Promise<BrowserGotoResult> {
+    return this.enqueuePageAction(
       worktreeId,
       browserPageId,
       async (_sessionName, target) => {
@@ -135,7 +142,7 @@ export abstract class AgentBrowserBridgeCoreCommands extends AgentBrowserBridgeQ
         }
         return { url: navigatedWebContents.getURL(), title: navigatedWebContents.getTitle() }
       },
-      { ensureSession: false }
+      { ensureSession: false, ...options }
     )
   }
 
@@ -147,7 +154,7 @@ export abstract class AgentBrowserBridgeCoreCommands extends AgentBrowserBridgeQ
   ): Promise<BrowserFillResult> {
     await assertClipboardTextWriteWithinLimitWithYield(value)
     // Why: agent-browser's CDP text insertion loses focus in Electron guests; edit through the browser's input pipeline instead.
-    return this.enqueueTargetedCommand(
+    return this.enqueuePageAction(
       worktreeId,
       browserPageId,
       async (sessionName) => {

@@ -4,8 +4,18 @@ import { ORCA_TAB_SESSION_PREFIX } from './agent-browser-orphan-sweep'
 import { AgentBrowserBridgeRawProcess } from './agent-browser-bridge-raw-process'
 import type { AgentBrowserCleanupOptions } from './agent-browser-bridge-types'
 import { AGENT_BROWSER_CLEANUP_TIMEOUT_MS } from './agent-browser-bridge-types'
+import type { AgentPointerInput } from './browser-agent-activity'
 
 export abstract class AgentBrowserBridgeLifecycle extends AgentBrowserBridgeRawProcess {
+  /** Shows the agent's pointer before a mouse input lands; the queue layer animates it. */
+  protected showAgentPointer(
+    _browserPageId: string,
+    _guest: Electron.WebContents,
+    _input: AgentPointerInput
+  ): Promise<void> {
+    return Promise.resolve()
+  }
+
   async onTabClosed(webContentsId: number): Promise<void> {
     const browserPageId = this.resolveTabIdSafe(webContentsId)
     const owningWorktreeId = browserPageId
@@ -106,7 +116,11 @@ export abstract class AgentBrowserBridgeLifecycle extends AgentBrowserBridgeRawP
       // Why: the daemon persists sessions (incl. CDP port) across restarts; close the stale one first or it ignores --cdp and hits the dead port.
       await this.closeStaleAgentBrowserSession(sessionName)
 
-      const proxy = new CdpWsProxy(wc)
+      const proxy = new CdpWsProxy(
+        wc,
+        () => this.browserManager.guardUserFocusForAgentInput(webContentsId),
+        (input) => this.showAgentPointer(browserPageId, wc, input)
+      )
       const cdpEndpoint = await proxy.start()
 
       this.sessions.set(sessionName, {

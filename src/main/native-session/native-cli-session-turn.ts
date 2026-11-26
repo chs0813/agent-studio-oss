@@ -17,10 +17,10 @@ import { parseClaudeContextUsage } from '../../shared/native-chat-context-usage'
 import type { NativeSessionRuntimeFacts } from '../../shared/native-session-runtime-facts'
 import { ClaudeStreamItems } from './claude-stream-items'
 import { readClaudeRuntimeFacts } from './claude-runtime-facts'
-import { NativeSessionTurnInterruptedError } from './native-session-turn-interruption'
+import { nativeCliTurnOutcome } from './native-cli-turn-outcome'
 import { isClaudeCompactCompletion } from './claude-compact-command'
 import {
-  hasClaudeQuotaEvidence,
+  claudeApiRefusal,
   claudeQuotaResetAt,
   isClaudePreExecutionQuotaFrame
 } from './claude-quota-evidence'
@@ -47,6 +47,8 @@ export type ActiveNativeCliTurn = {
   }
   terminalResult?: { ok: boolean; error?: string }
   quotaExhausted?: true
+  /** Claude's API-error kind (rate_limit, authentication_failed, ...) for this turn. */
+  providerRefusal?: string
   quotaExecutionUnverifiable?: true
   quotaResetAt?: string
   command?: 'compact'
@@ -133,7 +135,11 @@ export function consumeNativeCliStdout(
     if (turn.command === 'compact' && !turn.identityError && isClaudeCompactCompletion(frame)) {
       turn.commandCompleted = true
     }
-    if (!turn.identityError && turn.binding.agent === 'claude' && hasClaudeQuotaEvidence(frame)) {
+    const refusal = turn.binding.agent === 'claude' ? claudeApiRefusal(frame) : undefined
+    if (!turn.identityError && refusal) {
+      turn.providerRefusal = refusal
+    }
+    if (!turn.identityError && refusal === 'rate_limit') {
       turn.quotaExhausted = true
       turn.quotaResetAt = claudeQuotaResetAt(frame) ?? turn.quotaResetAt
     }
@@ -266,22 +272,12 @@ export function finishNativeCliTurn(
   if (!effectiveError) {
     callbacks.removePendingCreate(turn.binding.sessionId)
   }
-  const quotaExecutionNotStarted =
-    turn.quotaExhausted &&
-    !turn.identityError &&
-    !turn.aborted &&
-    !turn.quotaExecutionUnverifiable &&
-    !turn.stderr.trim() &&
-    turn.providerSessionId === turn.binding.sessionId &&
-    turn.terminalResult?.ok === false
   const lifecycleTurnId = turn.waitForReceipt ? (turn.providerTurnId ?? turn.turnId) : turn.turnId
+  const outcome = nativeCliTurnOutcome(turn, effectiveError, lifecycleTurnId)
   callbacks.emit({
     binding: turn.binding,
     ...(effectiveError ? { error: effectiveError } : {}),
-    ...(turn.quotaExhausted && !turn.identityError ? { quotaExhausted: true as const } : {}),
-    ...(quotaExecutionNotStarted ? { quotaExecutionNotStarted: true as const } : {}),
-    ...(turn.quotaResetAt && !turn.identityError ? { quotaResetAt: turn.quotaResetAt } : {}),
-    ...(turn.quotaIdentity && !turn.identityError ? { quotaIdentity: turn.quotaIdentity } : {}),
+    ...outcome.flags,
     lifecycle: {
       state: effectiveError ? 'interrupted' : 'completed',
       turnId: lifecycleTurnId,
@@ -292,11 +288,7 @@ export function finishNativeCliTurn(
     return
   }
   if (effectiveError) {
-    turn.completion.reject(
-      quotaExecutionNotStarted
-        ? new NativeSessionTurnInterruptedError(effectiveError, lifecycleTurnId)
-        : new Error(effectiveError)
-    )
+    turn.completion.reject(outcome.rejection(effectiveError))
   } else if (!receiptTurnId) {
     turn.completion.reject(new Error('native_cli_turn_unconfirmed'))
   } else {

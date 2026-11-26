@@ -35,6 +35,19 @@ export type StudioAgentWorkspacePreview = {
 export const StudioAgentWorkspaceRequestSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('department-default') }).strict(),
   z.object({ kind: z.literal('personal'), departmentId: id }).strict(),
+  /** The department's business project directory, shared by all its members. */
+  z.object({ kind: z.literal('project-directory'), departmentId: id }).strict(),
+  /**
+   * An existing folder inside the department's project directory (relative to it, or absolute
+   * within it), so members can work in separate checkouts of the same project in parallel.
+   */
+  z
+    .object({
+      kind: z.literal('project-subfolder'),
+      departmentId: id,
+      path: z.string().trim().min(1).max(1000)
+    })
+    .strict(),
   z
     .object({
       kind: z.literal('permanent-worktree'),
@@ -52,7 +65,8 @@ export const STUDIO_WORKSPACE_SYSTEMS = [
   'hermes',
   'grok',
   'workbuddy',
-  'antigravity'
+  'antigravity',
+  'opencode'
 ] as const
 export function supportsStudioWorkspaceSystem(system: string): boolean {
   return STUDIO_WORKSPACE_SYSTEMS.some((value) => value === system)

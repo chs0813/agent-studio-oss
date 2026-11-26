@@ -44,12 +44,7 @@ it('projects the original approval owners once, and removes resolved attention i
         updatedAt: now
       })
     }
-    const read = () =>
-      readPendingRoomActions(
-        repository,
-        () => 'Test Agent',
-        () => false
-      )
+    const read = () => readPendingRoomActions(repository, () => 'Test Agent')
     expect(read()).toHaveLength(3)
     expect(read().find((item) => item.id === ids[0])).toMatchObject({
       actor: 'Test Agent',
@@ -130,14 +125,8 @@ it('projects the original approval owners once, and removes resolved attention i
       createdAt: now,
       updatedAt: now
     })
-    expect(read().map((item) => item.id)).toEqual(['quota-attention'])
-    expect(
-      readPendingRoomActions(
-        repository,
-        () => 'Test Agent',
-        () => true
-      )
-    ).toEqual([])
+    // A quota stop is a plain system failure now: nothing waits on the operator.
+    expect(read()).toEqual([])
     repository.putDelivery({
       ...delivery,
       id: 'retry',
@@ -191,11 +180,7 @@ it('keeps system faults out of the operator inbox while decisions stay', () => {
         updatedAt: now
       })
     }
-    const ids = readPendingRoomActions(
-      repository,
-      () => 'Agent',
-      () => false
-    ).map((item) => item.id)
+    const ids = readPendingRoomActions(repository, () => 'Agent').map((item) => item.id)
     expect(ids).toEqual(['item-human_required'])
   } finally {
     repository.close()
@@ -252,12 +237,7 @@ it('returns a recovery item to the operator once its recovery card is decided', 
       updatedAt: now
     })
     repository.putAttentionItem(card)
-    const read = () =>
-      readPendingRoomActions(
-        repository,
-        () => 'Agent',
-        () => false
-      )
+    const read = () => readPendingRoomActions(repository, () => 'Agent')
     expect(read().map((item) => item.id)).not.toContain('original')
     repository.putAttentionItem({ ...card, status: 'resolved' })
     const original = read().find((item) => item.id === 'original')

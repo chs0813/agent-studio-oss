@@ -109,8 +109,8 @@ it('records long folder waits only and resolves alerts from current owner state'
       ...waiting,
       blocked: waiting.blocked.map((item) => ({
         ...item,
-        state: 'attention',
-        reasonCode: 'quota_exhausted'
+        state: 'unverifiable',
+        since: '2000-01-01T00:00:00.000Z'
       }))
     })
     expect(f.runtime.snapshot().alerts).toHaveLength(1)

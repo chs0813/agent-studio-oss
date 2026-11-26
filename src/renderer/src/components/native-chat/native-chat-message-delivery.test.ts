@@ -5,6 +5,10 @@ import type {
   NativeChatQueueSnapshot
 } from '../../../../shared/native-chat-message-queue'
 import {
+  nativeChatHistoryHoldsQueueItem,
+  nativeChatQueueItemsBeyondWindow
+} from './native-chat-queue-transcript-match'
+import {
   nativeChatQueueMessageId,
   projectNativeChatQueueDelivery,
   withTranscriptDelivery
@@ -61,7 +65,78 @@ describe('projectNativeChatQueueDelivery', () => {
     const transcript = [userRow('earlier', created - 1000), userRow('much later', later)]
     const projection = projectNativeChatQueueDelivery(snapshot([failed]), transcript, new Map())
     expect(projection.messages[0]?.timestamp).toBeGreaterThan(later)
-    expect(projection.delivery.get(nativeChatQueueMessageId('failed-dm'))?.state).toBe('failed')
+    expect(projection.delivery.get(nativeChatQueueMessageId('failed-dm'))?.state).toBe(
+      'interrupted'
+    )
+  })
+
+  it('says a received message whose run stopped on an error was received, and lets the chat carry on', () => {
+    const created = Date.parse('2026-10-25T10:00:00.000Z')
+    const stopped = item('stopped', {
+      status: 'failed',
+      failureKind: 'execution',
+      errorCode: 'native_chat_queue_dispatch_failed',
+      errorDetail: 'model request failed: stream ended unexpectedly'
+    })
+    const followUp = item('follow-up', {
+      text: '请继续做完',
+      createdAt: '2026-10-25T11:00:00.000Z'
+    })
+    const transcript = [
+      userRow('message stopped', created + 1000),
+      userRow('steps', created + 2000)
+    ]
+    const projection = projectNativeChatQueueDelivery(
+      snapshot([stopped, followUp]),
+      transcript,
+      new Map()
+    )
+    // The prompt the transcript shows carries the status; no second copy below its output.
+    expect(projection.messages).toEqual([])
+    expect(projection.delivery.get('row-message stopped')).toMatchObject({
+      state: 'interrupted',
+      reason: 'execution_failed',
+      detail: 'model request failed: stream ended unexpectedly',
+      actions: ['follow_up', 'resend', 'delete'],
+      resendRepeatsSideEffects: true,
+      itemId: 'stopped'
+    })
+    // The follow-up is not held behind the stopped run.
+    expect(projection.queued.map((entry) => entry.delivery.reason)).toEqual([undefined])
+  })
+
+  it('treats a message the usage limit refused after the agent recorded it as received, in place', () => {
+    const created = Date.parse('2026-10-25T10:00:00.000Z')
+    const refused = item('q', {
+      status: 'failed',
+      failureKind: 'not_sent',
+      errorCode: 'quota_exhausted'
+    })
+    const projection = projectNativeChatQueueDelivery(
+      snapshot([refused]),
+      [userRow('message q', created + 1000)],
+      new Map()
+    )
+    // Not a second "not sent" copy: the agent has it, so carry on rather than resend.
+    expect(projection.messages).toEqual([])
+    expect(projection.delivery.get('row-message q')).toMatchObject({
+      state: 'interrupted',
+      reason: 'quota_stopped',
+      actions: ['follow_up', 'delete'],
+      itemId: 'q'
+    })
+  })
+
+  it('still holds later messages behind one that never reached the agent', () => {
+    const unsent = item('unsent', {
+      status: 'failed',
+      failureKind: 'not_sent',
+      errorCode: 'native_chat_queue_provider_unavailable'
+    })
+    const next = item('next', { createdAt: '2026-10-25T11:00:00.000Z' })
+    const projection = projectNativeChatQueueDelivery(snapshot([unsent, next]), [], new Map())
+    expect(projection.delivery.get(nativeChatQueueMessageId('unsent'))?.state).toBe('failed')
+    expect(projection.queued[0]?.delivery.reason).toBe('blocked_by_failure')
   })
 
   it('keeps a passive reply at its own time in the conversation', () => {
@@ -109,6 +184,40 @@ describe('projectNativeChatQueueDelivery', () => {
       ).messages.map((message) => message.id)
     expect(ids(true)).toEqual([nativeChatQueueMessageId('fresh-reply')])
     expect(ids(false)).toHaveLength(2)
+  })
+
+  it('hides passive replies folded into a later prompt or older than the last turn of an untimed transcript', () => {
+    const origin = {
+      kind: 'agent_direct' as const,
+      fromAgentId: 'sender',
+      fromName: '同事',
+      dmId: 'dm',
+      direction: 'reply' as const
+    }
+    const folded = item('folded', { status: 'completed', origin })
+    const old = item('old', { status: 'completed', origin, createdAt: '2026-10-25T11:00:00.000Z' })
+    const turn = item('turn', {
+      status: 'completed',
+      turnId: 't1',
+      createdAt: '2026-10-25T12:00:00.000Z',
+      notificationContext: { itemIds: ['folded'], text: 'notice' }
+    })
+    const fresh = item('fresh', {
+      status: 'completed',
+      origin,
+      createdAt: '2026-10-25T13:00:00.000Z'
+    })
+    const ids = (transcript: NativeChatMessage[]) =>
+      projectNativeChatQueueDelivery(
+        snapshot([folded, old, turn, fresh]),
+        transcript,
+        new Map()
+      ).messages.map((message) => message.id)
+    expect(ids([userRow('untimed', null)])).toEqual([nativeChatQueueMessageId('fresh')])
+    expect(ids([userRow('timed', Date.parse('2026-10-25T09:00:00.000Z'))])).toEqual([
+      nativeChatQueueMessageId('old'),
+      nativeChatQueueMessageId('fresh')
+    ])
   })
 
   it('shows a completed passive reply without inventing a provider turn or a resend action', () => {
@@ -238,27 +347,42 @@ describe('projectNativeChatQueueDelivery', () => {
     expect(older.delivery.get(nativeChatQueueMessageId('a'))?.state).toBe('sent')
   })
 
-  it('shows quota-refused and queued messages as waiting for recovery without raw errors or resend', () => {
-    const { queued } = projectNativeChatQueueDelivery(
-      snapshot(
-        [
-          item('a', { status: 'failed', failureKind: 'not_sent', errorCode: 'quota_exhausted' }),
-          item('b', {})
-        ],
-        'quota_exhausted'
-      ),
+  it('does not redraw a sent prompt below its own output once a long turn pushes it out of the window', () => {
+    const working = snapshot([
+      item('a', { status: 'submitted', text: 'start E11' }),
+      item('q', { status: 'queued', text: 'later' })
+    ])
+    const window = [userRow('tool output', null)]
+    // Without older history, the missing prompt is the only record and keeps its bubble.
+    expect(nativeChatQueueItemsBeyondWindow(working, window, false)).toEqual([])
+    const beyond = nativeChatQueueItemsBeyondWindow(working, window, true)
+    expect(beyond.map((entry) => entry.id)).toEqual(['a'])
+    expect(nativeChatHistoryHoldsQueueItem(beyond[0], [userRow('start E11', null)])).toBe(true)
+    expect(nativeChatHistoryHoldsQueueItem(beyond[0], [userRow('other', null)])).toBe(false)
+    const unresolved = projectNativeChatQueueDelivery(working, window, new Map(), true)
+    expect(unresolved.delivery.has(nativeChatQueueMessageId('a'))).toBe(true)
+    const proven = projectNativeChatQueueDelivery(working, window, new Map(), true, new Set(['a']))
+    expect(proven.messages).toEqual([])
+    expect(proven.delivery.has(nativeChatQueueMessageId('a'))).toBe(false)
+    expect(proven.queued.map((entry) => entry.id)).toContain(nativeChatQueueMessageId('q'))
+  })
+
+  it('shows a quota stop as an ordinary failure the user can resend after the reset', () => {
+    const { delivery, queued } = projectNativeChatQueueDelivery(
+      snapshot([
+        item('a', { status: 'failed', failureKind: 'not_sent', errorCode: 'quota_exhausted' })
+      ]),
       [],
       new Map()
     )
-    for (const id of ['a', 'b']) {
-      const delivery = queued.find((entry) => entry.id === nativeChatQueueMessageId(id))?.delivery
-      expect(delivery).toMatchObject({
-        state: 'waiting',
-        reason: 'quota_exhausted',
-        actions: ['edit', 'delete']
-      })
-      expect(delivery?.detail).toBeUndefined()
-    }
+    const entry =
+      queued.find((candidate) => candidate.id === nativeChatQueueMessageId('a'))?.delivery ??
+      [...delivery.values()].find((candidate) => candidate.itemId === 'a')
+    expect(entry).toMatchObject({
+      state: 'failed',
+      reason: 'quota_exhausted',
+      actions: ['resend', 'edit', 'delete']
+    })
   })
 
   it('shows a failure inline with resend, edit and delete, and hides a replaced failure', () => {
@@ -379,6 +503,48 @@ describe('projectNativeChatQueueDelivery', () => {
       actions: ['continue', 'edit', 'delete']
     })
   })
+
+  it('shows a reserve-held private message as waiting and never offers an origin-losing edit', () => {
+    const origin = {
+      kind: 'agent_direct' as const,
+      fromAgentId: 'sender',
+      fromName: '同事',
+      dmId: 'dm',
+      direction: 'request' as const
+    }
+    const held = projectNativeChatQueueDelivery(
+      { ...snapshot([item('dm', { origin })]), wakeHeldItemIds: ['dm'] },
+      [],
+      new Map()
+    )
+    expect(held.queued[0]?.delivery).toMatchObject({
+      reason: 'wake_reserve',
+      actions: ['steer', 'delete']
+    })
+  })
+
+  it('shows a supplement taken into the reply in progress as plainly sent, with no merge label', () => {
+    const projected = projectNativeChatQueueDelivery(
+      snapshot([
+        item('active', { status: 'working' }),
+        item('merged', { merge: { intoItemId: 'active', via: 'inject' } }),
+        item('writing', { merge: { intoItemId: 'active', via: 'inject', pending: true } }),
+        item('later', { steerWaitingFor: 'active' })
+      ]),
+      [],
+      new Map()
+    )
+    const delivery = (id: string) =>
+      projected.queued.find((entry) => entry.id === nativeChatQueueMessageId(id))?.delivery ??
+      projected.delivery.get(nativeChatQueueMessageId(id))
+    expect(delivery('merged')).toEqual({ state: 'sent', actions: [], itemId: 'merged' })
+    expect(delivery('writing')).toEqual({ state: 'sending', actions: [], itemId: 'writing' })
+    expect(delivery('later')).toMatchObject({
+      state: 'waiting',
+      actions: ['steer', 'edit', 'delete']
+    })
+    expect(delivery('later')?.reason).toBeUndefined()
+  })
 })
 
 describe('withTranscriptDelivery', () => {
@@ -390,6 +556,18 @@ describe('withTranscriptDelivery', () => {
       state: 'failed',
       detail: 'Authentication required'
     })
+  })
+
+  it('keeps a turn the agent already answered as sent, with the error beside it', () => {
+    const answered = [
+      ...rows,
+      { ...userRow('reply', 3), id: 'row-reply', role: 'assistant' as const }
+    ]
+    expect(
+      withTranscriptDelivery(new Map(), answered, undefined, "You've hit your 5-hour limit").get(
+        'row-second'
+      )
+    ).toMatchObject({ state: 'sent', detail: "You've hit your 5-hour limit" })
   })
 
   it('does not repeat an error a queue bubble already explains', () => {

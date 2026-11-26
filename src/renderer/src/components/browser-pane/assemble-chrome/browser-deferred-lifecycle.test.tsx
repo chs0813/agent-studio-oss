@@ -54,6 +54,10 @@ vi.mock('../workspace-doc/workspace-doc-page-pane', () => ({
 
 import BrowserPaneOverlayLayer from './BrowserPaneOverlayLayer'
 import {
+  resetBrowserPageHostsForTests,
+  useReportBrowserWorktreeSurfaceVisible
+} from '../page-layer/browser-page-hosts'
+import {
   acquireBrowserAutomationVisibility,
   releaseBrowserAutomationVisibility
 } from '../host-guest/browser-automation-visibility'
@@ -123,9 +127,13 @@ function selectPage(id: string): void {
   )
 }
 
-const surface = (active = true) => (
-  <BrowserPaneOverlayLayer worktreeId="wt-1" isWorktreeActive={active} />
-)
+// Why a reporter beside the pages: that is the production pairing — the worktree surface
+// publishes its visibility and the app-level page layer reads it.
+function Surface({ active }: { active: boolean }): React.JSX.Element {
+  useReportBrowserWorktreeSurfaceVisible('wt-1', active)
+  return <BrowserPaneOverlayLayer worktreeId="wt-1" />
+}
+const surface = (active = true) => <Surface active={active} />
 function redraw(view: ReturnType<typeof render>, active = true): void {
   act(() => mocks.store!.setState({ ...mocks.state! }))
   view.rerender(surface(active))
@@ -134,6 +142,7 @@ const settle = () => act(async () => {})
 
 describe('deferred browser lifecycle through the overlay and SSH gate', () => {
   beforeEach(() => {
+    resetBrowserPageHostsForTests()
     mocks.state = createState()
     mocks.store = createStore(() => mocks.state!)
     mocks.executionHostId = 'local'

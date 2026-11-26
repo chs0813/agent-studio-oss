@@ -124,6 +124,7 @@ describe('Grok creation-time model binding', () => {
       expect(args).toEqual(expect.arrayContaining(['--permission-mode', 'default']))
       expect(args).not.toContain('bypassPermissions')
       expect(spawnProcess.mock.calls[0]?.[2].env?.GROK_HOME).toBe(resolveGrokHomeDir())
+      expect(spawnProcess.mock.calls[0]?.[2].env?.ORCA_AGENT_SESSION_ID).toBe(binding.sessionId)
     } finally {
       await adapter.close()
     }

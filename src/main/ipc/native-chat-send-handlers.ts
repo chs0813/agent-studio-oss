@@ -5,7 +5,6 @@ import {
   type ManagedAgentLookupStore
 } from '../native-chat/native-chat-session-binding'
 import { ipcMain } from 'electron'
-import { z } from 'zod'
 import type { NativeChatMessageQueue } from '../native-chat/native-chat-message-queue'
 import { describeNativeSessionPath } from '../native-session/native-session-attachment-validation'
 import type { AgentType } from '../../shared/agent-status-types'
@@ -41,8 +40,6 @@ export function registerNativeChatSendHandlers(
     | 'resolveExternalUnknown'
     | 'reviewExternalUnknown'
     | 'abortActive'
-    | 'recoverQuota'
-    | 'previewQuotaRecovery'
   >
 ): void {
   ipcMain.handle(
@@ -55,32 +52,6 @@ export function registerNativeChatSendHandlers(
   )
   ipcMain.handle('nativeChat:getQueue', (_event, args: NativeChatSessionRequest) =>
     queue.list({ hostKey: 'local', binding: toNativeSessionBinding(args) })
-  )
-  ipcMain.handle('nativeChat:previewQuotaRecovery', (event, args: NativeChatSessionRequest) => {
-    requireTrustedBrowserRenderer(event)
-    return queue.previewQuotaRecovery({ hostKey: 'local', binding: toNativeSessionBinding(args) })
-  })
-  ipcMain.handle(
-    'nativeChat:recoverQuota',
-    async (event, args: NativeChatSessionRequest & { expectedItemIds: string[] }) => {
-      requireTrustedBrowserRenderer(event)
-      try {
-        const expectedItemIds = z
-          .array(z.string().min(1).max(512))
-          .max(5000)
-          .parse(args.expectedItemIds)
-        const recovered = await queue.recoverQuota(
-          {
-            hostKey: 'local',
-            binding: toNativeSessionBinding(args)
-          },
-          expectedItemIds
-        )
-        return recovered ? { ok: true } : { ok: false, error: 'native_quota_not_recovered' }
-      } catch (error) {
-        return { ok: false, error: studioDiagnosticErrorCode(error, 'native_quota_probe_failed') }
-      }
-    }
   )
   for (const action of ['cancelQueued', 'retryQueued'] as const) {
     ipcMain.handle(
@@ -181,7 +152,8 @@ export function registerNativeChatSendHandlers(
         binding: toNativeSessionBinding(args),
         text: args.text,
         attachments: args.attachments,
-        clientRequestId: args.clientRequestId
+        clientRequestId: args.clientRequestId,
+        operatorSent: true
       },
       { adapters, store, enqueue: (input) => queue.enqueue(input) }
     )

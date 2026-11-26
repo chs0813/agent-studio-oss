@@ -49,22 +49,30 @@ export function AgentGlobalActivity({
       : translate('agentStudio.globalActivity.privateChat', '私聊'))
   const label =
     activity.reasonCode === 'quota_exhausted'
-      ? translate('agentStudio.globalActivity.quota', '{{location}} · 额度暂停', { location })
+      ? translate('agentStudio.globalActivity.quota', '{{location}} · 额度已用完', { location })
       : activity.reasonCode === 'folder_busy'
         ? translate('agentStudio.globalActivity.folderQueue', '{{location}} · 目录排队', {
             location
           })
-        : activity.state === 'working'
-          ? translate('agentStudio.globalActivity.working', '正在 {{location}} 执行', { location })
-          : activity.state === 'queued'
-            ? translate('agentStudio.globalActivity.queued', '{{location}} · 排队中', { location })
-            : activity.state === 'unverifiable'
-              ? translate('agentStudio.globalActivity.unknown', '{{location}} · 进展无法确认', {
+        : activity.state === 'working' && activity.reasonCode === 'background_work'
+          ? translate('agentStudio.globalActivity.background', '{{location}} · 后台任务执行中', {
+              location
+            })
+          : activity.state === 'working'
+            ? translate('agentStudio.globalActivity.working', '正在 {{location}} 执行', {
+                location
+              })
+            : activity.state === 'queued'
+              ? translate('agentStudio.globalActivity.queued', '{{location}} · 排队中', {
                   location
                 })
-              : translate('agentStudio.globalActivity.attention', '{{location}} · 需要处理', {
-                  location
-                })
+              : activity.state === 'unverifiable'
+                ? translate('agentStudio.globalActivity.unknown', '{{location}} · 进展无法确认', {
+                    location
+                  })
+                : translate('agentStudio.globalActivity.attention', '{{location}} · 需要处理', {
+                    location
+                  })
   const seconds = Math.max(0, Math.floor((now - Date.parse(activity.since)) / 1000))
   const elapsed =
     working && Number.isFinite(seconds)

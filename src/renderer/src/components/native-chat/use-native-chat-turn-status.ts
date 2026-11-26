@@ -30,8 +30,13 @@ export function useNativeChatTurnStatus({
   active: NativeChatTurnStatus | null
   completedByTurn: Readonly<Record<string, NativeChatTurnStatus>>
 } {
-  const latestUserId = latestUserIndex !== -1 ? (messages[latestUserIndex]?.id ?? null) : null
+  const latestUser = latestUserIndex !== -1 ? messages[latestUserIndex] : undefined
+  const latestUserId = latestUser?.id ?? null
   const activeTurnKey = latestUserId ?? '__unanchored__'
+  // Why: without a host start, the clock used to begin when this view mounted, so leaving
+  // and reopening a running chat restarted it at 0. The prompt's own timestamp is the turn
+  // start every provider records.
+  const turnStartedAt = workingStartedAt ?? plausibleTurnStart(latestUser?.timestamp)
   const [timingByTurn, setTimingByTurn] = useState<NativeChatTurnTimingByTurn>({})
 
   useLayoutEffect(() => {
@@ -43,17 +48,32 @@ export function useNativeChatTurnStatus({
         activeTurnKey,
         validTurnKeys,
         isWorking,
-        workingStartedAt,
+        workingStartedAt: turnStartedAt,
         now: Date.now()
       })
     )
-  }, [activeTurnKey, isWorking, messages, workingStartedAt])
+  }, [activeTurnKey, isWorking, messages, turnStartedAt])
 
   return selectNativeChatTurnStatuses(timingByTurn, {
     activeTurnKey,
     isWorking,
-    workingStartedAt,
+    workingStartedAt: turnStartedAt,
     thinking,
     settledByTurn: settledTurns ?? undefined
   })
+}
+
+/** A prompt older than this is not the start of what is running now (a resumed or
+ *  provider-initiated turn); the local clock is then the better guess. */
+const MAX_PROMPT_ANCHOR_AGE_MS = 6 * 60 * 60 * 1000
+
+export function plausibleTurnStart(
+  timestamp: number | null | undefined,
+  now: number = Date.now()
+): number | null {
+  if (typeof timestamp !== 'number' || !Number.isFinite(timestamp)) {
+    return null
+  }
+  const age = now - timestamp
+  return age >= -60_000 && age <= MAX_PROMPT_ANCHOR_AGE_MS ? Math.min(timestamp, now) : null
 }

@@ -61,7 +61,7 @@ export class HermesGatewayConnection {
 
   readonly supportsSendGuard = true as const
 
-  readonly capabilities = NATIVE_SESSION_CAPABILITY_PROFILES.hermesGateway
+  readonly capabilities = NATIVE_SESSION_CAPABILITY_PROFILES.grokAcp
 
   protected readonly options: Required<
     Pick<HermesGatewayOptions, 'portTimeoutMs' | 'requestTimeoutMs'>

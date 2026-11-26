@@ -1,6 +1,4 @@
 import { abandonRoomRecovery, type RoomRecoveryDecision } from './room-v2-abandon-recovery'
-import type { NativeChatQuotaHold } from '../native-chat/native-chat-quota-store'
-import type { NativeQuotaIdentity } from '../../shared/native-session-adapter-types'
 import {
   reviewRoomNativeRecovery,
   roomNativeRecoveryTurnText,
@@ -14,8 +12,6 @@ import type { RoomV2Event } from '../../shared/room-v2-types'
 import type { CollaborationKernelRepository } from '../collaboration-kernel/collaboration-kernel-repository'
 import { recordRoomRecoveryDiagnostic } from './room-v2-native-diagnostics'
 import { commitNativeReply } from './room-v2-native-replies'
-import { holdVerifiedRoomQuota } from './room-v2-native-quota-reopen'
-import { roomDeliveryReason } from './room-v2-delivery-reason'
 import { closeFailedRoomRecovery } from './room-v2-native-recovery-close'
 import { closeOrphanRoomRecovery } from './room-v2-orphan-recovery'
 import type { RoomV2NativeConversations } from './room-v2-native-conversations'
@@ -39,8 +35,7 @@ export class RoomV2NativeRecovery {
     private readonly conversations: RoomV2NativeConversations,
     private readonly onReplyCommitted?: (reply: RoomV2Event) => void,
     private readonly describeAgent?: RoomAgentNameResolver,
-    private readonly describePeers?: RoomPeerNameResolver,
-    private readonly getQuotaHold?: (identity: NativeQuotaIdentity) => NativeChatQuotaHold | null
+    private readonly describePeers?: RoomPeerNameResolver
   ) {}
 
   startInspection(ticks: AutomationInspectionTicks, delivery: RoomV2NativeDelivery): void {
@@ -176,28 +171,6 @@ export class RoomV2NativeRecovery {
     assertCurrent()
     const now = new Date().toISOString()
     if (verified!.terminalFailure) {
-      const quota =
-        roomDeliveryReason({ status: 'failed', reason: verified!.errorCode }).reasonCode ===
-        'quota_exhausted'
-      const identity = quota ? await adapter.getQuotaIdentity?.(binding) : null
-      if (
-        quota &&
-        (await holdVerifiedRoomQuota({
-          repository: this.repository,
-          kernel: this.kernel,
-          event: candidate.event,
-          request: candidate.request,
-          attentionId,
-          identity,
-          now,
-          notExecuted: verified!.notExecuted,
-          turnId: candidate.turnId,
-          resetAt: identity ? this.getQuotaHold?.(identity)?.resetAt : undefined
-        }))
-      ) {
-        recordRoomRecoveryDiagnostic(candidate.request, 'verified')
-        return candidate.event
-      }
       return closeFailedRoomRecovery(
         this.repository,
         this.kernel,

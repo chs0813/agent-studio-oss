@@ -1,6 +1,7 @@
 import type {
   NativeSessionAdapter,
-  NativeSessionBinding
+  NativeSessionBinding,
+  NativeSessionEvent
 } from '../../shared/native-session-adapter-types'
 import type { StudioDirectMessageOrigin } from '../../shared/studio-direct-message'
 import type { NativeChatMessageQueue } from '../native-chat/native-chat-message-queue'
@@ -10,6 +11,8 @@ import type { ManagedAgentSource } from '../startup/studio-orchestration-runtime
 import { managedAgentWorkspaceHost } from '../native-session/managed-agent-workspace-host'
 import { directMessageCapability } from './studio-direct-message-capabilities'
 import type { NativeChatQueueItem } from '../../shared/native-chat-message-queue'
+import { readDirectMessageDelivery } from './studio-direct-message-delivery'
+import { isRetiredProviderSession } from '../../shared/managed-agent-retired-sessions'
 
 export class StudioDirectMessageHost {
   private closed = false
@@ -63,6 +66,11 @@ export class StudioDirectMessageHost {
     if (!id || this.agent(id).system !== binding.agent || !this.capability(id).supported) {
       throw new Error('studio_dm_binding_unavailable')
     }
+    // A reply to a session the Agent has since renewed away from goes to its current session;
+    // otherwise the old session runs on as the Agent beside the new one.
+    if (isRetiredProviderSession(this.agent(id), binding.sessionId)) {
+      binding = await this.privateBinding(id)
+    }
     const existing = this.deps.queue.findManagedRequest(id, key)
     if (existing) {
       if (existing.text !== text || JSON.stringify(existing.origin) !== JSON.stringify(origin)) {
@@ -70,7 +78,7 @@ export class StudioDirectMessageHost {
       }
       return existing
     }
-    if (origin.direction !== 'request') {
+    if (origin.direction === 'notice') {
       return this.deps.queue.enqueueManagedRequest({
         hostKey: 'local',
         binding,
@@ -126,11 +134,27 @@ export class StudioDirectMessageHost {
     return this.deps.queue.retryFailed(item, item.id)
   }
 
+  /** Reads the recipient's session history for the request; see readDirectMessageDelivery. */
+  delivery(item: NativeChatQueueItem, dmId: string) {
+    return readDirectMessageDelivery(this.deps.adapters.get(item.binding.agent), item, dmId)
+  }
+
   async final(item: NativeChatQueueItem) {
     return (await this.deps.queue.readFinal(item)).reply
   }
 
   subscribe(listener: () => void) {
     return this.deps.queue.subscribeAll(listener)
+  }
+
+  subscribeSessionEvents(listener: (event: NativeSessionEvent) => void) {
+    const removers = [...new Set(this.deps.adapters.values())].map((adapter) =>
+      adapter.onEvent(listener)
+    )
+    return () => {
+      for (const remove of removers) {
+        remove()
+      }
+    }
   }
 }

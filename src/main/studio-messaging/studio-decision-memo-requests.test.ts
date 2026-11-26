@@ -19,11 +19,7 @@ it.each(['operator', 'superior'] as const)(
     const f =
       mode === 'operator' ? fixture('operator') : fixture(undefined, false, 'legacy-reviewer')
     const entry = f.approvals.requestDecisionMemo(f.reply)
-    const pending = readPendingRoomActions(
-      f.repository,
-      (id) => id,
-      () => false
-    )
+    const pending = readPendingRoomActions(f.repository, (id) => id)
     expect(pending.map((a) => a.id)).toEqual(mode === 'operator' ? [entry.attentionId] : [])
   }
 )

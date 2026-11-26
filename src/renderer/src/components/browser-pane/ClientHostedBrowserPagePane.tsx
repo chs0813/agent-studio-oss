@@ -113,7 +113,7 @@ export function ClientHostedBrowserPagePane({
     }
   }, [browserTab.id, isActive, onUpdatePageState])
 
-  const guestFocus = useWebviewGuestFocus(webviewRef)
+  const guestFocus = useWebviewGuestFocus(webviewRef, browserTab.id)
   const { keepAddressBarFocusRef, startAddressBarFocusGrab } = useBrowserPageChromeFocus({
     browserTabId: browserTab.id,
     workspaceId,

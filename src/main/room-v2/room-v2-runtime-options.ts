@@ -1,11 +1,5 @@
 import type { RoomV2NativeConversationDependencies } from './room-v2-native-conversation-dependencies'
 import type { RoomV2AgentToolBridge } from './room-v2-agent-tool-bridge'
-import type { NativeQuotaIdentity } from '../../shared/native-session-adapter-types'
-import type { NativeSessionBinding } from '../../shared/native-session-adapter-types'
-import type { NativeQuotaRecoveryPreview } from '../../shared/native-chat-message-queue'
-import type { StudioRuntimeParameters } from '../../shared/studio-runtime-parameters'
-import type { StudioQuotaRecoveryCandidate } from '../studio-ops/studio-quota-recovery-monitor'
-import type { NativeChatQuotaHold } from '../native-chat/native-chat-quota-store'
 import type { RoomNativeContextResolver } from './room-v2-native-context'
 import type { NativeSessionAdapter } from '../../shared/native-session-adapter-types'
 import type { InheritRoomSessionOptions } from './room-v2-session-option-inheritance'
@@ -31,18 +25,6 @@ import type { RoomOrganizationTaskOwner } from './room-v2-organization-task-tool
 
 export type RoomV2NativeRuntimeOptions = Readonly<{
   adapters: ReadonlyMap<string, NativeSessionAdapter>
-  getQuotaHold?: (identity: NativeQuotaIdentity) => NativeChatQuotaHold | null
-  previewQuotaRecovery?: (binding: NativeSessionBinding) => Promise<NativeQuotaRecoveryPreview>
-  recoverQuota?: (
-    binding: NativeSessionBinding,
-    expectedItemIds: readonly string[],
-    expectedIdentity: NativeQuotaIdentity,
-    canRecover?: () => boolean
-  ) => Promise<boolean>
-  quotaRecoverySettings?: () => StudioRuntimeParameters | undefined
-  listPrivateQuotaCandidates?: () => StudioQuotaRecoveryCandidate[]
-  onQuotaRecovered?: (provider: string, count: number) => void
-  onQuotaRecoveryFailure?: (provider: string) => void
   resolveContext: RoomNativeContextResolver
   /** Display name of a managed Agent, shown to the other Agent in Agent-to-Agent turns. */
   describeAgent?: (agentId: string) => string | null

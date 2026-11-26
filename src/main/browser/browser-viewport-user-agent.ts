@@ -1,25 +1,20 @@
 // Why: a CDP Emulation.setUserAgentOverride outranks WebContents.setUserAgent for both
 // navigator.userAgent and the outgoing request header, and it stands across every later
 // navigation until explicitly cleared. So the viewport preset's UA is a third identity layer
-// that must agree with the auth-host Firefox switch, or applying a preset silently reintroduces
+// that must agree with the auth-host stock-UA switch, or applying a preset silently reintroduces
 // the exact UA mismatch this scope exists to remove.
 
-import { googleAuthUserAgent, isGoogleAuthUrl } from './browser-google-auth-ua'
-
-type UserAgentBrand = { brand: string; version: string }
+import {
+  googleAuthUserAgent,
+  googleAuthUserAgentMetadata,
+  isGoogleAuthUrl,
+  type GoogleAuthUserAgentMetadata
+} from './browser-google-auth-ua'
 
 export type ViewportUserAgentOverride = {
   userAgent: string
-  userAgentMetadata?: {
-    brands: UserAgentBrand[]
-    fullVersionList: UserAgentBrand[]
-    fullVersion: string
-    platform: string
-    platformVersion: string
-    architecture: string
-    model: string
-    mobile: boolean
-  }
+  userAgentMetadata?: Omit<GoogleAuthUserAgentMetadata, 'bitness' | 'wow64'> &
+    Partial<Pick<GoogleAuthUserAgentMetadata, 'bitness' | 'wow64'>>
 }
 
 // Why: responsive sites UA-sniff; this is Chrome DevTools' default iPhone UA template with the real
@@ -39,9 +34,10 @@ export function buildViewportUserAgentOverride(args: {
   baseUserAgent: string
 }): ViewportUserAgentOverride {
   if (isGoogleAuthUrl(args.url)) {
-    // Why: match the header-level Firefox switch exactly, and send no userAgentMetadata — real
-    // Firefox emits no client hints, so Chrome brands here would contradict the stripped headers.
-    return { userAgent: googleAuthUserAgent() }
+    // Why: match the header-level stock-UA switch, and carry Chromium's own metadata for it — an
+    // override without userAgentMetadata empties navigator.userAgentData, which no browser does.
+    const userAgent = googleAuthUserAgent()
+    return { userAgent, userAgentMetadata: googleAuthUserAgentMetadata(userAgent) }
   }
   if (!args.mobile) {
     // Why: desktop presets republish the session's clean identity, or a preset would put the

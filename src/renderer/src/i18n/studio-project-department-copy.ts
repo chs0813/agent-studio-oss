@@ -1,0 +1,88 @@
+import { i18n, translate } from './i18n'
+
+const COPY = {
+  en: {
+    project: 'Project folder',
+    projectKind: 'Project department',
+    projectSource: 'Project folder',
+    pickProject: 'Choose an existing project',
+    pickFolder: 'Choose a local folder…',
+    name: 'Name',
+    members: 'Members',
+    level: 'Level',
+    manager: 'Manager',
+    staff: 'Staff',
+    model: 'Model',
+    effort: 'Thinking',
+    permission: 'Permissions',
+    keep: 'Default',
+    remove: 'Remove',
+    addExisting: 'Add an existing Agent…',
+    movesFrom: 'moves from {{name}}',
+    alsoIn: 'also in {{name}}; saving keeps it only here',
+    moveHint: 'Agents already in another department move here when you save.',
+    projectNone: 'No project bound. Members keep their own folders.',
+    approver: 'Who approves the manager’s requests',
+    approverSuperior: 'Their superior',
+    approverChief: 'The chief (总管)',
+    approverUser: 'Me',
+    approverNote:
+      'Staff requests go to their manager. Spending, publishing, privacy, irreversible steps and hiring always come to you.',
+    createRoom: 'Also create the department group chat (everyone joins; changes sync)',
+    roomReady: 'Group chat exists; members sync automatically',
+    routines: 'Scheduled work',
+    save: 'Save',
+    saved: 'Saved',
+    bindFailed: 'Some members kept their old folder or settings; save again later',
+    empty: 'No members yet. Add an existing Agent or create a new one.',
+    unsupported: 'Available after the first chat',
+    department: 'Department',
+    unplaced: 'Not in any department',
+    join: 'Save'
+  },
+  zh: {
+    project: '项目目录',
+    projectKind: '项目部',
+    projectSource: '项目目录',
+    pickProject: '选择已有项目',
+    pickFolder: '选择本机文件夹…',
+    name: '名称',
+    members: '成员',
+    level: '级别',
+    manager: '经理',
+    staff: '员工',
+    model: '模型',
+    effort: '思考强度',
+    permission: '执行权限',
+    keep: '默认',
+    remove: '移出',
+    addExisting: '添加已有 Agent…',
+    movesFrom: '将从「{{name}}」调入',
+    alsoIn: '同时在「{{name}}」，保存后只留在本部门',
+    moveHint: '已在其他部门的 Agent，保存后会自动调入本部门。',
+    projectNone: '未绑定项目，成员使用各自目录。',
+    approver: '经理的申请由谁批',
+    approverSuperior: '上级',
+    approverChief: '总管',
+    approverUser: '我',
+    approverNote: '员工的申请由经理批。花钱、对外发布、隐私、不可逆操作和招聘始终由你审批。',
+    createRoom: '同时建部门群聊（全员入群，增减人自动同步）',
+    roomReady: '部门群已建，成员自动同步',
+    routines: '定时任务',
+    save: '保存',
+    saved: '已保存',
+    bindFailed: '部分成员的目录或设置未能更新，已保留原值；稍后再保存一次',
+    empty: '还没有成员。添加已有 Agent 或新建一个。',
+    unsupported: '开始对话后可在此设置',
+    department: '部门',
+    unplaced: '未加入部门',
+    join: '保存'
+  }
+} as const
+
+export function projectDepartmentCopy(key: keyof typeof COPY.en): string {
+  return translate(
+    `agentStudio.projectDepartment.${key}`,
+    COPY[i18n.language === 'zh' ? 'zh' : 'en'][key]
+  )
+}

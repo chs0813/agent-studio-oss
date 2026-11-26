@@ -79,7 +79,7 @@ export function readStudioApprovalSource(
         owner: 'original_execution_recovery',
         reference: request.recoveryReference,
         action: 'abandon',
-        meaning: '批准表示放弃无法核实的原结果；不重发原消息。确认live时保持围栏。'
+        meaning: '批准：放弃无法核实的这一轮，不重发原消息；若它仍在运行，会等它结束。'
       }
     }
   }

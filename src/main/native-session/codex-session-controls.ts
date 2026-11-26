@@ -4,7 +4,7 @@ import {
   CODEX_GRANULAR_APPROVALS,
   codexGranularApproval,
   codexGranularApprovalOptions,
-  codexSandboxPolicy
+  codexAgentAccess
 } from './codex-permission-options'
 import { z } from 'zod'
 import type { NativeSessionBinding } from '../../shared/native-session-adapter-types'
@@ -23,15 +23,12 @@ import {
 import { readCodexAppServerModelOptions } from '../codex/codex-app-server-model-options'
 import type { NativeSessionApprovals } from './native-session-approvals'
 import { tolerateCodexMissingRollout } from './managed-codex-session-lifecycle'
-
-type CodexApprovalsReviewer = 'user' | 'auto_review' | 'guardian_subagent'
-
-const DEFAULT_CODEX_APPROVALS_REVIEWER: CodexApprovalsReviewer = 'auto_review'
-// guardian_subagent remains a legacy App Server wire value; new Studio selections use these names.
-const SELECTABLE_CODEX_APPROVALS_REVIEWERS = [
-  'auto_review',
-  'user'
-] as const satisfies readonly CodexApprovalsReviewer[]
+import {
+  DEFAULT_CODEX_APPROVALS_REVIEWER,
+  SELECTABLE_CODEX_APPROVALS_REVIEWERS,
+  codexPickKey,
+  type CodexApprovalsReviewer
+} from './codex-session-picks'
 
 type Host = {
   effort?(id: string): string | undefined
@@ -61,13 +58,13 @@ export class CodexSessionControls {
   turnOptions(binding: NativeSessionBinding): Record<string, unknown> {
     const picks = this.picks.get(codexPickKey(binding)) ?? {}
     const chosen = codexTurnChoice(binding, picks, this.host)
-    const sandboxPolicy = codexSandboxPolicy(picks.sandbox)
+    // The Agent's saved sandbox wins: it may have been changed outside this session.
+    const saved = this.host.modelSettings?.permission(binding, 'codex')
     return {
       approvalsReviewer: picks.approvalsReviewer ?? DEFAULT_CODEX_APPROVALS_REVIEWER,
       ...(chosen.model ? { model: chosen.model } : {}),
       ...(chosen.effort ? { effort: chosen.effort } : {}),
-      ...(picks.approvalPolicy ? { approvalPolicy: picks.approvalPolicy } : {}),
-      ...(sandboxPolicy ? { sandboxPolicy } : {}),
+      ...codexAgentAccess(binding, saved ?? picks.sandbox, picks.approvalPolicy),
       ...(this.host.readOnly?.(binding)
         ? {
             sandboxPolicy: { type: 'readOnly', networkAccess: false },
@@ -117,6 +114,7 @@ export class CodexSessionControls {
       }
     }
     const sandbox =
+      this.host.modelSettings?.permission(binding, 'codex') ??
       picks.sandbox ??
       (facts?.sandbox
         ? {
@@ -307,9 +305,4 @@ export class CodexSessionControls {
     await this.host.resume(binding)
     await this.host.request('thread/compact/start', { threadId: binding.sessionId })
   }
-}
-
-/** A managed Agent's Codex choices apply to all of its sessions (chat, Room, DM, ticket). */
-function codexPickKey(binding: NativeSessionBinding): string {
-  return binding.managedAgentId ? `agent:${binding.managedAgentId}` : binding.sessionId
 }

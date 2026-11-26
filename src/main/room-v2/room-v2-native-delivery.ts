@@ -2,14 +2,7 @@ import * as batch from './room-v2-delivery-batch'
 import type { RoomV2Delivery } from '../../shared/room-v2-types'
 import { RoomNativeDeliveryEvents } from './room-v2-native-delivery-events'
 import type { WakeReceipt } from '../../shared/agent-studio/collaboration-kernel-types'
-import type { NativeQuotaIdentity } from '../../shared/native-session-adapter-types'
-import { sameNativeQuotaIdentity } from '../native-session/native-quota-identity'
-import { holdRoomQuota } from './room-v2-quota-hold'
-import {
-  quotaRetryRequest,
-  quotaContinuationText,
-  roomHistoryRetryNotice
-} from './room-v2-delivery-attempt'
+import { heldRetryRequest, roomHistoryRetryNotice } from './room-v2-delivery-attempt'
 import { deliveryRecord } from './room-v2-native-delivery-records'
 import type { NativeSessionToolRequest } from '../../shared/native-session-tool-types'
 import { resolveRoomNativeToolCaller } from './room-v2-native-tool-caller'
@@ -67,7 +60,7 @@ export class RoomV2NativeDelivery {
     this.busy = createRoomBusyDeliveryQueue(
       deps,
       this.now,
-      this.retryQuotaHeld,
+      this.retryHeld,
       this.retryHeldBatch,
       this.calls,
       (wakeId) => this.release(wakeId)
@@ -85,24 +78,17 @@ export class RoomV2NativeDelivery {
   permissionContextFor = (roomId: string, agentId: string) =>
     this.events.permissionContextFor(roomId, agentId)
 
-  retryQuotaHeld = (
+  retryHeld = (
     input: unknown,
     previousAttemptId: string,
-    targetAgentId: string,
-    expectedIdentity?: NativeQuotaIdentity
+    targetAgentId: string
   ): Promise<WakeReceipt> =>
     this.calls.track(() =>
-      this.deliverWithinLifetime(
-        input,
-        undefined,
-        targetAgentId,
-        previousAttemptId,
-        expectedIdentity
-      )
+      this.deliverWithinLifetime(input, undefined, targetAgentId, previousAttemptId)
     )
 
   retryHeldBatch = (members: readonly RoomV2Delivery[]) =>
-    batch.retryRoomHeldBatch(this.deps, members, this.now().toISOString(), this.retryQuotaHeld)
+    batch.retryRoomHeldBatch(this.deps, members, this.now().toISOString(), this.retryHeld)
 
   /** Messages held for a busy member before a restart wait again for it to be idle. */
   restoreBusyHeld = (): void => this.busy.restore()
@@ -114,8 +100,7 @@ export class RoomV2NativeDelivery {
     input: unknown,
     authorizeEffect?: () => void,
     targetAgentId?: string,
-    previousAttemptId?: string,
-    expectedIdentity?: NativeQuotaIdentity
+    previousAttemptId?: string
   ): Promise<WakeReceipt> {
     if (this.closed) {
       throw new Error('room_native_delivery_closed')
@@ -127,7 +112,7 @@ export class RoomV2NativeDelivery {
       targetAgentId
     )
     const request = previousAttemptId
-      ? quotaRetryRequest(
+      ? heldRetryRequest(
           event,
           this.deps.repository.listDeliveries(event.id),
           previousAttemptId,
@@ -175,15 +160,7 @@ export class RoomV2NativeDelivery {
         this.records.undelivered(event, request, 'room_native_delivery_closed')
         throw new Error('room_native_delivery_closed')
       }
-      const continuation = quotaContinuationText(
-        this.deps.repository.listDeliveries(event.id),
-        previousAttemptId,
-        opened.binding.sessionId
-      )
-      let quotaIdentity: NativeQuotaIdentity | undefined
-      let quotaPaused = false
-      let identityChanged = false
-      const beforeSend = (identity?: NativeQuotaIdentity) => {
+      const beforeSend = () => {
         if (this.closed) {
           throw new Error('room_native_delivery_closed')
         }
@@ -191,25 +168,8 @@ export class RoomV2NativeDelivery {
         this.deps.repository.briefs.deliveryPrefix(event.roomId, request.targetAgentId, event.id)
         batch.authorizeRoomDeliveryBatch(this.deps, event, request)
         authorizeEffect?.()
-        quotaIdentity = identity ?? quotaIdentity
-        const hold = identity && this.deps.getQuotaHold?.(identity)
-        if (hold) {
-          holdRoomQuota(this.deps.repository, event, request, hold, this.now().toISOString())
-          this.records.record(request, 'held', undefined, 'quota_exhausted')
-          quotaPaused = true
-          throw new Error('quota_exhausted')
-        }
       }
-      const beforePreparedSend = (identity?: NativeQuotaIdentity) => {
-        if (expectedIdentity && !sameNativeQuotaIdentity(identity ?? null, expectedIdentity)) {
-          identityChanged = true
-          this.records.undelivered(event, request, 'room_quota_identity_changed')
-          this.records.record(request, 'failed', undefined, 'room_quota_identity_changed')
-          throw new Error('room_quota_identity_changed')
-        }
-        beforeSend(identity)
-      }
-      beforePreparedSend((await opened.adapter.getQuotaIdentity?.(opened.binding)) ?? undefined)
+      beforeSend()
       const executionRef = {
         transport: 'native_session' as const,
         runtimeId: opened.runtimeSessionId,
@@ -218,7 +178,6 @@ export class RoomV2NativeDelivery {
       this.records.record(request, 'starting', executionRef)
       let crossedSendGate = false
       const active: ActiveDelivery = {
-        readQuotaIdentity: () => quotaIdentity,
         permissions: this.deps.capturePermissions?.(event.roomId, request.targetAgentId),
         event,
         request,
@@ -246,15 +205,13 @@ export class RoomV2NativeDelivery {
                 roomHistoryRetryNotice(
                   this.deps.repository.listDeliveries(event.id),
                   previousAttemptId
-                ) +
-                  (continuation ??
-                    batch.roomNativeDeliveryText(this.deps, event, request, opened.binding)),
+                ) + batch.roomNativeDeliveryText(this.deps, event, request, opened.binding),
                 ...roomNativeSendOptions(
                   opened.adapter,
                   event,
                   request,
-                  (identity) => {
-                    beforePreparedSend(identity)
+                  () => {
+                    beforeSend()
                     crossedSendGate = true
                   },
                   beforeSend
@@ -270,10 +227,6 @@ export class RoomV2NativeDelivery {
         active.turn.acknowledge(sent.turnId)
         return { ...executionRef, turnId: sent.turnId }
       } catch (cause) {
-        if (identityChanged || quotaPaused) {
-          this.release(request.wakeId)
-          throw new Error(identityChanged ? 'room_quota_identity_changed' : 'quota_exhausted')
-        }
         if (this.active.has(request.wakeId)) {
           if (crossedSendGate) {
             this.events.holdAndRelease(active, 'room_native_send_unconfirmed')

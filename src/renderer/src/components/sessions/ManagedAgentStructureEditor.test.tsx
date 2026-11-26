@@ -7,32 +7,10 @@ import {
   type ManagedAgentStructureWrite
 } from '../../../../shared/managed-agent-directory-types'
 import { ManagedAgentStructureEditor } from './ManagedAgentStructureEditor'
-import type { ManagedAgentDirectoryCreation } from './ManagedAgentDirectoryCreation'
-import type { ComponentProps } from 'react'
+import type { ManagedAgentDirectorySnapshot } from '../../../../shared/managed-agent-directory-types'
 vi.mock('@/i18n/i18n', () => ({
   i18n: { language: 'en' },
   translate: (_key: string, fallback: string) => fallback
-}))
-vi.mock('./ManagedAgentDirectoryCreation', () => ({
-  ManagedAgentDirectoryCreation: (props: ComponentProps<typeof ManagedAgentDirectoryCreation>) => (
-    <button
-      type="button"
-      onClick={() =>
-        props.onCreated({
-          id: 'b',
-          displayName: 'New',
-          system: 'codex',
-          workspaceId: 'isolated',
-          workspacePath: null,
-          createdAt: '',
-          lastOpenedAt: null,
-          tabId: null
-        })
-      }
-    >
-      Create fixture
-    </button>
-  )
 }))
 afterEach(cleanup)
 describe('organization node editor', () => {
@@ -41,7 +19,6 @@ describe('organization node editor', () => {
     render(
       <ManagedAgentStructureEditor
         snapshot={{ ...emptyDirectoryGovernance(), projects: [] }}
-        agents={[]}
         target={null}
         onSave={save}
         onClose={vi.fn()}
@@ -56,90 +33,6 @@ describe('organization node editor', () => {
       appointments: []
     })
   })
-  it('requires a primary to be one of the appointed candidates and submits one write', async () => {
-    const save = vi.fn(async (_write: ManagedAgentStructureWrite) => undefined)
-    const snapshot = {
-      ...emptyDirectoryGovernance(),
-      projects: [],
-      organizationUnits: [{ id: 'group', name: 'Studio', kind: 'group', parentId: null } as const]
-    }
-    render(
-      <ManagedAgentStructureEditor
-        snapshot={snapshot}
-        agents={[{ id: 'a', displayName: 'Lin' }]}
-        target={null}
-        onSave={save}
-        onClose={vi.fn()}
-      />
-    )
-    fireEvent.change(screen.getByRole('combobox', { name: 'New node' }), {
-      target: { value: 'role' }
-    })
-    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Engineer' } })
-    expect(screen.queryByRole('option', { name: 'Lin' })).toBeNull()
-    fireEvent.click(screen.getByLabelText('Lin'))
-    fireEvent.change(screen.getByLabelText('Primary Agent'), { target: { value: 'a' } })
-    fireEvent.click(screen.getByRole('button', { name: /^Save$/ }))
-    await waitFor(() => expect(save).toHaveBeenCalledTimes(1))
-    expect(save.mock.calls[0][0]).toMatchObject({
-      roles: expect.arrayContaining([
-        expect.objectContaining({
-          name: 'Engineer',
-          primaryAgentId: 'a',
-          organizationUnitId: 'group'
-        })
-      ]),
-      appointments: [expect.objectContaining({ projectId: null, agentIds: ['a'] })]
-    })
-  })
-  it('edits reporting and responsibilities, and clears a removed primary', async () => {
-    const save = vi.fn(async (_write: ManagedAgentStructureWrite) => undefined)
-    const snapshot = {
-      ...emptyDirectoryGovernance(),
-      projects: [],
-      organizationUnits: [{ id: 'g', name: 'Group', kind: 'group', parentId: null } as const],
-      roles: [
-        {
-          id: 'dev',
-          name: 'Dev',
-          responsibilities: '',
-          organizationUnitId: 'g',
-          primaryAgentId: 'a'
-        },
-        { id: 'lead', name: 'Lead', responsibilities: '' }
-      ],
-      profiles: [
-        {
-          agentId: 'a',
-          revision: 1,
-          assignments: [{ projectId: null, roleIds: ['dev'], responsibilities: '' }]
-        }
-      ]
-    }
-    render(
-      <ManagedAgentStructureEditor
-        snapshot={snapshot}
-        agents={[{ id: 'a', displayName: 'Lin' }]}
-        target={{ kind: 'role', id: 'dev' }}
-        onSave={save}
-        onClose={vi.fn()}
-      />
-    )
-    fireEvent.change(screen.getByLabelText('Reports to position'), { target: { value: 'lead' } })
-    fireEvent.change(screen.getByLabelText('Responsibilities'), {
-      target: { value: 'Build product' }
-    })
-    fireEvent.click(screen.getByLabelText('Lin'))
-    expect(screen.getByLabelText('Primary Agent')).toHaveValue('')
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-    await waitFor(() => expect(save).toHaveBeenCalled())
-    expect(save.mock.calls[0][0].roles[1]).toMatchObject({
-      id: 'dev',
-      managerRoleId: 'lead',
-      primaryAgentId: null,
-      responsibilities: 'Build product'
-    })
-  })
   it('retains a rejected edit and never silently overwrites a concurrent revision', async () => {
     const save = vi.fn(async () => {
       throw new Error('managed_agent_directory_revision_conflict')
@@ -148,7 +41,6 @@ describe('organization node editor', () => {
     render(
       <ManagedAgentStructureEditor
         snapshot={{ ...emptyDirectoryGovernance(), projects: [] }}
-        agents={[]}
         target={null}
         onSave={save}
         onClose={close}
@@ -183,7 +75,6 @@ describe('organization node editor', () => {
             { ...department, routines: [] }
           ]
         }}
-        agents={[]}
         target={{ kind: 'unit', id: 'd' }}
         onSave={save}
         onClose={vi.fn()}
@@ -210,7 +101,6 @@ describe('organization node editor', () => {
     const rendered = render(
       <ManagedAgentStructureEditor
         snapshot={snapshot}
-        agents={[]}
         target={{ kind: 'unit', id: 'g' }}
         onSave={save}
         onClose={vi.fn()}
@@ -223,7 +113,6 @@ describe('organization node editor', () => {
     render(
       <ManagedAgentStructureEditor
         snapshot={snapshot}
-        agents={[]}
         target={{ kind: 'unit', id: 'd' }}
         onSave={save}
         onClose={vi.fn()}
@@ -233,34 +122,71 @@ describe('organization node editor', () => {
     await waitFor(() => expect(save).toHaveBeenCalledTimes(1))
     expect(save.mock.calls[0][0].organizationUnits.map((unit) => unit.id)).toEqual(['g'])
   })
-  it('uses the native creation result as a candidate and updates the known directory revision', async () => {
-    const snapshot = {
+  it('opens a new department for staffing and offers no post kind', async () => {
+    const save = vi.fn(async (_write: ManagedAgentStructureWrite) => undefined)
+    const created = vi.fn()
+    const snapshot: ManagedAgentDirectorySnapshot = {
       ...emptyDirectoryGovernance(),
       projects: [],
-      organizationUnits: [{ id: 'g', name: 'Group', kind: 'group', parentId: null } as const],
-      roles: [{ id: 'dev', name: 'Dev', responsibilities: '', organizationUnitId: 'g' }]
+      organizationUnits: [{ id: 'g', name: 'Group', kind: 'group', parentId: null }]
     }
-    const save = vi.fn(async (_write: ManagedAgentStructureWrite) => undefined)
     render(
       <ManagedAgentStructureEditor
         snapshot={snapshot}
-        agents={[{ id: 'b', displayName: 'New' }]}
-        target={{ kind: 'role', id: 'dev' }}
+        target={null}
+        parentUnitId="g"
         onSave={save}
         onClose={vi.fn()}
-        creation={{
-          reload: vi.fn(async () => ({ ...snapshot, revision: 1 })),
-          onInstancesChanged: vi.fn()
-        }}
+        onCreated={created}
       />
     )
-    fireEvent.click(screen.getByRole('button', { name: 'Create fixture' }))
-    await waitFor(() => expect(screen.getByLabelText('New')).toBeChecked())
-    fireEvent.click(screen.getByRole('button', { name: 'Save' }))
-    await waitFor(() => expect(save).toHaveBeenCalled())
-    expect(save.mock.calls[0][0]).toMatchObject({
-      expectedRevision: 1,
-      appointments: [{ roleId: 'dev', projectId: null, agentIds: ['b'] }]
+    const kind = screen.getByRole('combobox', { name: 'New node' })
+    expect([...kind.querySelectorAll('option')].map((option) => option.value)).toEqual([
+      'project',
+      'department',
+      'team'
+    ])
+    fireEvent.change(kind, { target: { value: 'department' } })
+    fireEvent.change(screen.getByLabelText('Name'), { target: { value: 'Ops' } })
+    fireEvent.click(screen.getByRole('button', { name: /^Save$/ }))
+    await waitFor(() => expect(created).toHaveBeenCalledTimes(1))
+    expect(save.mock.calls[0]![0].organizationUnits.at(-1)).toMatchObject({
+      kind: 'department',
+      name: 'Ops',
+      parentId: 'g'
+    })
+    expect(created.mock.calls[0]![0]).toBe(save.mock.calls[0]![0].organizationUnits.at(-1)?.id)
+  })
+  it('creates a project department only from a chosen project', async () => {
+    const createProjectDepartment = vi.fn(async () => ({ unitId: 'p' }))
+    Object.assign(window, { api: { roomV2: { createProjectDepartment } } })
+    const created = vi.fn()
+    render(
+      <ManagedAgentStructureEditor
+        snapshot={{
+          ...emptyDirectoryGovernance(),
+          projects: [{ id: 'repo-1', displayName: 'Yongan' }],
+          organizationUnits: [{ id: 'g', name: 'Group', kind: 'group', parentId: null }]
+        }}
+        target={null}
+        parentUnitId="g"
+        onSave={vi.fn()}
+        onClose={vi.fn()}
+        onCreated={created}
+      />
+    )
+    const save = screen.getByRole('button', { name: /^Save$/ })
+    expect(save).toBeDisabled()
+    fireEvent.change(screen.getByRole('combobox', { name: 'Choose an existing project' }), {
+      target: { value: 'repo-1' }
+    })
+    expect(screen.getByLabelText('Name')).toHaveValue('Yongan')
+    fireEvent.click(save)
+    await waitFor(() => expect(created).toHaveBeenCalledWith('p'))
+    expect(createProjectDepartment).toHaveBeenCalledWith({
+      parentId: 'g',
+      name: 'Yongan',
+      repoId: 'repo-1'
     })
   })
 })

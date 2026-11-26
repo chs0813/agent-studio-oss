@@ -40,7 +40,7 @@ describe('CdpWsProxy', () => {
   const defaultPdfMarginInches = 1 / 2.54
 
   it('starts on a random port and returns ws:// URL', () => {
-    expect(endpoint).toMatch(/^ws:\/\/127\.0\.0\.1:\d+$/)
+    expect(endpoint).toMatch(/^ws:\/\/127\.0\.0\.1:\d+\/[\da-f]{64}$/)
     expect(proxy.getPort()).toBeGreaterThan(0)
   })
 
@@ -389,6 +389,20 @@ describe('CdpWsProxy', () => {
     expect(mock.webContents.focus).not.toHaveBeenCalled()
     client.close()
   })
+
+  it.each(['Page.bringToFront', 'Target.activateTarget'])(
+    'answers %s without focusing or forwarding it',
+    async (method) => {
+      const client = await connect(endpoint)
+
+      const response = await sendAndReceive(client, { id: 9, method, params: {} })
+
+      expect(response.result).toEqual({})
+      expect(mock.webContents.focus).not.toHaveBeenCalled()
+      expect(getSendCommandMethods(mock)).toEqual(['Page.enable'])
+      client.close()
+    }
+  )
 
   it('still focuses the guest for Input.insertText', async () => {
     const client = await connect(endpoint)

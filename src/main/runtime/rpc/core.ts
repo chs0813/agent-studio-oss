@@ -51,6 +51,7 @@ export type RpcRequest = {
   authToken: string
   method: string
   params?: unknown
+  agentSessionId?: string
   orchestrationCapability?: string
   orchestrationContractVersion?: number
   orchestrationRequestId?: string

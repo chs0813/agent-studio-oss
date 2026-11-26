@@ -16,12 +16,15 @@ vi.mock('../store', () => ({
   }
 }))
 
-// Why: the driver and automation-lease modules are the real ones — mocking them would leave
+// Why: the driver module is the real one — mocking them would leave
 // the wiring under test unproven, which is the whole point of this file.
 const { setDriverForBrowserPage } = await import('../lib/pane-manager/browser-mobile-driver-state')
-const { acquireBrowserAutomationVisibility, releaseBrowserAutomationVisibility } =
-  await import('./browser-pane/host-guest/browser-automation-visibility')
 const { TerminalWorkbenchContainer } = await import('./TerminalWorkbenchContainer')
+const {
+  resetBrowserPageHostsForTests,
+  setBrowserWorktreeSurfaceVisible,
+  useBrowserWorktreeHostVisibility
+} = await import('./browser-pane/page-layer/browser-page-hosts')
 
 const PAGE_ID = 'page-1'
 
@@ -47,6 +50,7 @@ afterEach(() => {
   cleanup()
   setDriverForBrowserPage(PAGE_ID, { kind: 'idle' })
   mocks.state = null
+  resetBrowserPageHostsForTests()
 })
 
 describe('TerminalWorkbenchContainer', () => {
@@ -77,45 +81,40 @@ describe('TerminalWorkbenchContainer', () => {
     expect(node.hasAttribute('inert')).toBe(false)
   })
 
-  // Why: `hidden` is display:none, and Chromium emits no screencast frames from inside such a
-  // subtree — this is the exact regression that froze a phone's browser pane on Settings.
-  it('never applies display:none while a phone drives one of its pages', () => {
+  // Why: browser pages live in the app-level page layer, not under the workbench, so the
+  // workbench parks with display:none even while a phone drives a page; the page layer parks
+  // that page by itself. The workbench only publishes whether its tab groups can host pages.
+  it('parks with display:none even while a phone drives one of its pages', () => {
     setDriverForBrowserPage(PAGE_ID, { kind: 'mobile', clientId: 'client-1' })
     const node = mountWorkbench(false)
-    expect(node.className).not.toContain('hidden')
-    expect(node.className).toContain('opacity-0')
-  })
-
-  // Why: the cold-start deadlock. A screencast cannot start until the guest registers, and the
-  // guest only mounts under an automation bootstrap lease — gating on the mobile driver alone
-  // means the guest never mounts, so the driver never flips.
-  it('never applies display:none while an automation lease holds one of its pages', () => {
-    const token = acquireBrowserAutomationVisibility(PAGE_ID)
-    try {
-      const node = mountWorkbench(false)
-      expect(node.className).not.toContain('hidden')
-      expect(node.className).toContain('opacity-0')
-    } finally {
-      releaseBrowserAutomationVisibility(token)
-    }
-  })
-
-  it('stays out of flow and non-interactive while painting hidden', () => {
-    // Why: the active page is a flex sibling — an in-flow workbench would halve its height,
-    // and a hittable one would swallow its clicks.
-    setDriverForBrowserPage(PAGE_ID, { kind: 'mobile', clientId: 'client-1' })
-    const node = mountWorkbench(false)
-    expect(node.className).toContain('absolute')
-    expect(node.className).toContain('pointer-events-none')
+    expect(node.className).toContain('hidden')
     expect(node.hasAttribute('inert')).toBe(true)
-    expect(node.getAttribute('aria-hidden')).toBe('true')
   })
 
-  it('re-parks once the phone stops driving the page', () => {
-    setDriverForBrowserPage(PAGE_ID, { kind: 'mobile', clientId: 'client-1' })
-    expect(mountWorkbench(false).className).not.toContain('hidden')
-    cleanup()
-    setDriverForBrowserPage(PAGE_ID, { kind: 'idle' })
-    expect(mountWorkbench(false).className).toContain('hidden')
+  it('tells the page layer whether its tab groups are on screen', () => {
+    setBrowserWorktreeSurfaceVisible('wt-1', true)
+    const probe: { groupsVisible?: boolean } = {}
+    function Probe(): null {
+      probe.groupsVisible = useBrowserWorktreeHostVisibility('wt-1').groupsVisible
+      return null
+    }
+    const { rerender } = render(
+      <>
+        <TerminalWorkbenchContainer isVisible>
+          <span />
+        </TerminalWorkbenchContainer>
+        <Probe />
+      </>
+    )
+    expect(probe.groupsVisible).toBe(true)
+    rerender(
+      <>
+        <TerminalWorkbenchContainer isVisible={false}>
+          <span />
+        </TerminalWorkbenchContainer>
+        <Probe />
+      </>
+    )
+    expect(probe.groupsVisible).toBe(false)
   })
 })

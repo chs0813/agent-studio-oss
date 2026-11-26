@@ -41,6 +41,7 @@ allowBuilds:
   sherpa-onnx: true
   ssh2: false
   '@orca/windows-registry': false
+  protobufjs: false
 
 # Studio launches the user's resolved Claude CLI. Remove the SDK's unused
 # platform binaries from the graph so incremental installs cannot retain them.

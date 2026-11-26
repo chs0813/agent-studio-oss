@@ -69,8 +69,7 @@ beforeEach(() => {
       getSettings: () => getDefaultSettings('/tmp'),
       getManagedAgentInstances: () => []
     },
-    null,
-    { listQuotaRecoveryCandidates: () => [], subscribeAll: () => () => {} }
+    null
   )
 })
 

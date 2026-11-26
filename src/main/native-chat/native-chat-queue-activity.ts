@@ -2,13 +2,14 @@ import {
   nativeChatQueueScopeKey,
   type NativeChatQueueItem,
   type NativeChatQueueScope,
-  type NativeChatQueueSnapshot
+  type NativeChatQueueSnapshot,
+  isActiveNativeChatQueueStatus
 } from '../../shared/native-chat-message-queue'
 import type { StudioAgentActivity } from '../../shared/studio-agent-activity'
 import { nativeChatQueueBlock } from './native-chat-folder-lock'
 import type { NativeChatMessageQueueStore } from './native-chat-message-queue-store'
+import type { NativeChatSessionAgentClaim } from './native-chat-session-agent-claim'
 
-const activeStatuses = ['dispatching', 'submitted', 'working']
 const waitingStatuses = ['queued', 'failed', 'unknown']
 const visibleStatuses = new Set([
   'queued',
@@ -21,7 +22,8 @@ const visibleStatuses = new Set([
 
 /** Same rows as the activity window: the latest receipt plus unfinished attempts, without its retry parent. */
 export function projectNativeChatQueueSnapshot(
-  snapshot: NativeChatQueueSnapshot
+  snapshot: NativeChatQueueSnapshot,
+  claim?: NativeChatSessionAgentClaim
 ): StudioAgentActivity | null {
   const retried = new Set(
     snapshot.items.flatMap((item) => (item.retryOfItemId ? [item.retryOfItemId] : []))
@@ -30,21 +32,33 @@ export function projectNativeChatQueueSnapshot(
   const items = snapshot.items.filter(
     (item) => (item === latest || visibleStatuses.has(item.status)) && !retried.has(item.id)
   )
-  return projectScopeActivity(snapshot, items, snapshot)
+  return projectScopeActivity(claimScope(snapshot, claim), items, snapshot)
+}
+
+/** Rows written before the conversation became an Agent are shown under that Agent. */
+function claimScope<T extends NativeChatQueueScope>(
+  scope: T,
+  claim: NativeChatSessionAgentClaim | undefined
+): T {
+  const managedAgentId = scope.binding.managedAgentId ? undefined : claim?.(scope.binding)
+  return managedAgentId ? { ...scope, binding: { ...scope.binding, managedAgentId } } : scope
 }
 
 function projectScopeActivity(
   scope: NativeChatQueueScope,
   items: readonly NativeChatQueueItem[],
-  block: Pick<NativeChatQueueSnapshot, 'blockedReason' | 'blockedSince' | 'quotaResetAt'>,
+  block: Pick<NativeChatQueueSnapshot, 'blockedReason' | 'blockedSince'>,
   externalUpdatedAt?: string
 ): StudioAgentActivity | null {
   const agentId = scope.binding.managedAgentId
   if (!agentId) {
     return null
   }
-  const active = items.find((item) => activeStatuses.includes(item.status))
-  const waiting = items.find((item) => waitingStatuses.includes(item.status))
+  const active = items.find((item) => isActiveNativeChatQueueStatus(item.status))
+  // A quota failure already ended its turn with the provider's own notice; nothing waits on it.
+  const waiting = items.find(
+    (item) => waitingStatuses.includes(item.status) && item.errorCode !== 'quota_exhausted'
+  )
   const item = active ?? waiting ?? items.at(-1)
   const since =
     active?.createdAt ??
@@ -62,15 +76,13 @@ function projectScopeActivity(
       ? 'working'
       : block.blockedReason === 'external_unknown'
         ? 'unverifiable'
-        : block.blockedReason === 'quota_exhausted'
-          ? 'attention'
-          : waiting?.status === 'queued'
-            ? 'queued'
-            : waiting?.status === 'unknown'
-              ? 'unverifiable'
-              : waiting
-                ? 'attention'
-                : 'done'
+        : waiting?.status === 'queued'
+          ? 'queued'
+          : waiting?.status === 'unknown'
+            ? 'unverifiable'
+            : waiting
+              ? 'attention'
+              : 'done'
   return {
     agentId,
     ...(item?.status === 'unknown' ? { deliveryStatus: item.status } : {}),
@@ -78,7 +90,6 @@ function projectScopeActivity(
     state,
     since,
     ...(active?.lastProgressAt ? { lastActivityAt: active.lastProgressAt } : {}),
-    ...(block.quotaResetAt ? { quotaResetAt: block.quotaResetAt } : {}),
     ...(active
       ? active.awaitingApproval
         ? { reasonCode: 'approval_pending' }
@@ -100,7 +111,8 @@ function projectScopeActivity(
 /** Read the queue's existing blocking rules; this projection never drains or resumes a scope. */
 export function readNativeChatQueueActivity(
   store: NativeChatMessageQueueStore,
-  openOnly = false
+  openOnly = false,
+  claim?: NativeChatSessionAgentClaim
 ): StudioAgentActivity[] {
   const grouped = new Map<string, NativeChatQueueItem[]>()
   const rows = openOnly ? store.listOpenItems() : store.listActivityItems()
@@ -121,18 +133,16 @@ export function readNativeChatQueueActivity(
   }
   const started = store.listStarted()
   const scopeStates = store.listScopeStates()
-  const holds = store.listQuotaHolds()
   const owner = {
     getScopeState: (key: string) => store.getScopeState(key),
     listStarted: () => started,
-    listScopeStates: () => scopeStates,
-    listQuotaHolds: () => holds
+    listScopeStates: () => scopeStates
   }
   return [...scopes].flatMap(([key, scope]): StudioAgentActivity[] => {
     const items = grouped.get(key) ?? []
     const external = store.getScopeState(key)
     const activity = projectScopeActivity(
-      scope,
+      claimScope(scope, claim),
       items,
       nativeChatQueueBlock(owner, scope, items),
       external?.updatedAt

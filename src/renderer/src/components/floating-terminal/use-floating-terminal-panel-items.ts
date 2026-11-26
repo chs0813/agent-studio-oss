@@ -14,24 +14,28 @@ const NO_ACTIVITY_TERMINAL_PORTALS = []
 type FloatingTerminalPanelItemsInput = Pick<
   FloatingTerminalPanelStoreState,
   'tabs' | 'browserTabs' | 'groups' | 'unifiedTabs' | 'floatingFiles' | 'generatedTabTitlesEnabled'
-> & { open: boolean }
+> & { open: boolean; activeGroupId?: string }
 
 export function useFloatingTerminalPanelItems({
   tabs,
   browserTabs,
   groups,
+  activeGroupId,
   unifiedTabs,
   floatingFiles,
   generatedTabTitlesEnabled,
   open
 }: FloatingTerminalPanelItemsInput) {
+  // Why the store's active group first: the panel shows one group, and the one the user (or an
+  // agent opening a page) last activated is the one they expect to see.
   const activeGroup = useMemo(
     () =>
+      groups.find((group) => group.id === activeGroupId && group.activeTabId != null) ??
       groups.find((group) => group.activeTabId != null) ??
       (unifiedTabs[0]
         ? (groups.find((group) => group.id === unifiedTabs[0].groupId) ?? null)
         : null),
-    [groups, unifiedTabs]
+    [activeGroupId, groups, unifiedTabs]
   )
   const groupTabs = useMemo(
     () => (activeGroup ? unifiedTabs.filter((tab) => tab.groupId === activeGroup.id) : unifiedTabs),

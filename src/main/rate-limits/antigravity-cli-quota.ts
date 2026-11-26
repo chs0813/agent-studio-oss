@@ -1,4 +1,4 @@
-import { execFile } from 'node:child_process'
+import { runProcess } from '../../shared/child-process/run-process'
 import { tmpdir } from 'node:os'
 import { z } from 'zod'
 import type {
@@ -61,15 +61,25 @@ export type AntigravityCliQuotaDeps = {
 }
 
 function runQuota(program: string, args: string[]): Promise<string> {
-  return new Promise((resolve, reject) => {
-    // Why: a temporary cwd keeps the CLI from opening a project in whatever folder Studio runs in.
-    execFile(
-      program,
-      args,
-      { cwd: tmpdir(), timeout: QUOTA_TIMEOUT_MS, maxBuffer: 1024 * 1024 },
-      (error, stdout) => (error ? reject(error) : resolve(stdout))
-    )
+  // Why: a temporary cwd keeps the CLI from opening a project in whatever folder Studio runs in.
+  return stdoutOf({
+    program,
+    args,
+    cwd: tmpdir(),
+    timeoutMs: QUOTA_TIMEOUT_MS,
+    maxOutputBytes: 1024 * 1024
   })
+}
+
+/** Stdout of a clean exit; a failure, signal or timeout rejects like execFile did. */
+async function stdoutOf(spec: Parameters<typeof runProcess>[0]): Promise<string> {
+  const result = await runProcess(spec)
+  if (result.code !== 0 || result.timedOut) {
+    throw new Error(
+      `${spec.program} exited ${result.timedOut ? 'on timeout' : String(result.code)}`
+    )
+  }
+  return result.stdout
 }
 
 const defaultDeps: AntigravityCliQuotaDeps = { cliPath: antigravityCliPath, run: runQuota }

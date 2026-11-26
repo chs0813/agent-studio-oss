@@ -25,53 +25,31 @@ describe('isolated Room native delivery', () => {
     expect(listUndeliveredRoomMessages(f.repository, f.event.roomId)).toHaveLength(1)
   })
 
-  it('holds an owner-proven pre-execution quota refusal for recovery', async () => {
-    const f = fixture()
-    vi.mocked(f.adapter.send).mockResolvedValue({ turnId: 'turn-a' })
-    const receipt = await f.service.deliver(f.event)
-    f.emit({
-      binding: f.frame('completed').binding,
-      lifecycle: { state: 'interrupted', turnId: 'turn-a', timestamp: Date.parse(NOW) },
-      error: 'rate_limit',
-      quotaExhausted: true,
-      quotaExecutionNotStarted: true,
-      quotaIdentity: { provider: 'hermes', credentialRef: 'a'.repeat(64) }
-    })
-    expect(f.repository.listDeliveries(f.event.id)[0]).toMatchObject({
-      status: 'held',
-      reason: 'quota_exhausted',
-      executionState: 'not_started',
-      quotaIdentity: { provider: 'hermes', credentialRef: 'a'.repeat(64) }
-    })
-    expect(f.kernel.getWakeReceipt(receipt.wakeId)?.state).toBe('held')
-    expect(f.repository.listAttentionItems('room-a')).toEqual([
-      expect.objectContaining({ category: 'held', status: 'open' })
-    ])
-    expect(f.adapter.send).toHaveBeenCalledTimes(1)
-  })
+  it.each([true, false])(
+    'records a quota stop as a plain failure without holding or resending (not started: %s)',
+    async (notStarted) => {
+      const f = fixture()
+      vi.mocked(f.adapter.send).mockResolvedValue({ turnId: 'turn-a' })
+      await f.service.deliver(f.event)
+      f.emit({
+        ...f.frame('completed'),
+        lifecycle: { state: 'interrupted', turnId: 'turn-a', timestamp: Date.parse(NOW) },
+        error: 'rate_limit',
+        quotaResetAt: '2026-10-30T16:30:00.000Z',
+        quotaExhausted: true,
+        ...(notStarted ? { quotaExecutionNotStarted: true } : {})
+      })
+      expect(f.repository.listDeliveries(f.event.id)[0]).toMatchObject({
+        status: 'failed',
+        reason: 'quota_exhausted'
+      })
+      expect(
+        f.repository.listAttentionItems('room-a').filter((item) => item.category === 'held')
+      ).toEqual([])
+      expect(f.adapter.send).toHaveBeenCalledTimes(1)
+    }
+  )
 
-  it('holds an explicit quota failure for original-turn review without resending', async () => {
-    const f = fixture()
-    vi.mocked(f.adapter.send).mockResolvedValue({ turnId: 'turn-a' })
-    const receipt = await f.service.deliver(f.event)
-    f.emit({
-      ...f.frame('completed'),
-      lifecycle: { state: 'interrupted', turnId: 'turn-a', timestamp: Date.parse(NOW) },
-      error: 'rate_limit',
-      quotaResetAt: '2026-10-30T16:30:00.000Z',
-      quotaExhausted: true
-    })
-    expect(f.repository.listDeliveries(f.event.id)[0]).toMatchObject({
-      status: 'held',
-      reason: 'quota_exhausted',
-      quotaResetAt: '2026-10-30T16:30:00.000Z'
-    })
-    expect(f.kernel.getWakeReceipt(receipt.wakeId)?.state).toBe('unknown')
-    expect(f.repository.listAttentionItems('room-a')).toEqual([
-      expect.objectContaining({ category: 'human_required', status: 'open' })
-    ])
-    expect(f.adapter.send).toHaveBeenCalledTimes(1)
-  })
   it('emits correlated, content-free delivery and terminal receipts', async () => {
     const records: unknown[] = []
     setActiveSink({ push: (record) => records.push(record), flush: () => {}, close: () => {} })

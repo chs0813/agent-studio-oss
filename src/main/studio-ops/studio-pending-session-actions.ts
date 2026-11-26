@@ -74,26 +74,3 @@ export function readPendingHookActions(
     ]
   })
 }
-
-export function readPendingQuotaActions(
-  candidates: readonly { binding: NativeSessionBinding }[],
-  automaticQuota: (binding: NativeSessionBinding) => boolean,
-  describeAgent: (id: string) => string | null
-): StudioPendingActionCandidate[] {
-  return candidates.flatMap(({ binding }): StudioPendingActionCandidate[] =>
-    automaticQuota(binding)
-      ? []
-      : [
-          {
-            id: sessionKey(binding),
-            priority: 'blocking',
-            actor:
-              (binding.managedAgentId && describeAgent(binding.managedAgentId)) || binding.agent,
-            location: '',
-            summary: '',
-            createdAt: null,
-            target: { kind: 'quota', binding }
-          }
-        ]
-  )
-}

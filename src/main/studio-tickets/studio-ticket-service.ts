@@ -24,10 +24,12 @@ import { postStudioTicketVerdict } from './studio-ticket-verdict-notices'
 import type { StudioTicketRequests } from './studio-ticket-requests'
 import type { StudioModelTierSessions } from '../studio-staffing/studio-model-tier-sessions'
 import type { StudioStaffingRequests } from '../studio-staffing/studio-staffing-requests'
+import type { StudioMemberWorkspaceHost } from '../studio-workspaces/studio-member-workspace'
 import type { StudioAgentMessaging } from '../studio-messaging/studio-agent-messaging'
 import type { StudioApprovalQueue } from '../studio-messaging/studio-approval-queue'
 import type { StudioTicketApprovals } from './studio-ticket-approvals'
 import type { StudioExecutionReviews } from '../studio-messaging/studio-execution-reviews'
+import type { StudioAgentSessionSettingsService } from '../studio-staffing/studio-agent-session-settings'
 import { expireMissingDepartment, type StaleWaitingDeps } from './studio-ticket-stale-waiting'
 import { handOverTicketLeads } from './studio-ticket-handover'
 import { reassignStudioTicket } from './studio-ticket-reassign'
@@ -66,7 +68,11 @@ export class StudioTicketService {
   readonly organization: StudioOrganizationReader
   /** Proposals and hire requests to the think tank; composed by the host beside this service. */
   requests: StudioTicketRequests | null = null
+  /** Model and thinking level of Agents whose system keeps them in the native session. */
+  agentSessionSettings: StudioAgentSessionSettingsService | null = null
   organizationAdmin: StudioOrganizationAdmin | null = null
+  /** Moves a member's default directory for their lead; composed by the host with the Store. */
+  memberWorkspaces: StudioMemberWorkspaceHost | null = null
   /** Puts Agents' sessions on their model tier; composed by the host with the directory. */
   modelTiers: StudioModelTierSessions | null = null
   configEffect: StudioConfigEffect | null = null

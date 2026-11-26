@@ -20,6 +20,13 @@ export const managedAgentsApi = {
   modelTierChoices: () => ipcRenderer.invoke('studioModelTiers:choices'),
   modelObservations: (agentId) => ipcRenderer.invoke('studioModelTiers:observations', { agentId }),
   savedModel: (agentId) => ipcRenderer.invoke('studioModelTiers:savedModel', { agentId }),
+  agentSettings: (agentId, system) =>
+    ipcRenderer.invoke('studioModelTiers:agentSettings', { agentId, system }),
+  saveAgentSettings: (write) => ipcRenderer.invoke('studioModelTiers:saveAgentSettings', write),
+  agentSessionSettings: (agentId) =>
+    ipcRenderer.invoke('studioModelTiers:agentSessionSettings', { agentId }),
+  saveAgentSessionSettings: (write) =>
+    ipcRenderer.invoke('studioModelTiers:saveAgentSessionSettings', write),
   configEffect: (agentId) => ipcRenderer.invoke('studioModelTiers:effect', { agentId }),
   clearPostModelOverrides: (input) =>
     ipcRenderer.invoke('studioModelTiers:clearPostOverrides', input),
@@ -29,6 +36,7 @@ export const managedAgentsApi = {
   createWithProfile: (value) => ipcRenderer.invoke('managedAgents:createWithProfile', value),
   previewWorkspace: (value) => ipcRenderer.invoke('managedAgents:previewWorkspace', value),
   migrateWorkspace: (value) => ipcRenderer.invoke('managedAgents:migrateWorkspace', value),
+  bindProjectDirectory: (value) => ipcRenderer.invoke('managedAgents:bindProjectDirectory', value),
   deleteAgent: (value) => ipcRenderer.invoke('managedAgents:delete', value),
   retireRoomSession: (value) => ipcRenderer.invoke('managedAgents:retireRoomSession', value),
   list: () => ipcRenderer.invoke('managedAgents:list'),

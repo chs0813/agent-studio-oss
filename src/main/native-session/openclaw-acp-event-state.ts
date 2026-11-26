@@ -8,6 +8,8 @@ import {
 } from './openclaw-acp-support'
 import { OpenClawAcpHistoryReplay } from './openclaw-acp-history'
 import { AcpStreamActivity } from './acp-stream-activity'
+import { AcpContinuationTurns, isAcpAgentWorkUpdate } from './acp-continuation-turn'
+import { AcpAgentRounds, markRound } from './acp-agent-round'
 import {
   parseAcpContextUsage,
   parseContextCompaction,
@@ -19,15 +21,19 @@ import {
 export class OpenClawAcpEventState {
   private activePrompt: ActivePrompt | null = null
   private readonly activity = new AcpStreamActivity()
+  private readonly continuations = new AcpContinuationTurns()
+  private promptSettled = false
   private readonly historyReplay: OpenClawAcpHistoryReplay
   private contextUsage: NativeChatContextUsage | undefined
   private contextCompaction: NativeChatContextCompaction | undefined
+  private readonly rounds: AcpAgentRounds
 
   constructor(
     private readonly binding: NativeSessionBinding,
     private readonly emit: OpenClawAcpEventEmitter
   ) {
     this.historyReplay = new OpenClawAcpHistoryReplay(binding.sessionId)
+    this.rounds = new AcpAgentRounds(binding.agent)
   }
 
   beginHistoryReplay(): void {
@@ -40,6 +46,10 @@ export class OpenClawAcpEventState {
   }
 
   startPrompt(binding: NativeSessionBinding, turnId: string, text?: string): ActivePrompt {
+    if (this.activePrompt?.continuation) {
+      this.finishPrompt(this.activePrompt)
+    }
+    this.continuations.promptStarted(turnId)
     this.activity.reset()
     const active = { binding, turnId, assistantText: '', aborted: false }
     this.activePrompt = active
@@ -53,6 +63,11 @@ export class OpenClawAcpEventState {
 
   getActivePrompt(): ActivePrompt | null {
     return this.activePrompt
+  }
+
+  /** The Studio prompt running now; a continuation turn does not hold the session. */
+  getStudioPrompt(): ActivePrompt | null {
+    return this.activePrompt?.continuation ? null : this.activePrompt
   }
 
   getContext(): {
@@ -74,6 +89,7 @@ export class OpenClawAcpEventState {
       return
     }
     this.activePrompt = null
+    this.settle()
     this.emit({
       binding: active.binding,
       lifecycle: { state: 'interrupted', turnId: active.turnId, timestamp: Date.now() }
@@ -85,6 +101,8 @@ export class OpenClawAcpEventState {
       return
     }
     this.activePrompt = null
+    this.rounds.settled(active.assistantText, error)
+    this.settle()
     this.emit({
       binding: active.binding,
       ...(error ? { error } : {}),
@@ -110,6 +128,7 @@ export class OpenClawAcpEventState {
         ...(contextCompaction ? { contextCompaction } : {})
       })
     }
+    this.continueSettledTurn(params)
     const active = this.activePrompt
     const providerTurnId = providerTurnIdFromSessionUpdate(params)
     if (active && providerTurnId) {
@@ -136,7 +155,7 @@ export class OpenClawAcpEventState {
         }
         this.emit({
           binding: active.binding,
-          message: activity,
+          message: markRound(active, activity),
           lifecycle: { state: 'working', turnId: active.turnId, timestamp: Date.now() }
         })
       }
@@ -157,20 +176,65 @@ export class OpenClawAcpEventState {
     active.assistantText = next
     this.emit({
       binding: active.binding,
-      message: message(
-        `${active.turnId}:assistant${this.activity.segment ? `:${this.activity.segment}` : ''}`,
-        'assistant',
-        next
+      message: markRound(
+        active,
+        message(
+          `${active.turnId}:assistant${this.activity.segment ? `:${this.activity.segment}` : ''}`,
+          'assistant',
+          next
+        )
       ),
       lifecycle: { state: 'working', turnId: active.turnId, timestamp: Date.now() }
     })
   }
 
   clear(): void {
+    this.continuations.clear()
+    this.promptSettled = false
     this.activity.reset()
     this.activePrompt = null
     this.historyReplay.clear()
     this.contextUsage = undefined
     this.contextCompaction = undefined
+  }
+
+  private settle(): void {
+    this.promptSettled = true
+    this.continuations.promptSettled()
+  }
+
+  /** Agent work after the prompt settled runs as its own turn until the agent goes quiet. */
+  private continueSettledTurn(params: Record<string, unknown> | undefined): void {
+    if (this.historyReplay.isReplaying()) {
+      return
+    }
+    const turnId =
+      !this.activePrompt && this.promptSettled ? this.continuations.openFor(params) : null
+    if (turnId) {
+      // A Gateway run id names the turn from the start, so its id never changes mid-turn.
+      const providerTurnId = providerTurnIdFromSessionUpdate(params)
+      this.activity.reset()
+      this.activePrompt = {
+        binding: this.binding,
+        turnId: providerTurnId ?? turnId,
+        ...(providerTurnId ? { providerTurnId } : {}),
+        assistantText: '',
+        aborted: false,
+        continuation: true
+      }
+      // OpenClaw history is read by the binding's session key, not the bridge's ACP id.
+      this.rounds.opened(
+        typeof params?.sessionId === 'string' ? params.sessionId : '',
+        this.binding.sessionId
+      )
+      this.emit({
+        binding: this.binding,
+        lifecycle: { state: 'working', turnId: this.activePrompt.turnId, timestamp: Date.now() }
+      })
+    }
+    const active = this.activePrompt
+    if (active?.continuation && isAcpAgentWorkUpdate(params)) {
+      this.continuations.touch(() => this.finishPrompt(active))
+    }
   }
 }

@@ -59,16 +59,19 @@ function NativeChatGlyphSlot({
 export function NativeChatToolIcon({
   rowWord,
   mcpIdentity,
+  input,
   className
 }: {
   /** The word the row renders, which is the row's whole identity. */
   rowWord: string
   mcpIdentity?: NativeChatMcpIdentity
+  /** Present when a command tool's input can narrow the glyph, as a browser command does. */
+  input?: unknown
   className?: string
 }): React.JSX.Element {
   return (
     <NativeChatGlyphSlot
-      glyph={NATIVE_CHAT_TOOL_GLYPHS[nativeChatToolIconName(rowWord, mcpIdentity)]}
+      glyph={NATIVE_CHAT_TOOL_GLYPHS[nativeChatToolIconName(rowWord, mcpIdentity, input)]}
       className={className}
     />
   )

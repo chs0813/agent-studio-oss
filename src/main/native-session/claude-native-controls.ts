@@ -275,7 +275,8 @@ export class ClaudeNativeControls {
       this.reported.set(binding.sessionId, initialization.data.permissionMode)
       this.changed(binding)
     }
-    if (this.inputClosing.closesAfter(child, raw)) {
+    const ended = () => child.stdin.destroyed
+    if (this.inputClosing.closesAfter(child, raw, { binding, ended })) {
       child.stdin.end()
     }
     const parsed = permissionRequest.safeParse(raw)

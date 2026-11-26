@@ -1,3 +1,4 @@
+import { codexThreadBrowserEnvConfig } from './codex-thread-browser-env'
 import { describe, expect, it, vi } from 'vitest'
 import { CodexAppServerAdapter } from './codex-app-server'
 import { codexRuntimeFacts } from './codex-runtime-facts'
@@ -42,6 +43,7 @@ describe('Codex provider-reported runtime facts', () => {
       ...reported
     })
     expect(adapter.rpc).toHaveBeenCalledExactlyOnceWith('thread/start', {
+      config: codexThreadBrowserEnvConfig({}),
       model: 'requested-model'
     })
     const copy = adapter.getRuntimeFacts('created')!
@@ -60,6 +62,7 @@ describe('Codex provider-reported runtime facts', () => {
     })
     expect(adapter.getRuntimeFacts('session-b')).toBeNull()
     expect(adapter.rpc).toHaveBeenCalledExactlyOnceWith('thread/resume', {
+      config: codexThreadBrowserEnvConfig({ sessionId: 'session-a' }),
       threadId: 'session-a',
       excludeTurns: true
     })

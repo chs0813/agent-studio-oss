@@ -6,6 +6,7 @@ import {
 import type { StudioApprovalDependencies } from './studio-approval-dependencies'
 import { studioApprovalEntry } from './studio-approval-original-source'
 import { studioApprovalRequestId, studioApprovalAttentionId } from './studio-approval-attention'
+import { recoveryMessageExcerpt, recoveryRequestBody } from './studio-recovery-copy'
 
 /** A separate decision attention leaves the native owner's recovery attention and clock intact. */
 export function requestRecoveryHandling(
@@ -54,7 +55,14 @@ export function requestRecoveryHandling(
       ...(reference.kind === 'room_native' ? { causationId: reference.eventId } : {}),
       approvalRecord: record,
       recoveryReference: reference,
-      body: `【待 ${approver} 批准 · 恢复处理】放弃无法核实的原回合\n原成员：${agentId}；原处理项：${reference.attentionId}。\n批准表示放弃这个原结果；不重发原消息。未证实空闲时记录决定人和时间；确认 live 的回合仍保持围栏。拒绝则保留原负责人核实，或选择上交。`,
+      body: recoveryRequestBody({
+        approver,
+        member: deps.describeAgent(agentId) ?? '该成员',
+        excerpt:
+          reference.kind === 'native_queue'
+            ? recoveryMessageExcerpt(deps.executionReviewOriginalSource?.(reference))
+            : null
+      }),
       createdAt: (deps.now?.() ?? new Date()).toISOString()
     }).event
   }

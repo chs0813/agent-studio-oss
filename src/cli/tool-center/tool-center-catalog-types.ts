@@ -62,6 +62,8 @@ export type ToolEntry = {
   callable: boolean
   /** Skill directory, for skills. */
   dir?: string
+  /** True when bundled Studio guide markdown/references back this skill. */
+  bundled?: boolean
   server?: string
   tool?: string
   inputSchema?: unknown

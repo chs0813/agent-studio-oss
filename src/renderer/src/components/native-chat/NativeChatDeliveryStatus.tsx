@@ -4,10 +4,10 @@ import { translate } from '@/i18n/i18n'
 import { cn } from '@/lib/utils'
 import type {
   NativeChatDeliveryAction,
-  NativeChatDeliveryReason,
   NativeChatDeliveryState,
   NativeChatMessageDelivery
 } from './native-chat-message-delivery'
+import { NATIVE_CHAT_DELIVERY_REASON_COPY } from './native-chat-delivery-reason-copy'
 
 const STATE_COPY: Record<NativeChatDeliveryState, [string, string]> = {
   waiting: ['agentStudio.nativeQueue.delivery.waiting', 'Waiting'],
@@ -15,64 +15,8 @@ const STATE_COPY: Record<NativeChatDeliveryState, [string, string]> = {
   sent: ['agentStudio.nativeQueue.delivery.sent', 'Sent'],
   checking: ['agentStudio.nativeQueue.delivery.checking', 'Checking whether it was sent…'],
   failed: ['agentStudio.nativeQueue.delivery.failed', 'Not sent'],
+  interrupted: ['agentStudio.nativeQueue.delivery.interrupted', 'Received · run stopped'],
   maybe_sent: ['agentStudio.nativeQueue.delivery.maybeSent', 'May have been sent']
-}
-
-const REASON_COPY: Record<NativeChatDeliveryReason, [string, string]> = {
-  quota_exhausted: [
-    'agentStudio.nativeQueue.block.quota_exhausted',
-    'This account has exhausted its quota. Messages remain queued until recovery is confirmed.'
-  ],
-  blocked_by_failure: [
-    'agentStudio.nativeQueue.delivery.reason.blockedByFailure',
-    'waits for the failed message above'
-  ],
-  external_working: [
-    'agentStudio.nativeQueue.delivery.reason.externalWorking',
-    'waits for the current reply to finish'
-  ],
-  folder_busy: [
-    'agentStudio.nativeQueue.delivery.reason.folderBusy',
-    'waits for another Agent writing in the same folder'
-  ],
-  external_unknown: [
-    'agentStudio.nativeQueue.delivery.reason.externalUnknown',
-    'the last reply before the restart could not be confirmed'
-  ],
-  execution_failed: ['agentStudio.nativeQueue.delivery.reason.executionFailed', 'the run failed'],
-  compacting: [
-    'agentStudio.nativeQueue.delivery.reason.compacting',
-    'compacting the long conversation first, usually a minute or two'
-  ],
-  not_sent: ['agentStudio.nativeQueue.delivery.reason.notSent', 'it did not reach the agent'],
-  active_writer: [
-    'agentStudio.nativeQueue.activeWriter',
-    'This Codex session is open in another app or process. Close it there, then retry, or start a new session.'
-  ],
-  model_unsupported: [
-    'agentStudio.nativeQueue.modelUnsupported',
-    'This Grok session cannot switch models. Start a new session.'
-  ],
-  permission_reconnect: [
-    'agentStudio.nativeQueue.permissionReconnect',
-    'Tool permissions changed. This Codex session needs a new session to update its tool list. The message was not sent.'
-  ],
-  model_unverified: [
-    'agentStudio.nativeQueue.modelUnverified',
-    'The model for this Grok session could not be verified. The message was not sent. Review the original session.'
-  ],
-  launch_not_delivered: [
-    'components.native-chat.launchPromptNotDelivered',
-    'Not delivered — check the terminal'
-  ],
-  model_unavailable: [
-    'agentStudio.nativeQueue.modelUnavailable',
-    'This account’s plan does not include the selected model (it needs usage credits). Switch to another model, then resend.'
-  ],
-  working_folder_missing: [
-    'agentStudio.nativeQueue.workingFolderMissing',
-    'This Agent’s working folder no longer exists (deleted or cleaned up). Restore the folder or change the Agent’s workspace, then resend.'
-  ]
 }
 
 const ACTION_COPY: Record<NativeChatDeliveryAction, [string, string]> = {
@@ -80,7 +24,8 @@ const ACTION_COPY: Record<NativeChatDeliveryAction, [string, string]> = {
   edit: ['agentStudio.nativeQueue.delivery.edit', 'Edit'],
   delete: ['agentStudio.nativeQueue.delivery.delete', 'Delete'],
   continue: ['agentStudio.nativeQueue.delivery.continue', 'Send anyway'],
-  steer: ['agentStudio.nativeQueue.steer', 'Steer']
+  steer: ['agentStudio.nativeQueue.steer', 'Steer'],
+  follow_up: ['agentStudio.nativeQueue.delivery.followUp', 'Continue']
 }
 
 function StateIcon({ state }: { state: NativeChatDeliveryState }): React.JSX.Element {
@@ -92,6 +37,7 @@ function StateIcon({ state }: { state: NativeChatDeliveryState }): React.JSX.Ele
     case 'sent':
       return <Check className={className} />
     case 'failed':
+    case 'interrupted':
       return <AlertCircle className={className} />
     case 'maybe_sent':
       return <CircleHelp className={className} />
@@ -111,8 +57,10 @@ export function NativeChatDeliveryStatus({
   const [confirmResend, setConfirmResend] = useState(false)
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState(false)
-  const problem = delivery.state === 'failed' || delivery.state === 'maybe_sent'
-  const reason = delivery.reason ? translate(...REASON_COPY[delivery.reason]) : null
+  const problem = ['failed', 'interrupted', 'maybe_sent'].includes(delivery.state)
+  const reason = delivery.reason
+    ? translate(...NATIVE_CHAT_DELIVERY_REASON_COPY[delivery.reason])
+    : null
   const run = (action: NativeChatDeliveryAction): void => {
     if (!onAction || busy) {
       return

@@ -14,6 +14,7 @@ export type ManagedCodexSessionStore = {
 type CodexSessionRecord = {
   id: string
   sessionId: string
+  workspaceId?: string
   cwd: string | null
   transcriptPath: string | null
   lifecycle: 'pending_first_turn' | 'dispatching' | 'durable' | null
@@ -37,6 +38,7 @@ function readRecord(store: ManagedCodexSessionStore, agentId: string): CodexSess
   return {
     id: agentId,
     sessionId: providerSession.id,
+    workspaceId: typeof value.workspaceId === 'string' ? value.workspaceId : undefined,
     cwd: typeof value.workspacePath === 'string' ? value.workspacePath : null,
     transcriptPath: providerSession.transcriptPath ?? null,
     lifecycle: isManagedCodexSessionLifecycle(value.providerSessionLifecycle)
@@ -141,6 +143,7 @@ export class ManagedCodexSessionLifecycle {
       agent: 'codex',
       sessionId: record.sessionId,
       managedAgentId: agentId,
+      ...(record.workspaceId ? { workspaceId: record.workspaceId } : {}),
       ...(record.cwd ? { cwd: record.cwd } : {})
     }
     try {

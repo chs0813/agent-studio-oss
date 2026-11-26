@@ -1,14 +1,9 @@
+import { retireNativeChatQuotaHolds } from './native-chat-quota-retirement'
 import {
-  migrateNativeChatQuota,
-  writeNativeChatQuota,
-  readNativeChatQuotas,
-  clearNativeChatQuota,
-  type NativeChatQuotaHold
-} from './native-chat-quota-store'
-import type { NativeQuotaIdentity } from '../../shared/native-session-adapter-types'
-import {
+  isPassiveNativeChatInput,
   nativeChatQueueFailureKind,
-  nativeChatQueueScopeKey
+  nativeChatQueueScopeKey,
+  NATIVE_CHAT_QUEUE_ACTIVE_STATUSES
 } from '../../shared/native-chat-message-queue'
 import { z } from 'zod'
 import Database from '../sqlite/sync-database'
@@ -22,7 +17,6 @@ import {
 import {
   NativeChatQueueScopeItems,
   selectOpenQueueItems,
-  selectQuotaRecoveryScopeKeys,
   selectScopeQueueItems
 } from './native-chat-queue-scope-items'
 import type {
@@ -51,8 +45,6 @@ export type NativeChatQueueScopeState = {
   updatedAt: string
 }
 
-const startedStatuses: readonly NativeChatQueueStatus[] = ['dispatching', 'submitted', 'working']
-
 export class NativeChatMessageQueueStore {
   private readonly db: Database.Database
   private readonly scopeItems = new NativeChatQueueScopeItems()
@@ -72,14 +64,11 @@ export class NativeChatMessageQueueStore {
 
   recoverInterruptedRuntime(now: string): void {
     for (const item of this.listByStatuses(['queued'])) {
-      if (
-        item.notificationOnly ||
-        (item.origin?.kind === 'agent_direct' && item.origin.direction !== 'request')
-      ) {
+      if (isPassiveNativeChatInput(item)) {
         this.put({ ...item, status: 'completed', updatedAt: now })
       }
     }
-    for (const item of this.listByStatuses(startedStatuses)) {
+    for (const item of this.listByStatuses(NATIVE_CHAT_QUEUE_ACTIVE_STATUSES)) {
       this.put(recoveredQueueItem(item, now))
       this.putScopeState(item, 'unknown', now, item.turnId)
     }
@@ -136,10 +125,6 @@ export class NativeChatMessageQueueStore {
       )
       .all()
       .map((row) => z.object({ scope_key: z.string() }).parse(row).scope_key)
-  }
-
-  listQuotaRecoveryScopeKeys(): string[] {
-    return selectQuotaRecoveryScopeKeys(this.db)
   }
 
   countOpen(scopeKey?: string): number {
@@ -264,7 +249,7 @@ export class NativeChatMessageQueueStore {
 
   /** Items a provider may be running right now, in every scope. */
   listStarted(): NativeChatQueueItem[] {
-    return this.listByStatuses(startedStatuses)
+    return this.listByStatuses(NATIVE_CHAT_QUEUE_ACTIVE_STATUSES)
   }
 
   private listByStatuses(statuses: readonly NativeChatQueueStatus[]): NativeChatQueueItem[] {
@@ -318,18 +303,6 @@ export class NativeChatMessageQueueStore {
 
   private migrate(): void {
     this.db.exec(NATIVE_CHAT_QUEUE_SCHEMA)
-    migrateNativeChatQuota(this.db)
-  }
-
-  putQuotaHold(scopeKey: string, hold: NativeChatQuotaHold): void {
-    writeNativeChatQuota(this.db, scopeKey, hold)
-  }
-
-  listQuotaHolds(): NativeChatQuotaHold[] {
-    return readNativeChatQuotas(this.db)
-  }
-
-  clearQuotaHold(identity: NativeQuotaIdentity): void {
-    clearNativeChatQuota(this.db, identity)
+    retireNativeChatQuotaHolds(this.db)
   }
 }

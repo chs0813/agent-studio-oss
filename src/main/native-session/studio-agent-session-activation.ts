@@ -6,6 +6,7 @@ import { studioAgentModelDefault } from '../../shared/studio-agent-model-default
 import { createNativeChatSession } from '../ipc/native-chat-create-session'
 import type { ManagedAgentSource } from '../startup/studio-orchestration-runtime'
 import { privateSessionBinding } from '../studio-staffing/studio-model-tier-sessions'
+import { studioAgentChosenModel } from '../studio-staffing/studio-agent-model-choice'
 
 /** Hiring, private chat and Room bootstrap share the durable primary-session creator. */
 export async function ensureStudioAgentSession(
@@ -26,17 +27,21 @@ export async function ensureStudioAgentSession(
       !replacement &&
       (agent.system !== 'codex' || agent.providerSessionLifecycle === 'durable')
     ) {
-      return existing
+      return { ...existing, workspaceId: agent.workspaceId }
     }
     throw new Error('studio_dm_session_store_unavailable')
   }
   const directory = store.getManagedAgentDirectory?.()
+  // The Agent's own pick first, then its tier; the same order every Studio-made session uses.
   const model =
-    replacement?.model ?? (directory ? studioAgentModelDefault(directory, agent).model : null)
+    replacement?.model ??
+    studioAgentChosenModel(agent.id, agent.system) ??
+    (directory ? studioAgentModelDefault(directory, agent).model : null)
   const result = await createNativeChatSession(
     {
       agent: agent.system,
       managedAgentId: agentId,
+      workspaceId: agent.workspaceId,
       cwd: agent.workspacePath,
       ...(agent.openClawAgentId ? { agentInstanceId: agent.openClawAgentId } : {})
     },
@@ -56,5 +61,5 @@ export async function ensureStudioAgentSession(
   if (!binding) {
     throw new Error('studio_dm_session_unavailable')
   }
-  return binding
+  return { ...binding, workspaceId: current?.workspaceId }
 }

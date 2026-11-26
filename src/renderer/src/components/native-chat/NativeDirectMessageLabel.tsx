@@ -44,7 +44,12 @@ export function NativeDirectMessageLabel({
         </>
       ) : (
         <>
-          {origin.fromName} · {label}
+          {origin.direction === 'notice'
+            ? translate('agentStudio.directMessage.noticeTo', '发给 {{name}} 的私信', {
+                name: origin.fromName
+              })
+            : origin.fromName}{' '}
+          · {label}
         </>
       )}
     </span>

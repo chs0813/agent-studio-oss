@@ -9,7 +9,6 @@ import { RoomMentionGrantReview } from './RoomMentionGrantReview'
 import { RoomStudioApprovalReview } from './RoomStudioApprovalReview'
 import { STUDIO_APPROVAL_ATTENTION_PREFIX } from '../../../../shared/studio-approval'
 import { RoomRecoveryReview } from './RoomRecoveryReview'
-import { RoomQuotaRecovery } from './RoomQuotaRecovery'
 import { RoomUndeliveredMessageActions } from './RoomUndeliveredMessageActions'
 import { useRoomUndeliveredMessages } from './use-room-undelivered-messages'
 import {
@@ -89,40 +88,31 @@ function AttentionItem({
     item.id.startsWith(STUDIO_APPROVAL_ATTENTION_PREFIX)
   const mentionGrant =
     item.category === 'approval_required' && item.source.kind === 'event' && !studioApproval
-  const quotaHeld =
-    item.category === 'held' && item.source.kind === 'delivery' && item.id.startsWith('room-quota-')
   const [key, fallback] = item.approvedPlan
     ? (['agentStudio.roomV2.approvedPlan', '已批准的方案'] as const)
-    : quotaHeld
-      ? (['agentStudio.roomV2.reason.quota_exhausted', '额度已耗尽'] as const)
-      : item.category === 'approval_required' && item.source.kind === 'workflow'
-        ? (['agentStudio.roomV2.relatedWorkflowApproval', '相关智能体的工作流待审批'] as const)
-        : studioApproval
-          ? (['agentStudio.roomV2.studioApprovalTitle', '待你批准'] as const)
-          : mentionGrant
-            ? (['agentStudio.roomV2.mentionGrantTitle', '需要协作授权'] as const)
-            : ATTENTION_LABELS[item.category]
+    : item.category === 'approval_required' && item.source.kind === 'workflow'
+      ? (['agentStudio.roomV2.relatedWorkflowApproval', '相关智能体的工作流待审批'] as const)
+      : studioApproval
+        ? (['agentStudio.roomV2.studioApprovalTitle', '待你批准'] as const)
+        : mentionGrant
+          ? (['agentStudio.roomV2.mentionGrantTitle', '需要协作授权'] as const)
+          : ATTENTION_LABELS[item.category]
   const [guidanceKey, guidanceFallback] = item.approvedPlan
     ? ([
         'agentStudio.roomV2.approvedPlanGuidance',
         '每条只用一次；可以撤销未使用的批准，已开始的调用仍由原回合结算。'
       ] as const)
-    : quotaHeld
+    : studioApproval
       ? ([
-          'agentStudio.nativeQueue.block.quota_exhausted',
-          '此账号额度已耗尽，消息保留在队列中，等待确认恢复。'
+          'agentStudio.roomV2.studioApprovalGuidance',
+          '成员申请做一件花钱、对外发布或不可逆的事，内容见群里它的消息。你的决定会发给它并让它继续。'
         ] as const)
-      : studioApproval
+      : mentionGrant
         ? ([
-            'agentStudio.roomV2.studioApprovalGuidance',
-            '成员申请做一件花钱、对外发布或不可逆的事，内容见群里它的消息。你的决定会发给它并让它继续。'
+            'agentStudio.roomV2.mentionGrantGuidance',
+            '有成员在回复里 @ 了其他成员，但没有本群的协作授权。批准后授予它授权（最多来回 10 次），并立即发出这次 @。'
           ] as const)
-        : mentionGrant
-          ? ([
-              'agentStudio.roomV2.mentionGrantGuidance',
-              '有成员在回复里 @ 了其他成员，但没有本群的协作授权。批准后授予它授权（最多来回 10 次），并立即发出这次 @。'
-            ] as const)
-          : ATTENTION_GUIDANCE[item.category]
+        : ATTENTION_GUIDANCE[item.category]
   return (
     <div
       id={`room-attention-${item.id}`}
@@ -170,14 +160,6 @@ function AttentionItem({
               roomId={item.roomId}
               attentionId={item.id}
               onDecided={onRecovered}
-            />
-          ) : null}
-          {quotaHeld ? (
-            <RoomQuotaRecovery
-              roomId={item.roomId}
-              attentionId={item.id}
-              agentName={agentName}
-              onRecovered={onRecovered}
             />
           ) : null}
           {(item.category === 'human_required' ||

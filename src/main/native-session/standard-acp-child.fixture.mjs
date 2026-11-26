@@ -71,6 +71,31 @@ createInterface({ input: process.stdin }).on('line', (line) => {
         heldPromptId = frame.id
         break
       }
+      if (frame.params.prompt?.[0]?.text?.includes('lost-model')) {
+        // Shaped like Antigravity after its model list refresh dropped the session's model.
+        write({
+          id: frame.id,
+          error: {
+            code: -32603,
+            message: 'failed to construct executor: unknown model key M525: model not found'
+          }
+        })
+        break
+      }
+      if (frame.params.prompt?.[0]?.text?.includes('signed-out')) {
+        // Shaped like Antigravity when its sign-in expires mid-turn: the error is the last
+        // assistant text and the turn still ends with "end_turn".
+        update('agent_message_chunk', { content: { type: 'text', text: 'Checking files.' } })
+        update('tool_call', { toolCallId: 'read-1', title: 'Read file', status: 'completed' })
+        update('agent_message_chunk', {
+          content: {
+            type: 'text',
+            text: '⚠ UNAUTHENTICATED (code 401): Request had invalid authentication credentials.'
+          }
+        })
+        write({ id: frame.id, result: { stopReason: 'end_turn' } })
+        break
+      }
       if (frame.params.prompt?.[0]?.text?.includes('shadow')) {
         // Shaped like Antigravity: ask under one id, run under another, fail the first.
         update('tool_call', { toolCallId: 'ask-1', title: 'Run create_file?', status: 'pending' })
@@ -81,6 +106,10 @@ createInterface({ input: process.stdin }).on('line', (line) => {
         })
         update('tool_call_update', { toolCallId: 'run-1', status: 'completed' })
         update('tool_call_update', { toolCallId: 'ask-1', status: 'failed' })
+      }
+      if (frame.params.prompt?.[0]?.text?.includes('background')) {
+        // Shaped like Antigravity: a long command keeps running after the turn ends.
+        update('tool_call', { toolCallId: 'bg-1', title: 'Run web check', status: 'in_progress' })
       }
       update('agent_message_chunk', { content: { type: 'text', text: 'OK' } })
       write({ id: frame.id, result: { stopReason: 'end_turn' } })

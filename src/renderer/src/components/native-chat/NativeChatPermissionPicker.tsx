@@ -32,6 +32,25 @@ export function isNativeChatPermissionOption(option: SessionOptionDescriptor): b
   )
 }
 
+/**
+ * Permission controls in a snapshot. An ACP session's own mode list (`acpMode`: Antigravity's
+ * Default / Accept Edits / Turbo, for example) is its permission choice when the session reports
+ * no dedicated permission option, so it moves to the shield picker like every other system's.
+ */
+export function nativeChatPermissionOptions(
+  snapshot: readonly SessionOptionDescriptor[]
+): SessionOptionDescriptor[] {
+  const dedicated = snapshot.filter(isNativeChatPermissionOption)
+  return dedicated.length > 0 ? dedicated : snapshot.filter((option) => option.id === 'acpMode')
+}
+
+export function withoutNativeChatPermissionOptions(
+  snapshot: readonly SessionOptionDescriptor[]
+): SessionOptionDescriptor[] {
+  const permissions = new Set(nativeChatPermissionOptions(snapshot))
+  return snapshot.filter((option) => !permissions.has(option))
+}
+
 export function NativeChatPermissionPicker({
   surface,
   snapshot,
@@ -42,7 +61,7 @@ export function NativeChatPermissionPicker({
   isWorking: boolean
 }): React.JSX.Element | null {
   const [pending, setPending] = useState(false)
-  const options = snapshot.filter(isNativeChatPermissionOption).map(nativeChatPermissionDescriptor)
+  const options = nativeChatPermissionOptions(snapshot).map(nativeChatPermissionDescriptor)
   if (!surface || options.length === 0) {
     return null
   }

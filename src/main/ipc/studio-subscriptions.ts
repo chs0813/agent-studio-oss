@@ -19,7 +19,7 @@ import { StudioSubscriptionAutoRotation } from '../studio-subscriptions/subscrip
 import { liveClaudeStructuredChildCount } from '../claude-accounts/live-pty-gate'
 import { readClaudeQuotaIdentity } from '../native-session/claude-quota-identity'
 import { nativeCliEnvironment } from '../native-session/native-cli-session-launch'
-import type { NativeChatMessageQueue } from '../native-chat/native-chat-message-queue'
+import { recentNativeQuotaRefusals } from '../native-session/native-quota-refusals'
 
 export function readStudioSubscriptionEvents(): Pick<StudioRuntimeEventStore, 'list'> | null {
   const room = readStudioOrchestrationOwner()?.currentRoomV2()
@@ -34,14 +34,6 @@ type Sources = {
   rotation?: {
     selectClaudeAccount: (accountId: string | null) => Promise<unknown>
     refreshInactiveClaudeUsage?: () => Promise<void>
-    queue: Pick<
-      NativeChatMessageQueue,
-      | 'listQuotaRecoveryCandidates'
-      | 'recoverQuota'
-      | 'listActivity'
-      | 'enqueue'
-      | 'listScopeBindings'
-    >
   }
 }
 export function registerStudioSubscriptionHandlers(deps: Sources): () => void {
@@ -121,22 +113,13 @@ function startSubscriptionAutoRotation(
   deps: Sources,
   rotation: NonNullable<Sources['rotation']>
 ): () => void {
-  const { queue } = rotation
   const auto = new StudioSubscriptionAutoRotation({
     sources: deps.sources,
     select: rotation.selectClaudeAccount,
     refreshInactiveUsage: rotation.refreshInactiveClaudeUsage,
     currentIdentity: () => readClaudeQuotaIdentity(nativeCliEnvironment('claude')),
     busy: () => liveClaudeStructuredChildCount() > 0,
-    heldIdentities: () => {
-      const room = readStudioOrchestrationOwner()?.currentRoomV2()
-      return [
-        ...queue.listQuotaRecoveryCandidates().map((candidate) => candidate.identity),
-        ...(room?.getStatus().ready ? room.repository.listQuotaHeldDeliveries() : []).flatMap(
-          (delivery) => (delivery.quotaIdentity ? [delivery.quotaIdentity] : [])
-        )
-      ]
-    },
+    refusedIdentities: () => recentNativeQuotaRefusals(),
     parameters: deps.parameters,
     events: () => {
       const room = readStudioOrchestrationOwner()?.currentRoomV2()

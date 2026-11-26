@@ -20,6 +20,7 @@ import {
   useNativeChatDisclosures
 } from './native-chat-disclosure-store'
 import { NativeChatTranscriptItems } from './NativeChatTranscriptItems'
+import { nativeChatActiveLineAnchor } from './native-chat-active-line-anchor'
 import type { NativeChatTranscriptRowContext } from './NativeChatTranscriptRow'
 import {
   buildNativeChatTranscriptSlots,
@@ -27,7 +28,10 @@ import {
 } from './native-chat-transcript-slots'
 import { useNativeChatTranscriptWindow } from './use-native-chat-transcript-window'
 import { useNativeChatTranscriptScroll } from './use-native-chat-transcript-scroll'
-import { projectNativeChatTurnActivity } from './native-chat-turn-activity-projection'
+import {
+  NATIVE_CHAT_PRELUDE_TURN_KEY,
+  projectNativeChatTurnActivity
+} from './native-chat-turn-activity-projection'
 
 import type { AgentJournalRenderItem } from '../../../../shared/agent-session-journal-types'
 import { isStructuredAgentSessionThinking } from '../../../../shared/structured-agent-session-live-turn'
@@ -220,7 +224,7 @@ export function NativeChatMessageList({
         ? projectNativeChatTurnActivity(
             transcriptSlots,
             expandedTurnIds,
-            isWorking ? currentTurnKey : undefined
+            isWorking ? (currentTurnKey ?? NATIVE_CHAT_PRELUDE_TURN_KEY) : undefined
           )
         : transcriptSlots,
     [currentTurnKey, expandedTurnIds, isWorking, showTurnStatus, transcriptSlots]
@@ -245,10 +249,11 @@ export function NativeChatMessageList({
   // Why the turn's prompt: the running turn reads like a settled one, its status line
   // first and its thinking and steps under it. The latest loaded user message is always
   // the running turn's prompt; when it is not loaded the indicator stays at the end.
+  // A compaction inside the running turn moves the line under the last compaction notice, so
+  // the live status reads after "context compacted" rather than above it.
   const activeLineMessageId =
     showTurnStatus && isWorking && currentTurnKey
-      ? (slots.find((slot) => slot.turnKey === currentTurnKey && slot.message.role === 'user')
-          ?.message.id ?? null)
+      ? nativeChatActiveLineAnchor(slots, currentTurnKey)
       : null
   const activeTurnStatus = turnStatuses.active
   const activeTurnExpanded = currentTurnKey ? expandedTurnIds.has(currentTurnKey) : false

@@ -11,9 +11,7 @@ it('subscribes only to owners, ignores unrelated native output, and releases eve
   >()
   const settings = getDefaultSettings('/tmp')
   const nativeRead = vi.fn().mockResolvedValue({ items: [], unavailableBindings: [] })
-  const queueRead = vi.fn(() => [])
-  const unsubscribeHook = vi.fn(),
-    unsubscribeQueue = vi.fn()
+  const unsubscribeHook = vi.fn()
   const sources = studioPendingActionSources({
     store: {
       getSettings: () => settings,
@@ -26,7 +24,6 @@ it('subscribes only to owners, ignores unrelated native output, and releases eve
       }
     },
     rooms: null,
-    queue: { listQuotaRecoveryCandidates: queueRead, subscribeAll: () => unsubscribeQueue },
     nativeInbox: { read: nativeRead, pendingBindings: () => [] },
     hooks: { getStatusSnapshot: () => [], subscribeStatusRowMutations: () => unsubscribeHook },
     onNativeEvent: (listener) => {
@@ -56,17 +53,14 @@ it('subscribes only to owners, ignores unrelated native output, and releases eve
     listener({ studioRuntimeParameters: { quotaProbeSeconds: 45 } }, settings)
   }
   expect(changes.get('rooms')).toHaveBeenCalledOnce()
-  expect(changes.get('quota')).toHaveBeenCalledOnce()
   await sources.get('hooks')!.read()
   expect(nativeRead).not.toHaveBeenCalled()
   await sources.get('native')!.read()
   expect(nativeRead).toHaveBeenCalledOnce()
-  expect(queueRead).not.toHaveBeenCalled()
   for (const close of cleanup) {
     close()
   }
   expect(nativeListeners.size).toBe(0)
   expect(settingListeners.size).toBe(0)
   expect(unsubscribeHook).toHaveBeenCalledOnce()
-  expect(unsubscribeQueue).toHaveBeenCalledOnce()
 })

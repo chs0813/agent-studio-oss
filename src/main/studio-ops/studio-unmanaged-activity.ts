@@ -2,8 +2,8 @@ import type { AgentStatusIpcPayload } from '../../shared/agent-status-types'
 import type { ManagedAgentInstance } from '../../shared/managed-agent-types'
 import type { NativeChatQueueItem } from '../../shared/native-chat-message-queue'
 import type { StudioUnmanagedRunning } from '../../shared/studio-agent-activity'
-
-const ACTIVE_QUEUE_STATUSES = new Set(['dispatching', 'submitted', 'working'])
+import { claimNativeChatSessionsForAgents } from '../native-chat/native-chat-session-agent-claim'
+import { isActiveNativeChatQueueStatus } from '../../shared/native-chat-message-queue'
 
 /**
  * Conversations with no managed Agent (opened from provider history, or plain terminals)
@@ -11,7 +11,10 @@ const ACTIVE_QUEUE_STATUSES = new Set(['dispatching', 'submitted', 'working'])
  * list only needs to know a system is busy.
  */
 export function readStudioUnmanagedRunning(input: {
-  agents: readonly Pick<ManagedAgentInstance, 'tabId' | 'workspaceId' | 'system'>[]
+  agents: readonly Pick<
+    ManagedAgentInstance,
+    'id' | 'tabId' | 'workspaceId' | 'system' | 'providerSession'
+  >[]
   queueItems: readonly Pick<NativeChatQueueItem, 'status' | 'binding'>[]
   hooks: readonly Pick<
     AgentStatusIpcPayload,
@@ -22,16 +25,19 @@ export function readStudioUnmanagedRunning(input: {
     | 'tabId'
     | 'worktreeId'
     | 'paneKey'
+    | 'providerSession'
   >[]
 }): StudioUnmanagedRunning[] {
   const running = new Map<string, StudioUnmanagedRunning>()
+  const claim = claimNativeChatSessionsForAgents(input.agents)
   for (const item of input.queueItems) {
     const binding = item.binding
-    if (binding.managedAgentId || !ACTIVE_QUEUE_STATUSES.has(item.status)) {
+    // A conversation since turned into an Agent shows on that Agent's row instead.
+    if (binding.managedAgentId || claim(binding) || !isActiveNativeChatQueueStatus(item.status)) {
       continue
     }
     const key = `session:${binding.agent}:${binding.sessionId}`
-    running.set(key, { system: binding.agent, key })
+    running.set(key, { system: binding.agent, key, sessionId: binding.sessionId })
   }
   for (const row of input.hooks) {
     if (row.providerSessionOnly || row.restoredUnconfirmed || row.state !== 'working') {
@@ -49,7 +55,8 @@ export function readStudioUnmanagedRunning(input: {
       continue
     }
     const key = `terminal:${row.paneKey}`
-    running.set(key, { system, key })
+    const sessionId = row.providerSession?.id
+    running.set(key, { system, key, ...(sessionId ? { sessionId } : {}) })
   }
   return [...running.values()].sort((left, right) => left.key.localeCompare(right.key))
 }

@@ -13,7 +13,8 @@ import { Button } from '@/components/ui/button'
 import { structureCopy as copy, structureFailure } from '@/i18n/managed-agent-structure-copy'
 import { buildStructureGraph, type StructureNode } from './managed-agent-structure-graph'
 import { ManagedAgentStructureEditor, type StructureTarget } from './ManagedAgentStructureEditor'
-import { ManagedAgentStructureInspector } from './ManagedAgentStructureInspector'
+import { ManagedAgentDepartmentDialog } from './ManagedAgentDepartmentDialog'
+import { Dialog, DialogContent, DialogTitle } from '@/components/ui/dialog'
 import { useManagedAgentDirectory } from './managed-agent-directory-context'
 import type {
   ManagedAgentDirectorySnapshot,
@@ -94,6 +95,8 @@ export function ManagedAgentStructureCanvas() {
   const [selected, setSelected] = useState<StructureTarget | null>(null)
   const [unplacedOpen, setUnplacedOpen] = useState(false)
   const [editing, setEditing] = useState<StructureTarget | null>(null)
+  // The department whose people and settings are open in the department dialog.
+  const [department, setDepartment] = useState<string | null>(null)
   // Parent for the next new node when it comes from Tab / Enter rather than the toolbar.
   const [createParent, setCreateParent] = useState<string | undefined>(undefined)
   const [saving, setSaving] = useState(false)
@@ -104,7 +107,7 @@ export function ManagedAgentStructureCanvas() {
     revision: number
   }>({ past: [], future: [], revision: -1 })
   useEffect(() => setNodes(graph.nodes), [graph.nodes, setNodes])
-  const modalOpen = !!editing || !!directory?.structureCreating
+  const modalOpen = !!editing || !!directory?.structureCreating || !!department
   const setOrganizationEditing = directory?.setOrganizationEditing
   useEffect(() => {
     setOrganizationEditing?.(modalOpen || saving)
@@ -204,14 +207,6 @@ export function ManagedAgentStructureCanvas() {
         <Button
           variant="outline"
           size="sm"
-          disabled={!available || saving}
-          onClick={() => directory.setStructureCreating(true)}
-        >
-          {copy('newNode')}
-        </Button>
-        <Button
-          variant="outline"
-          size="sm"
           disabled={!available || saving || !selected}
           onClick={() => setEditing(selected)}
         >
@@ -257,6 +252,17 @@ export function ManagedAgentStructureCanvas() {
             const kind = node.data.kind
             setUnplacedOpen(kind === 'unplaced')
             setSelected(kind === 'unplaced' ? null : { kind, id: node.data.entityId })
+            // A post opens its department: people are configured there, not per post.
+            const unitId =
+              kind === 'unit'
+                ? node.data.entityId
+                : kind === 'role'
+                  ? snapshot.roles.find((entry) => entry.id === node.data.entityId)
+                      ?.organizationUnitId
+                  : null
+            if (available && unitId) {
+              setDepartment(unitId)
+            }
           }}
           onPaneClick={() => {
             setSelected(null)
@@ -275,37 +281,32 @@ export function ManagedAgentStructureCanvas() {
           <Background />
           <Controls showInteractive={false} />
         </ReactFlow>
-        {unplacedOpen ? (
+      </div>
+      <Dialog open={unplacedOpen} onOpenChange={setUnplacedOpen}>
+        <DialogContent className="max-h-[85vh] overflow-y-auto scrollbar-sleek sm:max-w-md">
+          <DialogTitle>{copy('unplaced')}</DialogTitle>
           <ManagedAgentUnplacedPanel
             snapshot={snapshot}
             agents={directory.registry.managedInstances}
-            disabled={!available || saving || modalOpen}
+            disabled={!available || saving}
             onPlaced={directory.governance.reload}
           />
-        ) : (
-          <ManagedAgentStructureInspector
-            snapshot={snapshot}
-            agents={directory.registry.managedInstances}
-            target={selected}
-            disabled={!available || saving || modalOpen}
-            onSave={save}
-            onEdit={() => setEditing(selected)}
-            onOpenAgent={directory.setSelectedId}
-            onAddChild={() => {
-              setCreateParent(selected?.kind === 'unit' ? selected.id : undefined)
-              directory.setStructureCreating(true)
-            }}
-            creation={{
-              onInstancesChanged: directory.registry.setManagedInstances,
-              reload: directory.governance.reload
-            }}
-          />
-        )}
-      </div>
-      {modalOpen && (
-        <ManagedAgentStructureEditor
+        </DialogContent>
+      </Dialog>
+      {department && (
+        <ManagedAgentDepartmentDialog
           snapshot={snapshot}
           agents={directory.registry.managedInstances}
+          unitId={department}
+          saveStructure={save}
+          reload={directory.governance.reload}
+          onInstancesChanged={directory.registry.setManagedInstances}
+          onClose={() => setDepartment(null)}
+        />
+      )}
+      {(!!editing || !!directory.structureCreating) && (
+        <ManagedAgentStructureEditor
+          snapshot={snapshot}
           target={editing}
           parentUnitId={
             createParent ??
@@ -317,9 +318,8 @@ export function ManagedAgentStructureCanvas() {
             setCreateParent(undefined)
             directory.setStructureCreating(false)
           }}
-          creation={{
-            onInstancesChanged: directory.registry.setManagedInstances,
-            reload: directory.governance.reload
+          onCreated={(unitId) => {
+            void directory.governance.reload().then(() => setDepartment(unitId))
           }}
         />
       )}

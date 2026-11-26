@@ -23,6 +23,7 @@ import {
   type RoomV2ReadMarker
 } from '../../shared/room-v2-types'
 import type { RoomV2Database } from './room-v2-database'
+import type { ManagedAgentConversation } from '../../shared/managed-agent-session-ownership'
 import { assertRoomExists, readJson, readJsonList } from './room-v2-record-utils'
 
 export class RoomV2DomainStore {
@@ -76,6 +77,26 @@ export class RoomV2DomainStore {
     )
     const room = rooms.length === 1 ? rooms[0] : undefined
     return room ? { roomId: room.id, title: room.title } : null
+  }
+
+  /** Every provider session a Room runs for an Agent, so the directory lists it under that Agent. */
+  listConversationOwners(): ManagedAgentConversation[] {
+    const rows = this.db
+      .prepare(
+        `SELECT provider, agent_id AS agentId, json_extract(binding_json, '$.sessionRef') AS sessionId
+        FROM room_conversation_bindings
+        UNION SELECT provider, agent_id, json_extract(binding_json, '$.sessionRef')
+        FROM room_item_conversation_bindings`
+      )
+      .all() as { provider: unknown; agentId: unknown; sessionId: unknown }[]
+    return rows.flatMap((row) =>
+      typeof row.provider === 'string' &&
+      typeof row.agentId === 'string' &&
+      typeof row.sessionId === 'string' &&
+      row.sessionId
+        ? [{ provider: row.provider, agentId: row.agentId, sessionId: row.sessionId }]
+        : []
+    )
   }
 
   listHeldDeliveries = (includeClosed = false) => readHeldRoomDeliveries(this.db, includeClosed)

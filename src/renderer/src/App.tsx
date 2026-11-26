@@ -12,6 +12,7 @@ import WorktreeBaseFallbackDialog from './components/WorktreeBaseFallbackDialog'
 import { useUnreadDockBadge } from './hooks/useUnreadDockBadge'
 import { AppBackgroundServices } from './app-shell/AppBackgroundServices'
 import { AppRootSurfaces } from './app-shell/AppRootSurfaces'
+import { BrowserPageLayer } from './components/browser-pane/assemble-chrome/BrowserPaneOverlayLayer'
 import { AppWorkspaceShell } from './app-shell/AppWorkspaceShell'
 import { WindowControls } from './app-shell/WindowControls'
 import {
@@ -99,6 +100,9 @@ function App(): React.JSX.Element {
               floatingWorkspace={floatingWorkspace}
               onboardingGate={onboardingGate}
             />
+            {/* Why after every surface: browser pages anchor to hosts (tab group bodies, the
+                floating panel, the chat side panel), and CSS anchors must precede the element. */}
+            <BrowserPageLayer />
             <BrowserWebAuthnAccountDialog />
           </LinkRoutingPreferenceDialogProvider>
         </ConfirmationDialogProvider>

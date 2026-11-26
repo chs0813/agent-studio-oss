@@ -88,6 +88,7 @@ function composeStudioOrchestrationOwner(
   bindNativeSessionAdapterSettings(
     input.store.getSettings ? () => input.store.getSettings?.() ?? {} : null
   )
+  nativeSessionAdapters.startIdleRelease()
   const collaborationKernel = createStudioCollaborationKernel(input.userDataPath)
   if (!collaborationKernel) {
     return null

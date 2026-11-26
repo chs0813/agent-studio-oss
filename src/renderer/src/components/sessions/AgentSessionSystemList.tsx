@@ -7,6 +7,7 @@ import type { RuntimeSystem } from './types'
 import { AGENT_SESSION_SYSTEM_LABELS, AGENT_SESSION_SYSTEMS } from './agent-session-systems'
 import type { AgentSessionSpacing } from './agent-session-directory-helpers'
 import { useAgentSessionCompletions } from './agent-session-completions'
+import { SidebarNavItem } from '../sidebar/SidebarNavItem'
 
 export function AgentSessionSystemList({
   open,
@@ -32,66 +33,68 @@ export function AgentSessionSystemList({
           const selected = system === selectedSystem
           const running = completions.runningBySystem.get(system) ?? 0
           const completed = completions.finishedBySystem.get(system) ?? 0
-          return (
-            <button
-              key={system}
-              type="button"
-              data-agent-session-system={system}
-              aria-current={selected ? 'true' : undefined}
-              onClick={() => onSelectSystem(system)}
-              className={cn(
-                'flex min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-left text-xs transition-colors',
-                selected
-                  ? 'bg-worktree-sidebar-accent font-medium text-worktree-sidebar-accent-foreground'
-                  : 'text-worktree-sidebar-foreground/65 hover:bg-worktree-sidebar-foreground/8 hover:text-worktree-sidebar-foreground'
-              )}
-            >
-              {/* Same colour rule as the Room avatars, so a system reads the same everywhere. */}
-              <span
-                aria-hidden
-                className="flex size-4 shrink-0 items-center justify-center rounded text-[9px] font-semibold text-white"
-                style={{ backgroundColor: `hsl(${identityHue(system)} 52% 45%)` }}
-              >
-                {AGENT_SESSION_SYSTEM_LABELS[system].slice(0, 1)}
+          const approvals = pending.countBySystem.get(system) ?? 0
+          const badge =
+            running || completed || approvals ? (
+              <span className="ml-auto flex shrink-0 items-center gap-1">
+                {running ? (
+                  <span
+                    data-agent-session-system-running={running}
+                    title={translate('agentStudio.sessionList.running', '{{count}} 个智能体执行中', {
+                      count: running
+                    })}
+                    className="size-1.5 shrink-0 animate-pulse rounded-full bg-emerald-500"
+                  />
+                ) : null}
+                {completed ? (
+                  <span
+                    data-agent-session-system-completed={completed}
+                    title={translate(
+                      'agentStudio.sessionList.finishedUnseen',
+                      '{{count}} 个智能体已完成，尚未查看',
+                      { count: completed }
+                    )}
+                    className="min-w-4 shrink-0 rounded-full bg-emerald-500/15 px-1 text-center text-[10px] tabular-nums text-emerald-700 dark:text-emerald-400"
+                  >
+                    {completed}
+                  </span>
+                ) : null}
+                {approvals ? (
+                  // Why an icon alone: the column is narrow and a count would truncate the name.
+                  <ShieldQuestion
+                    data-agent-session-system-approvals={approvals}
+                    aria-label={translate('nativeApprovals.awaiting', 'Awaiting approval')}
+                    className="size-3 shrink-0 text-amber-600 dark:text-amber-400"
+                  />
+                ) : null}
               </span>
-              <span className="truncate">{AGENT_SESSION_SYSTEM_LABELS[system]}</span>
-              {running ? (
+            ) : undefined
+          return (
+            <SidebarNavItem
+              key={system}
+              size="sm"
+              data-agent-session-system={system}
+              label={AGENT_SESSION_SYSTEM_LABELS[system]}
+              active={selected}
+              current={selected ? 'true' : false}
+              compactDot={Boolean(running || completed || approvals)}
+              iconNode={
+                /* Same colour rule as the Room avatars, so a system reads the same everywhere. */
                 <span
-                  data-agent-session-system-running={running}
-                  title={translate('agentStudio.sessionList.running', '{{count}} 个智能体执行中', {
-                    count: running
-                  })}
-                  className="ml-auto size-1.5 shrink-0 animate-pulse rounded-full bg-emerald-500"
-                />
-              ) : null}
-              {completed ? (
-                <span
-                  data-agent-session-system-completed={completed}
-                  title={translate(
-                    'agentStudio.sessionList.finishedUnseen',
-                    '{{count}} 个智能体已完成，尚未查看',
-                    { count: completed }
-                  )}
-                  className={cn(
-                    'min-w-4 shrink-0 rounded-full bg-emerald-500/15 px-1 text-center text-[10px] tabular-nums text-emerald-700 dark:text-emerald-400',
-                    !running && 'ml-auto'
-                  )}
+                  aria-hidden
+                  className="flex size-4 shrink-0 items-center justify-center rounded text-[9px] font-semibold text-white"
+                  style={{ backgroundColor: `hsl(${identityHue(system)} 52% 45%)` }}
                 >
-                  {completed}
+                  {AGENT_SESSION_SYSTEM_LABELS[system].slice(0, 1)}
                 </span>
-              ) : null}
-              {pending.countBySystem.get(system) ? (
-                // Why an icon alone: the column is narrow and a count would truncate the name.
-                <ShieldQuestion
-                  data-agent-session-system-approvals={pending.countBySystem.get(system)}
-                  aria-label={translate('nativeApprovals.awaiting', 'Awaiting approval')}
-                  className={cn(
-                    'size-3 shrink-0 text-amber-600 dark:text-amber-400',
-                    !running && !completed && 'ml-auto'
-                  )}
-                />
-              ) : null}
-            </button>
+              }
+              badge={badge}
+              className={cn(
+                !selected &&
+                  'text-worktree-sidebar-foreground/65 hover:text-worktree-sidebar-foreground'
+              )}
+              onClick={() => onSelectSystem(system)}
+            />
           )
         })}
       </div>

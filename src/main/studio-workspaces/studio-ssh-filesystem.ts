@@ -25,6 +25,7 @@ export function studioSshFilesystem(connectionId: string): StudioDirectoryFilesy
   }
   return {
     inspect,
+    realpath: (path) => requireSshFilesystemProvider(connectionId).realpath(path),
     mkdir: async (path) => {
       try {
         await requireSshFilesystemProvider(connectionId).createDirNoClobber(path)

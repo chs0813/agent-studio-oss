@@ -27,7 +27,8 @@ import { selectNativeChatViewState } from './native-chat-view-state'
 import type { NativeChatResolvedViewProps } from './native-chat-view-types'
 import {
   shouldClearNativeChatWorkingSuppression,
-  shouldShowNativeChatWorking
+  shouldShowNativeChatWorking,
+  nativeChatWorkingEpoch
 } from './native-chat-working-suppression'
 import { NativeChatComposer, type NativeChatComposerHandle } from './NativeChatComposer'
 import { NativeChatSessionContextUsage } from './NativeChatContextUsageIndicator'
@@ -52,10 +53,12 @@ import { useNativeChatQueueBinding } from './use-native-chat-queue-binding'
 import { useNativeChatMessageDelivery } from './use-native-chat-message-delivery'
 import { NativeChatQueuedMessages } from './NativeChatQueuedMessages'
 import { NativeChatQueueBlock } from './NativeChatQueueBlock'
+import { NativeChatRenewAdvice } from './NativeChatRenewAdvice'
 import { useNativeChatOptimisticActions } from './use-native-chat-optimistic-actions'
 import { useNativeChatPasteBridge } from './use-native-chat-paste-bridge'
 import { useNativeChatPresentationSession } from './use-native-chat-presentation-session'
 import { useNativeChatRetainedSession } from './use-native-chat-retained-session'
+import { useNativeChatStopAgent } from './use-native-chat-stop-agent'
 
 /** Renders the bridge UI after NativeChatSessionGate resolves its agent session. */
 export function NativeChatResolvedView({
@@ -263,57 +266,41 @@ export function NativeChatResolvedView({
 
   const isConversation = viewState.kind === 'ready'
   const activeWorking = liveWorking || queueState.isWorking
+  const workingEpoch = nativeChatWorkingEpoch(hookWorkingEpoch, queueState.workingStartedAt)
   useEffect(() => {
     if (
       shouldClearNativeChatWorkingSuppression({
         working: activeWorking,
         interrupted: workingInterrupted,
-        workingEpoch: hookWorkingEpoch,
+        workingEpoch,
         previousWorkingEpoch: previousWorkingEpochRef.current
       })
     ) {
       setWorkingInterrupted(false)
     }
-    if (activeWorking && hookWorkingEpoch != null) {
-      previousWorkingEpochRef.current = hookWorkingEpoch
-    }
-    if (!activeWorking) {
-      previousWorkingEpochRef.current = null
-    }
-  }, [activeWorking, workingInterrupted, hookWorkingEpoch])
+    previousWorkingEpochRef.current = activeWorking
+      ? (workingEpoch ?? previousWorkingEpochRef.current)
+      : null
+  }, [activeWorking, workingInterrupted, workingEpoch])
   const isWorking = shouldShowNativeChatWorking({
     isConversation,
     working: activeWorking,
     interrupted: workingInterrupted
   })
 
-  const stopAgent = useCallback(() => {
-    setWorkingInterrupted(true)
-    // Why: Stop after a submitted turn drops the delayed-write handle once it
-    // settles, so cancelPendingSends no longer sees the optimistic id. Clear
-    // the echo cache here so a cancelled prompt cannot stick as a ghost bubble.
-    setPending(writePendingSendCache(pendingScope, []))
-    if (useNativeProviderTransport && sessionId) {
-      void window.api.nativeChat.abort(agent, sessionId, {
-        ...(managedAgentId ? { managedAgentId } : {}),
-        ...(providerCwd ? { cwd: providerCwd } : {}),
-        ...(transcriptPath ? { transcriptPath } : {}),
-        ...(agentInstanceId ? { agentInstanceId } : {})
-      })
-      return
-    }
-    interactiveSend.cancel()
-  }, [
+  const stopAgent = useNativeChatStopAgent({
     agent,
-    agentInstanceId,
-    interactiveSend,
-    managedAgentId,
-    pendingScope,
     sessionId,
+    managedAgentId,
     providerCwd,
     transcriptPath,
-    useNativeProviderTransport
-  ])
+    agentInstanceId,
+    useNativeProviderTransport,
+    pendingScope,
+    interactiveSend,
+    setWorkingInterrupted,
+    setPending
+  })
   const { onLinkClick, linkActionRequest, closeLinkActions } = useNativeChatLinkActions(
     fileLinkContext,
     rootRef,
@@ -386,7 +373,7 @@ export function NativeChatResolvedView({
             isWorking={isWorking}
             expandSignal={false}
             fontScale={fontScale.scale}
-            workingStartedAt={hookWorkingEpoch}
+            workingStartedAt={queueState.workingStartedAt ?? hookWorkingEpoch}
             showTurnStatus
             onLinkClick={onLinkClick}
             allowFileUriLinks={fileLinkContext !== null}
@@ -415,6 +402,16 @@ export function NativeChatResolvedView({
           state instead of racing the mobile driver (R8). */}
         {questionActive ? null : (
           <>
+            <NativeChatRenewAdvice
+              key={sessionId}
+              agent={agent}
+              managedAgentId={managedAgentId}
+              tabId={terminalTabId}
+              cwd={providerCwd ?? startupCwd}
+              session={session}
+              isWorking={isWorking}
+              composerRef={composerRef}
+            />
             <NativeChatQueueBlock snapshot={queueState.snapshot} />
             <NativeChatQueuedMessages entries={queued} onAction={onDeliveryAction} />
           </>

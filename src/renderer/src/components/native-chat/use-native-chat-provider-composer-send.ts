@@ -3,6 +3,7 @@ import type { AgentType } from '../../../../shared/agent-status-types'
 import type { HistoryState } from './native-chat-composer-state'
 import { pushHistory } from './native-chat-composer-state'
 import { useAppStore } from '../../store'
+import { nativeChatWorkspaceId } from './native-chat-workspace-id'
 import { structureCopy } from '@/i18n/managed-agent-structure-copy'
 import type { NativeSessionAttachment } from '../../../../shared/native-session-attachments'
 import type { NativeChatComposerImageAttachment } from './NativeChatComposerField'
@@ -256,9 +257,11 @@ export function useNativeChatProviderComposerSend(args: {
         })
       return
     }
+    const workspaceId = nativeChatWorkspaceId(useAppStore.getState(), args.terminalTabId)
     void window.api.nativeChat
       .send(args.agent, sessionId, text, {
         clientRequestId: crypto.randomUUID(),
+        ...(workspaceId ? { workspaceId } : {}),
         ...(attachments.length > 0 ? { attachments } : {}),
         ...(args.managedAgentId ? { managedAgentId: args.managedAgentId } : {}),
         ...(args.cwd ? { cwd: args.cwd } : {}),

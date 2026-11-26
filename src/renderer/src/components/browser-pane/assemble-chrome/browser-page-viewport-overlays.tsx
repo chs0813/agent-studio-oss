@@ -11,6 +11,7 @@ import { BROWSER_GUEST_RECOVERY_ERROR_CODE } from '../host-guest/browser-page-gu
 import { BrowserLoadFailureOverlay } from '../navigate/browser-load-failure-overlay'
 import { useSshWorkspaceProbeSkipRecheck } from '../use-ssh-workspace-browser-route'
 import BrowserFind from './BrowserFind'
+import { BrowserAgentControlBar } from '../agent-cursor/browser-agent-control-bar'
 import { BrowserGuestAnnotateOverlays } from '../annotate/browser-guest-annotate-overlays'
 import type { MarkupModeController } from '../annotate/useMarkupMode'
 import type { GrabModeHook } from '../annotate/useGrabMode'
@@ -96,6 +97,7 @@ export function BrowserPageViewportOverlays({
       >
         {browserZoomPercent}%
       </div>
+      <BrowserAgentControlBar browserPageId={browserTab.id} />
       <BrowserFind isOpen={findOpen} onClose={() => setFindOpen(false)} webviewRef={webviewRef} />
       {showFailureOverlay && browserTab.loadError ? (
         <BrowserLoadFailureOverlay

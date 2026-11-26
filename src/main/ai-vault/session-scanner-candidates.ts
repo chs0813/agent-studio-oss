@@ -1,4 +1,5 @@
 import { readCodexRolloutSessionMetaId } from '../codex/codex-rollout-session-meta'
+import { withoutCompressedTwins } from '../native-chat/compressed-transcript'
 import { codexRolloutHardlinkIdentity, dedupeCodexRolloutAliases } from './codex-session-root-dedup'
 import { antigravityHistoryPathForBrainDir } from './session-scanner-antigravity-paths'
 import { codexHomeForSessionsDir } from './session-scanner-codex-paths'
@@ -15,8 +16,8 @@ export async function sessionCandidatesFromDiscoveries(
   options: AiVaultScanOptions
 ): Promise<SessionFileCandidate[]> {
   return dedupeCodexRolloutAliases(
-    discoveries
-      .flatMap((discovery) =>
+    withoutCompressedTwins(
+      discoveries.flatMap((discovery) =>
         discovery.files.map((file): SessionFileCandidate => ({
           agent: discovery.agent,
           file,
@@ -32,8 +33,9 @@ export async function sessionCandidatesFromDiscoveries(
               ? antigravityHistoryPathForBrainDir(discovery.rootDir)
               : undefined
         }))
-      )
-      .sort((left, right) => right.file.mtimeMs - left.file.mtimeMs),
+      ),
+      (candidate) => candidate.file.path
+    ).sort((left, right) => right.file.mtimeMs - left.file.mtimeMs),
     {
       isCodex: (candidate) => candidate.agent === 'codex',
       getFilePath: (candidate) => candidate.file.path,

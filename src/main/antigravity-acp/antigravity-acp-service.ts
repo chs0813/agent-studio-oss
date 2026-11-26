@@ -1,11 +1,12 @@
 import { existsSync } from 'node:fs'
-import { rm } from 'node:fs/promises'
-import { join } from 'node:path'
+import { readdir, rm } from 'node:fs/promises'
+import { dirname, join } from 'node:path'
 import type {
   AntigravityAcpActionResult,
   AntigravityAcpStatus
 } from '../../shared/antigravity-acp-types'
 import {
+  antigravityAcpRoot,
   installAntigravityAcp,
   readAntigravityAcpAuth,
   resolveAntigravityAcpLaunch,
@@ -70,6 +71,30 @@ export class AntigravityAcpService {
       void this.notify()
       await this.installing
     })
+  }
+
+  /**
+   * Moves an earlier install to the pinned release in the background, so a release bump does not
+   * leave Antigravity sessions on "not installed". Older release folders go once the new one runs.
+   */
+  async upgradeEarlierInstall(): Promise<boolean> {
+    if ((await resolveAntigravityAcpLaunch(this.userData)) !== null) {
+      return false
+    }
+    const parent = dirname(antigravityAcpRoot(this.userData))
+    const earlier = (await readdir(parent).catch((): string[] => [])).filter(
+      (name) => name !== ANTIGRAVITY_ACP_VERSION
+    )
+    if (earlier.length === 0) {
+      return false
+    }
+    const result = await this.install()
+    if (result.ok) {
+      await Promise.all(
+        earlier.map((name) => rm(join(parent, name), { recursive: true, force: true }))
+      )
+    }
+    return result.ok
   }
 
   startSignIn(): Promise<AntigravityAcpActionResult> {

@@ -25,6 +25,10 @@ export abstract class BrowserManagerQueries extends BrowserManagerRegistration {
     return this.worktreeIdByTabId.get(browserTabId)
   }
 
+  getRendererForBrowserPage(browserPageId: string): Electron.WebContents | null {
+    return this.resolveRendererForBrowserTab(browserPageId)
+  }
+
   getRendererContextForGuest(
     guestWebContentsId: number
   ): { browserPageId: string; renderer: Electron.WebContents } | null {

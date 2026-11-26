@@ -25,7 +25,7 @@ afterEach(() =>
     .toReversed()
     .forEach((close) => close())
 )
-function fixture(mode?: 'superior' | 'operator') {
+function fixture(mode?: 'superior' | 'operator', typedByPerson = false) {
   const directory = mkdtempSync(join(tmpdir(), 'studio-native-review-'))
   closes.push(() => rmSync(directory, { recursive: true, force: true }))
   const path = join(directory, 'queue.sqlite')
@@ -40,6 +40,18 @@ function fixture(mode?: 'superior' | 'operator') {
       cwd: '/original-worktree'
     },
     status: 'working',
+    // An Agent's private request: nobody watches this chat, so an unverifiable turn needs a card.
+    ...(typedByPerson
+      ? {}
+      : {
+          origin: {
+            kind: 'agent_direct' as const,
+            fromAgentId: 'lead',
+            fromName: 'Lead',
+            dmId: 'dm-original',
+            direction: 'request' as const
+          }
+        }),
     text: 'Private original instruction must not be duplicated',
     turnId: 'original-turn',
     createdAt: '2026-10-31T00:00:00Z',
@@ -182,6 +194,17 @@ it('routes a failed original reader to the responsible manager without sending',
   f.controller.start()
   await vi.waitFor(() => expect(f.approvals.list()).toHaveLength(1))
   expect(f.approvals.list()[0]?.body).toContain('放弃无法核实')
+  expect(f.send).not.toHaveBeenCalled()
+})
+it('leaves a message the person typed to its own bubble, without an approval card', async () => {
+  const f = fixture('superior', true)
+  f.verify.mockRejectedValue(new Error('original receipt unavailable'))
+  f.controller.start()
+  await vi.waitFor(() =>
+    expect(f.queue.findManagedRequest('worker', f.item.idempotencyKey)?.status).toBe('unknown')
+  )
+  await new Promise((resolve) => setTimeout(resolve, 50))
+  expect(f.approvals.list()).toEqual([])
   expect(f.send).not.toHaveBeenCalled()
 })
 it('does not block approval owners when the private queue is unavailable', () => {

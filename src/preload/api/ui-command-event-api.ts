@@ -8,6 +8,7 @@ import type {
 } from '../../shared/worktree/launch-types'
 import type { FeatureInteractionId } from '../../shared/feature-interactions'
 import type { KeybindingActionId } from '../../shared/keybindings'
+import type { BrowserTabCreateRequest } from '../../shared/browser-tab-create-request'
 import type { BrowserFindSource } from '../../shared/browser-find-source'
 import type {
   AgentProviderSessionMetadata,
@@ -76,17 +77,7 @@ export type UiCommandEventApi = {
   onNewBrowserTab: (callback: () => void) => () => void
   onNewMarkdownTab: (callback: () => void) => () => void
   onNewSimulatorTab: (callback: () => void) => () => void
-  onRequestTabCreate: (
-    callback: (data: {
-      requestId: string
-      url: string
-      worktreeId?: string
-      browserPageId?: string
-      sessionProfileId?: string | null
-      sessionPartition?: string
-      activate?: boolean
-    }) => void
-  ) => () => void
+  onRequestTabCreate: (callback: (data: BrowserTabCreateRequest) => void) => () => void
   replyTabCreate: (reply: { requestId: string; browserPageId?: string; error?: string }) => void
   onRequestTabSetProfile: (
     callback: (data: {

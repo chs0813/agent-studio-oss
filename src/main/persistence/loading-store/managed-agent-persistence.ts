@@ -9,6 +9,10 @@ import {
 import { normalizeAgentProviderSession } from '../../../shared/agent-session-resume'
 import { isOpenClawAgentId } from '../../../shared/openclaw-gateway-session'
 import { assertManagedAgentNameAvailable } from '../../../shared/managed-agent-name'
+import {
+  retiredSessionsAfterUpdate,
+  retiredSessionsField
+} from '../../../shared/managed-agent-retired-sessions'
 
 type ManagedAgentPersistenceCallbacks = { scheduleSave: () => void; flushOrThrow: () => void }
 
@@ -63,6 +67,7 @@ function normalizeManagedAgentInstance(value: unknown): ManagedAgentInstance | n
       ? { openClawAgentId: candidate.openClawAgentId }
       : {}),
     ...(providerSession ? { providerSession } : {}),
+    ...retiredSessionsField(candidate.retiredProviderSessionIds),
     ...(candidate.system === 'codex' &&
     providerSession &&
     isManagedCodexSessionLifecycle(candidate.providerSessionLifecycle)
@@ -284,7 +289,12 @@ export class ManagedAgentPersistence {
     if (index === -1) {
       return null
     }
-    const next = normalizeManagedAgentInstance({ ...current[index], ...updates })
+    const previous = current[index]
+    const next = normalizeManagedAgentInstance({
+      ...previous,
+      ...updates,
+      ...retiredSessionsAfterUpdate(previous, updates)
+    })
     if (!next) {
       throw new Error('invalid_managed_agent_update')
     }

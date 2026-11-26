@@ -120,6 +120,7 @@ export class AcpSessionControls {
         }
       ]
     }
+    this.options = withoutDuplicateMode(this.options)
     this.options = this.host.normalizeOptions?.(this.options) ?? this.options
   }
 
@@ -183,6 +184,7 @@ export class AcpSessionControls {
     const mode = this.options.find((option) => option.id === 'acpMode')
     if (update.currentModeId && mode?.kind.type === 'select') {
       mode.kind.currentValue = update.currentModeId
+      this.options = this.host.normalizeOptions?.(this.options) ?? this.options
     }
     if (
       update.configOptions ||
@@ -225,6 +227,7 @@ export class AcpSessionControls {
       throw new Error('native_session_busy')
     }
     if (typeof value === 'string' && (await this.host.setOverride?.(id, value))) {
+      this.options = this.host.normalizeOptions?.(this.options) ?? this.options
       this.host.changed()
       return this.read()
     }
@@ -291,4 +294,20 @@ export class AcpSessionControls {
       options: request.options.map((option) => ({ id: option.optionId, label: option.name }))
     })
   }
+}
+
+/**
+ * Some servers (`agy acp`) report their modes twice, as ACP modes and as a config option. One
+ * picker stays: the ACP one, which carries Studio's additions such as Antigravity's Turbo.
+ */
+function withoutDuplicateMode(options: SessionOptionDescriptor[]): SessionOptionDescriptor[] {
+  const mode = options.find((option) => option.id === 'acpMode')
+  const config = options.find((option) => option.id !== 'acpMode' && option.category === 'mode')
+  if (!mode || !config) {
+    return options
+  }
+  if (mode.kind.type === 'select' && config.kind.type === 'select') {
+    mode.kind.currentValue = config.kind.currentValue
+  }
+  return options.filter((option) => option !== config)
 }

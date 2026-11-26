@@ -6,7 +6,7 @@ import type { NativeChatQueueItem } from '../../shared/native-chat-message-queue
  *   user's own messages behind it in the same session;
  * - `start` charges once, right before the queue really sends, after the quota-hold check, so a
  *   paused or skipped request never spends budget.
- * Only Agent-to-Agent requests are automatic; the user's own chat and passive replies or notices
+ * Agent-to-Agent requests and replies are automatic; the user's own chat and passive notices
  * (which never start a turn) are not asked. Unset: every turn may start.
  */
 export type NativeChatTurnAdmission = {
@@ -23,7 +23,11 @@ export function setNativeChatTurnAdmission(next: NativeChatTurnAdmission | null)
 }
 
 function budgeted(item: NativeChatQueueItem): boolean {
-  return item.origin?.kind === 'agent_direct' && item.origin.direction === 'request'
+  return (
+    item.origin?.kind === 'agent_direct' &&
+    item.origin.direction !== 'notice' &&
+    item.operatorAdmitted !== true
+  )
 }
 
 export function canStartNativeChatTurn(item: NativeChatQueueItem): boolean {

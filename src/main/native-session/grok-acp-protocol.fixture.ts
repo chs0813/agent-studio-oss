@@ -30,6 +30,7 @@ export class FakeGrokChild extends EventEmitter {
       invokeTool?: boolean
       requestPermission?: boolean
       requestOwnedToolPermission?: boolean
+      requestUserPermission?: boolean
       legacyMcpCallMethod?: boolean
       holdPrompt?: boolean
     } = {}
@@ -123,6 +124,12 @@ export class FakeGrokChild extends EventEmitter {
             { optionId: 'allow-once', name: 'Allow once', kind: 'allow_once' },
             { optionId: 'allow-always', name: 'Allow always', kind: 'allow_always' }
           ]
+        })
+      } else if (this.behavior.requestUserPermission) {
+        this.request('permission-1', 'session/request_permission', {
+          sessionId: this.sessionId,
+          toolCall: { toolCallId: 'edit-1', title: 'Edit file', kind: 'edit' },
+          options: [{ optionId: 'allow-once', name: 'Allow once', kind: 'allow_once' }]
         })
       } else if (this.behavior.requestPermission) {
         this.request('permission-1', 'session/request_permission', {})
