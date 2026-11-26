@@ -1,6 +1,6 @@
 {
   "name": "agent-studio",
-  "version": "1.4.204",
+  "version": "1.4.205",
   "private": true,
   "description": "Local multi-agent workspace, orchestration, and workflow application",
   "license": "MIT",
